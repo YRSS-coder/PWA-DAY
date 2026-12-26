@@ -1,4 +1,4 @@
-const CACHE_NAME = 'days-glass-pwa-v22';
+const CACHE_NAME = 'days-glass-pwa-v23';
 const CORE_SHELL = ['./index.html', './manifest.json'];
 const OPTIONAL_SHELL = ['./icons/icon.svg'];
 const NAVIGATE_TIMEOUT_MS = 300;
