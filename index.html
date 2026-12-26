@@ -542,7 +542,7 @@ img, video { max-width: 100%; height: auto; }
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
       min-width: 0;
       aspect-ratio: 1 / 1;
@@ -613,7 +613,7 @@ img, video { max-width: 100%; height: auto; }
     .ws-micro-work { color: var(--ws-stat-work); }
     .ws-day-num {
       font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 19px;
+      font-size: 16px;
       font-weight: 600;
       line-height: 1;
       min-width: 20px;
@@ -640,10 +640,10 @@ img, video { max-width: 100%; height: auto; }
       border: 1px solid transparent;
     }
     .ws-cell .ws-pill {
-      min-width: 36px;
-      height: 26px;
-      padding: 0 9px;
-      font-size: 15px;
+      min-width: 30px;
+      height: 22px;
+      padding: 0 7px;
+      font-size: 12.5px;
     }
     @media (min-width: 640px) {
       .ws-micro-l { top: 6px; left: 7px; font-size: 10.5px; gap: 2px; }
@@ -2661,7 +2661,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v21');
+          const cache = await caches.open('days-glass-pwa-v22');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
