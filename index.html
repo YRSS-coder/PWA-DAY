@@ -1166,17 +1166,6 @@ img, video { max-width: 100%; height: auto; }
       refreshing: false
     };
 
-    function buildDemoEvents() {
-      const today = todayYmd();
-      const [y] = today.split('-').map(Number);
-      const nextY = y + 1;
-      return [
-        { id: uid(), title: `${nextY} 元旦假期`, date: `${nextY}-01-01`, mode: 'countdown', category: '假期', color: 'terracotta', note: '示例：新年第一天安排一次短途放松', pinned: true },
-        { id: uid(), title: '示例纪念日', date: `${y}-05-20`, mode: 'annual', category: '纪念日', color: 'ochre', note: '示例：可在编辑页修改或删除', pinned: false },
-        { id: uid(), title: '开启习惯记录', date: addDaysYmd(today, -60), mode: 'countup', category: '目标', color: 'sage', note: '示例：坚持记录生活的每一天', pinned: false }
-      ];
-    }
-
     function loadData() {
       let raw = null;
       try {
@@ -1454,17 +1443,10 @@ img, video { max-width: 100%; height: auto; }
             </div>
             <div class="pt-1 flex items-center justify-center gap-2">
               <button id="hero-add-first-btn" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">+ 添加第一个日子</button>
-              <button id="hero-load-demo-btn" type="button" class="btn-paper px-4 py-2 rounded-full text-xs font-medium cursor-pointer">载入示例体验</button>
             </div>
           </div>`;
         document.getElementById('hero-empty-click').addEventListener('click', () => openModal());
         document.getElementById('hero-add-first-btn').addEventListener('click', () => openModal());
-        document.getElementById('hero-load-demo-btn').addEventListener('click', () => {
-          events = buildDemoEvents();
-          saveData();
-          renderActive();
-          showToast('已载入 3 条示例数据，可随时编辑或清空');
-        });
       } else {
         const { ev, st } = heroItem;
         const cat = getCat(ev.category);
@@ -1933,7 +1915,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v6');
+          const cache = await caches.open('days-glass-pwa-v7');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
