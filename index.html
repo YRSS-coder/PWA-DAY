@@ -568,7 +568,7 @@ img, video { max-width: 100%; height: auto; }
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 40px;
+      height: 44px;
       padding: 0 2px;
       white-space: nowrap;
       min-width: 0;
@@ -585,17 +585,12 @@ img, video { max-width: 100%; height: auto; }
     .ws-act-btn.ws-active { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); background: var(--accent-terra-soft); color: var(--accent-terra); }
     .ws-input { min-width: 0; width: 100%; box-sizing: border-box; }
     .ws-form-2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
-    .ws-time-cols { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
-    @media (min-width: 640px) { .ws-time-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
-    .ws-time-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; }
-    .ws-time-row input { text-align: center; padding-left: 4px; padding-right: 4px; }
     .ws-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-    .ws-nav-btn { flex-shrink: 0; white-space: nowrap; }
     .ws-nav-title { white-space: nowrap; }
     .ws-legend { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; }
     .ws-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; text-align: center; }
     .ws-act-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
-    @media (max-width: 380px) { .ws-nav-btn { padding-left: 8px; padding-right: 8px; font-size: 11px; } .ws-nav-title { font-size: 14px; } .ws-nav-row { gap: 5px; } }
+    @media (max-width: 380px) { .ws-nav-title { font-size: 14px; } .ws-nav-row { gap: 5px; } }
     /* ===== Apple 原生风：连续曲率 R 角 + 分组列表 + 分段控件 ===== */
     .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select {
       corner-shape: squircle;
@@ -886,7 +881,7 @@ img, video { max-width: 100%; height: auto; }
       </div>
     </section>
 
-    <!-- ==================== TAB 3: 时间轴与里程碑 ==================== -->
+    <!-- ==================== TAB 4: 时间轴与里程碑 ==================== -->
     <section id="tab-timeline" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-3 gap-3 sm:gap-4">
         <div class="bento-card r-kpi p-4 sm:p-5">
@@ -915,7 +910,7 @@ img, video { max-width: 100%; height: auto; }
       </div>
     </section>
 
-    <!-- ==================== TAB 4: 设置（iCloud 备份 + 刷新缓存） ==================== -->
+    <!-- ==================== TAB 5: 设置（iCloud 备份 + 刷新缓存） ==================== -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
         <!-- iCloud 备份与本地存储 -->
@@ -967,7 +962,7 @@ img, video { max-width: 100%; height: auto; }
           <div class="space-y-2.5 mt-auto pt-1">
             <button id="refresh-cache-btn" type="button" class="btn-terra w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">刷新应用缓存（拉取最新版本）</button>
             <button id="export-snapshot-btn" type="button" class="hidden btn-paper w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">下载本地应急快照</button>
-            <button id="clear-all-btn" type="button" class="btn-danger w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">清除全部数据</button>
+            <button id="clear-all-btn" type="button" class="btn-danger w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">清除全部纪念日</button>
           </div>
         </div>
       </div>
@@ -1557,7 +1552,7 @@ img, video { max-width: 100%; height: auto; }
         const pinned = Boolean(item.pinned) && !hasPinned;
         if (pinned) hasPinned = true;
         const rawId = typeof item.id === 'string' ? item.id.trim() : '';
-        let cleanId = SAFE_ID_RE.test(rawId) ? rawId : uid();
+        let cleanId = SAFE_ID_RE.test(rawId) && !rawId.startsWith('builtin_') ? rawId : uid();
         if (seenIds.has(cleanId)) cleanId = uid();
         seenIds.add(cleanId);
         out.push({
@@ -2427,9 +2422,9 @@ img, video { max-width: 100%; height: auto; }
     function getEmergencySnapshot() {
       try {
         const corrupt = localStorage.getItem(CORRUPT_BACKUP_KEY);
-        if (corrupt) return { label: '损坏原始副本', data: corrupt, fname: `DaysGlass_corrupt_backup_${todayYmd()}.json` };
+        if (corrupt) return { label: '损坏原始副本', key: CORRUPT_BACKUP_KEY, data: corrupt, fname: `DaysGlass_corrupt_backup_${todayYmd()}.json` };
         const preImport = localStorage.getItem(PRE_IMPORT_SNAPSHOT_KEY);
-        if (preImport) return { label: '导入前快照', data: preImport, fname: `DaysGlass_pre_import_snapshot_${todayYmd()}.json` };
+        if (preImport) return { label: '导入前快照', key: PRE_IMPORT_SNAPSHOT_KEY, data: preImport, fname: `DaysGlass_pre_import_snapshot_${todayYmd()}.json` };
       } catch (e) {}
       return null;
     }
@@ -2532,7 +2527,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v15');
+          const cache = await caches.open('days-glass-pwa-v16');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2583,7 +2578,7 @@ img, video { max-width: 100%; height: auto; }
     }
 
     function openModal(editId = null, presetDate = null) {
-      if (editId && String(editId).startsWith('builtin_')) {
+      if (editId && String(editId).startsWith('builtin_') && !events.some(x => x.id === editId)) {
         openHolidayDetail(editId);
         return;
       }
@@ -2721,7 +2716,6 @@ img, video { max-width: 100%; height: auto; }
         return {
           schemaVersion: 1,
           updatedAt: new Date().toISOString(),
-          settings: { showBanner: false },
           shifts: defaultShifts(),
           rotations: [],
           overrides: {},
@@ -2752,7 +2746,7 @@ img, video { max-width: 100%; height: auto; }
         }
 
         const rotations = [];
-        for (let i = 0; i < raw.rotations.length; i++) {
+        for (let i = 0; i < Math.min(raw.rotations.length, 200); i++) {
           const r = raw.rotations[i];
           if (!r || typeof r !== 'object') continue;
           if (!isValidYmd(r.effectiveFrom)) continue;
@@ -2791,7 +2785,7 @@ img, video { max-width: 100%; height: auto; }
 
         const overrides = {};
         if (raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides)) {
-          Object.keys(raw.overrides).forEach(ymd => {
+          Object.keys(raw.overrides).slice(0, 5000).forEach(ymd => {
             if (!isValidYmd(ymd)) return;
             const v = raw.overrides[ymd];
             if (!v || typeof v !== 'object' || !VALID_SHIFTS.has(v.shiftId)) return;
@@ -2801,7 +2795,7 @@ img, video { max-width: 100%; height: auto; }
 
         const customHolidays = {};
         if (raw.customHolidays && typeof raw.customHolidays === 'object' && !Array.isArray(raw.customHolidays)) {
-          Object.keys(raw.customHolidays).forEach(ymd => {
+          Object.keys(raw.customHolidays).slice(0, 5000).forEach(ymd => {
             if (!isValidYmd(ymd)) return;
             const v = raw.customHolidays[ymd];
             if (!v || typeof v !== 'object') return;
@@ -2811,8 +2805,7 @@ img, video { max-width: 100%; height: auto; }
 
         return {
           schemaVersion: 1,
-          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
-          settings: { showBanner: false },
+          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 64) : new Date().toISOString(),
           shifts: baseShifts,
           rotations,
           overrides,
@@ -2868,7 +2861,8 @@ img, video { max-width: 100%; height: auto; }
           if (state.rotations[i].effectiveFrom <= ymd) hit = state.rotations[i];
           else break;
         }
-        return hit;
+        // 首段之前按首段规律向前推算，避免回翻月份全显示「休」
+        return hit || state.rotations[0];
       }
 
       function resolveBase(ymd) {
@@ -3366,7 +3360,7 @@ img, video { max-width: 100%; height: auto; }
           ` : ''}
 
           ${act !== 'reset' ? `
-            <input id="ws-drawer-note" type="text" maxlength="40" value="${escapeHtml(wsUi.drawerNote)}" placeholder="备注（可选，如：年假、调休、换班）" class="editorial-input ws-input px-3.5 py-2 rounded-xl text-xs" />
+            <input id="ws-drawer-note" type="text" maxlength="40" value="${escapeHtml(wsUi.drawerNote)}" placeholder="备注（可选，如：年假、调休、换班）" class="editorial-input ws-input px-3.5 py-2 rounded-xl" style="font-size:16px" />
           ` : ''}
 
           <div class="flex justify-end gap-2 pt-1">
@@ -3814,7 +3808,9 @@ img, video { max-width: 100%; height: auto; }
         const snap = getEmergencySnapshot();
         if (!snap) { showToast('当前没有可导出的应急快照', 'err'); return; }
         downloadBlob(new Blob([snap.data], { type: 'application/json' }), snap.fname);
-        showToast(`已下载${snap.label}`);
+        try { localStorage.removeItem(snap.key); } catch (err) {}
+        renderSnapshotButton();
+        showToast(`已下载${snap.label}，本地副本已清除`);
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
@@ -3862,7 +3858,7 @@ img, video { max-width: 100%; height: auto; }
             }
             const dropped = arr.length - clean.length;
             const note = dropped > 0 ? `（已过滤 ${dropped} 条无效记录）` : '';
-            const wsNote = validSchedule ? '，同时恢复班表数据' : (rawSchedule === undefined ? '（旧版备份：将保留本机现有班表）' : scheduleWarn);
+            const wsNote = validSchedule ? '，同时恢复班表数据' : (scheduleWarn || '（备份无班表数据：将保留本机现有班表）');
             openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note}${wsNote} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
               try {
                 localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), events, workSchedule: WorkSchedule.exportData() }));
@@ -3873,8 +3869,7 @@ img, video { max-width: 100%; height: auto; }
               renderActive();
               if (scheduleWarn) showToast(`已恢复 ${events.length} 条纪念日；排班域格式非法已跳过`, 'err');
               else if (validSchedule) showToast(`已恢复 ${events.length} 条纪念日及班表数据`);
-              else if (rawSchedule === undefined) showToast(`已恢复 ${events.length} 条纪念日，本机班表已保留`);
-              else showToast(`已从备份恢复 ${events.length} 条私有纪念日`);
+              else showToast(`已恢复 ${events.length} 条纪念日，本机班表已保留`);
             });
           } catch (err) { showToast('备份文件格式无效', 'err'); }
         };
