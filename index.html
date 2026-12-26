@@ -2018,7 +2018,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v39'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v40'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -4993,16 +4993,16 @@ img, video { max-width: 100%; height: auto; }
       const MONEY_RE = /^\d+(\.\d{1,2})?$/;
       const MAX_CENTS = 999999999; // 9,999,999.99
 
-      // 中国居民个人工资薪金累计预扣法常量（单位：分）
+      // 中国居民个人工资薪金月度个税计算常量（单位：分）
       const TAX_BASIC_MONTHLY_CENTS = 500000; // 5,000.00 元/月
-      const TAX_BRACKETS = [
-        { maxCents: 3600000,  ratePct: 3,  quickDeductionCents: 0 },
-        { maxCents: 14400000, ratePct: 10, quickDeductionCents: 252000 },
-        { maxCents: 30000000, ratePct: 20, quickDeductionCents: 1692000 },
-        { maxCents: 42000000, ratePct: 25, quickDeductionCents: 3192000 },
-        { maxCents: 66000000, ratePct: 30, quickDeductionCents: 5292000 },
-        { maxCents: 96000000, ratePct: 35, quickDeductionCents: 8592000 },
-        { maxCents: null,     ratePct: 45, quickDeductionCents: 18192000 }
+      const TAX_MONTHLY_BRACKETS = [
+        { maxCents: 300000,  ratePct: 3,  quickDeductionCents: 0 },
+        { maxCents: 1200000, ratePct: 10, quickDeductionCents: 21000 },
+        { maxCents: 2500000, ratePct: 20, quickDeductionCents: 141000 },
+        { maxCents: 3500000, ratePct: 25, quickDeductionCents: 266000 },
+        { maxCents: 5500000, ratePct: 30, quickDeductionCents: 441000 },
+        { maxCents: 8000000, ratePct: 35, quickDeductionCents: 716000 },
+        { maxCents: null,    ratePct: 45, quickDeductionCents: 1516000 }
       ];
       const VALID_HOUSING_TYPES = new Set(['none', 'loan', 'rent']);
 
@@ -5104,23 +5104,12 @@ img, video { max-width: 100%; height: auto; }
         return Math.floor((amountCents * ratePct + 50) / 100);
       }
 
-      function lookupTaxBracket(taxableCents) {
-        for (let i = 0; i < TAX_BRACKETS.length; i++) {
-          const b = TAX_BRACKETS[i];
-          if (b.maxCents === null || taxableCents <= b.maxCents) {
-            const next = TAX_BRACKETS[i + 1] || null;
-            return { bracket: b, nextBracket: next, index: i };
-          }
+      function lookupMonthlyTaxBracket(taxableCents) {
+        for (let i = 0; i < TAX_MONTHLY_BRACKETS.length; i++) {
+          const b = TAX_MONTHLY_BRACKETS[i];
+          if (b.maxCents === null || taxableCents <= b.maxCents) return b;
         }
-        return { bracket: TAX_BRACKETS[TAX_BRACKETS.length - 1], nextBracket: null, index: TAX_BRACKETS.length - 1 };
-      }
-
-      function getTaxPeriodForAttendance(attYm, payTiming) {
-        return payTiming === 'next_month' ? shiftMonth(attYm, 1) : attYm;
-      }
-
-      function getAttendanceForTaxPeriod(taxYm, payTiming) {
-        return payTiming === 'next_month' ? shiftMonth(taxYm, -1) : taxYm;
+        return TAX_MONTHLY_BRACKETS[TAX_MONTHLY_BRACKETS.length - 1];
       }
 
       function getSpecialAddMonthlyCents(annualCfg) {
@@ -5138,129 +5127,38 @@ img, video { max-width: 100%; height: auto; }
         return Math.round(totalYuan * 100);
       }
 
-      // 纯函数：按自然年 1..12 月顺序重演累计预扣法（整数分）
-      function calculateAnnualTaxSeries(year, monthsInput, annualCfg) {
-        const cfg = sanitizeAnnualTaxConfig(annualCfg);
-        const pb = cfg.priorBaseline;
-        const startMonth = pb ? pb.beforeMonth : 1;
-        const defaultSpecialCents = getSpecialAddMonthlyCents(cfg);
+      // 纯函数：按当月工资与月度七级超额累进税率表计算本月个税（整数分，HALF_UP）
+      function calculateMonthlyTax(preTaxGrossCents, preTaxDeductionsCents, postTaxDeductionsCents, specialAddCents) {
+        const grossC = Math.round(preTaxGrossCents || 0);
+        const socialC = Math.round(preTaxDeductionsCents || 0);
+        const postTaxC = Math.round(postTaxDeductionsCents || 0);
+        const specialC = Math.round(specialAddCents || 0);
+        const taxableCents = grossC - socialC - TAX_BASIC_MONTHLY_CENTS - specialC;
 
-        let cumGross = pb ? pb.cumGrossCents : 0;
-        let cumBasic = pb ? (startMonth - 1) * TAX_BASIC_MONTHLY_CENTS : 0;
-        let cumSocial = pb ? pb.cumSocialCents : 0;
-        let cumSpecialAdd = pb ? pb.cumSpecialAddCents : 0;
-        let cumTaxPaid = pb ? pb.cumTaxPaidCents : 0;
+        let appliedRatePct = 0;
+        let quickDeductionCents = 0;
+        let monthTaxCents = 0;
 
-        const results = [];
-        for (let m = 1; m <= 12; m++) {
-          const item = monthsInput.find(x => x.month === m) || {
-            month: m,
-            preTaxGrossCents: 0,
-            preTaxDeductionsCents: 0,
-            postTaxDeductionsCents: 0,
-            specialAddMonthlyCents: defaultSpecialCents
-          };
-          if (m < startMonth) {
-            results.push({
-              year,
-              month: m,
-              isPrior: true,
-              preTaxGrossCents: 0,
-              preTaxDeductionsCents: 0,
-              postTaxDeductionsCents: 0,
-              specialAddMonthlyCents: 0,
-              cumGrossCents: cumGross,
-              cumBasicCents: cumBasic,
-              cumSocialCents: cumSocial,
-              cumSpecialAddCents: cumSpecialAdd,
-              cumDeductionTotalCents: cumBasic + cumSocial + cumSpecialAdd,
-              cumTaxableCents: cumGross - (cumBasic + cumSocial + cumSpecialAdd),
-              appliedRatePct: 0,
-              quickDeductionCents: 0,
-              bracketMinCents: 0,
-              bracketMaxCents: 3600000,
-              nextBracketRatePct: 3,
-              nextBracketGapCents: null,
-              cumTaxDueCents: 0,
-              rawMonthTaxCents: 0,
-              actualMonthTaxCents: 0,
-              cumTaxPaidCents: cumTaxPaid,
-              netPayCents: 0
-            });
-            continue;
-          }
-
-          const grossC = Math.round(item.preTaxGrossCents || 0);
-          const socialC = Math.round(item.preTaxDeductionsCents || 0);
-          const postTaxC = Math.round(item.postTaxDeductionsCents || 0);
-          const specialC = item.specialAddMonthlyCents !== undefined
-            ? Math.round(item.specialAddMonthlyCents)
-            : defaultSpecialCents;
-
-          cumGross += grossC;
-          cumBasic += TAX_BASIC_MONTHLY_CENTS;
-          cumSocial += socialC;
-          cumSpecialAdd += specialC;
-
-          const cumDeductionTotal = cumBasic + cumSocial + cumSpecialAdd;
-          const cumTaxable = cumGross - cumDeductionTotal;
-          const effectiveTaxable = Math.max(0, cumTaxable);
-
-          let appliedRatePct = 0;
-          let quickDeductionCents = 0;
-          let cumTaxDue = 0;
-          let bracketMinCents = 0;
-          let bracketMaxCents = 3600000;
-          let nextBracketRatePct = 3;
-          let nextBracketGapCents = -cumTaxable;
-
-          if (effectiveTaxable > 0) {
-            const { bracket, nextBracket, index } = lookupTaxBracket(effectiveTaxable);
-            appliedRatePct = bracket.ratePct;
-            quickDeductionCents = bracket.quickDeductionCents;
-            cumTaxDue = mulPctHalfUp(effectiveTaxable, appliedRatePct) - quickDeductionCents;
-            bracketMinCents = index === 0 ? 0 : TAX_BRACKETS[index - 1].maxCents;
-            bracketMaxCents = bracket.maxCents;
-            nextBracketRatePct = nextBracket ? nextBracket.ratePct : null;
-            nextBracketGapCents = bracket.maxCents !== null ? bracket.maxCents - effectiveTaxable : null;
-          }
-
-          const rawMonthTax = cumTaxDue - cumTaxPaid;
-          const actualMonthTax = Math.max(0, rawMonthTax);
-          cumTaxPaid += actualMonthTax;
-
-          const netPay = grossC - socialC - actualMonthTax - postTaxC;
-
-          results.push({
-            year,
-            month: m,
-            isPrior: false,
-            preTaxGrossCents: grossC,
-            preTaxDeductionsCents: socialC,
-            postTaxDeductionsCents: postTaxC,
-            specialAddMonthlyCents: specialC,
-            cumGrossCents: cumGross,
-            cumBasicCents: cumBasic,
-            cumSocialCents: cumSocial,
-            cumSpecialAddCents: cumSpecialAdd,
-            cumDeductionTotalCents: cumDeductionTotal,
-            cumTaxableCents: cumTaxable,
-            appliedRatePct,
-            quickDeductionCents,
-            bracketMinCents,
-            bracketMaxCents,
-            nextBracketRatePct,
-            nextBracketGapCents,
-            cumTaxDueCents: cumTaxDue,
-            rawMonthTaxCents: rawMonthTax,
-            actualMonthTaxCents: actualMonthTax,
-            cumTaxPaidCents: cumTaxPaid,
-            netPayCents: netPay
-          });
+        if (taxableCents > 0) {
+          const bracket = lookupMonthlyTaxBracket(taxableCents);
+          appliedRatePct = bracket.ratePct;
+          quickDeductionCents = bracket.quickDeductionCents;
+          monthTaxCents = Math.max(0, mulPctHalfUp(taxableCents, appliedRatePct) - quickDeductionCents);
         }
 
-        const totalTaxCents = results.reduce((sum, r) => sum + (r.isPrior ? 0 : r.actualMonthTaxCents), 0);
-        return { year, startMonth, hasBaseline: Boolean(pb), months: results, totalTaxCents };
+        const netPayCents = grossC - socialC - monthTaxCents - postTaxC;
+        return {
+          preTaxGrossCents: grossC,
+          preTaxDeductionsCents: socialC,
+          postTaxDeductionsCents: postTaxC,
+          basicDeductionCents: TAX_BASIC_MONTHLY_CENTS,
+          specialAddCents: specialC,
+          taxableCents,
+          appliedRatePct,
+          quickDeductionCents,
+          monthTaxCents,
+          netPayCents
+        };
       }
 
       // 全年13天法定真节假日（3倍工资）清单：待官方核对
@@ -5878,65 +5776,33 @@ img, video { max-width: 100%; height: auto; }
         return sanitizeAnnualTaxConfig(ts.annualConfigs[yk]);
       }
 
-      function computeAnnualTax(taxYear) {
-        const y = Number(taxYear);
+      function computeMonthlyTax(ym, monthRes) {
+        const res = monthRes || computeMonth(ym);
+        const taxYear = Number(ym.slice(0, 4));
+        const annualCfg = getAnnualTaxConfig(taxYear);
+        const specialAddCents = getSpecialAddMonthlyCents(annualCfg);
         const ts = getTaxSettings();
-        const annualCfg = getAnnualTaxConfig(y);
-        const specialCents = getSpecialAddMonthlyCents(annualCfg);
-        const startMonth = annualCfg.priorBaseline ? annualCfg.priorBaseline.beforeMonth : 1;
-        const monthsInput = [];
-        for (let m = 1; m <= 12; m++) {
-          if (m < startMonth) {
-            monthsInput.push({ month: m, preTaxGrossCents: 0, preTaxDeductionsCents: 0, postTaxDeductionsCents: 0, specialAddMonthlyCents: 0 });
-            continue;
-          }
-          const taxYm = `${y}-${String(m).padStart(2, '0')}`;
-          const attYm = getAttendanceForTaxPeriod(taxYm, ts.payTiming);
-          const mRes = computeMonth(attYm);
-          monthsInput.push({
-            month: m,
-            attYm,
-            preTaxGrossCents: mRes.preTaxGrossCents,
-            preTaxDeductionsCents: mRes.preTaxDeductionsCents,
-            postTaxDeductionsCents: mRes.postTaxDeductionsCents,
-            specialAddMonthlyCents: specialCents
-          });
-        }
-        return calculateAnnualTaxSeries(y, monthsInput, annualCfg);
-      }
-
-      function getTaxResultForAttendanceMonth(attYm) {
-        const ts = getTaxSettings();
-        const taxYm = getTaxPeriodForAttendance(attYm, ts.payTiming);
-        const taxYear = Number(taxYm.slice(0, 4));
-        const taxMonth = Number(taxYm.slice(5, 7));
-        const annual = computeAnnualTax(taxYear);
-        const entry = annual.months[taxMonth - 1];
-        return { taxYm, taxYear, taxMonth, payTiming: ts.payTiming, enabled: ts.enabled, annual, entry };
-      }
-
-      function shouldShowPriorHint(taxYear, annualCfg) {
-        if (annualCfg && annualCfg.priorBaseline) return false;
-        const anchorYm = WorkSchedule.getAnchorMonth ? WorkSchedule.getAnchorMonth() : null;
-        if (!anchorYm) return false;
-        return `${taxYear}-01` < anchorYm;
+        const calc = calculateMonthlyTax(
+          res.preTaxGrossCents,
+          res.preTaxDeductionsCents,
+          res.postTaxDeductionsCents,
+          specialAddCents
+        );
+        return {
+          ym,
+          taxYear,
+          enabled: Boolean(ts.enabled),
+          ...calc
+        };
       }
 
       function initTaxDraft(taxYear) {
         const ts = getTaxSettings();
         const annual = getAnnualTaxConfig(taxYear);
-        const pb = annual.priorBaseline;
         salUi.taxDraft = {
           enabled: Boolean(ts.enabled),
-          payTiming: ts.payTiming === 'next_month' ? 'next_month' : 'same_month',
           year: Number(taxYear),
-          monthlySpecialAdd: deepClone(annual.monthlySpecialAdd),
-          baselineEnabled: Boolean(pb),
-          beforeMonth: pb ? pb.beforeMonth : Math.max(2, Number(todayYmd().slice(5, 7)) || 2),
-          cumGrossStr: pb ? centsToInput(pb.cumGrossCents) : '',
-          cumSocialStr: pb ? centsToInput(pb.cumSocialCents) : '',
-          cumSpecialStr: pb ? centsToInput(pb.cumSpecialAddCents) : '',
-          cumTaxPaidStr: pb ? centsToInput(pb.cumTaxPaidCents) : ''
+          monthlySpecialAdd: deepClone(annual.monthlySpecialAdd)
         };
       }
 
@@ -5956,8 +5822,7 @@ img, video { max-width: 100%; height: auto; }
         const res = computeMonth(salUi.month);
         const cfg = res.cfg;
         const ts = getTaxSettings();
-        const taxCtx = ts.enabled ? getTaxResultForAttendanceMonth(salUi.month) : null;
-        const taxEntry = taxCtx ? taxCtx.entry : null;
+        const taxRes = ts.enabled ? computeMonthlyTax(salUi.month, res) : null;
         const scopeTag = res.scope === 'only'
           ? `仅本月配置`
           : `生效自 ${res.effectiveFrom}`;
@@ -5965,23 +5830,16 @@ img, video { max-width: 100%; height: auto; }
         const leaveNote = res.leaveDays > 0
           ? `<span class="sal-badge sal-badge-zero">自定假 ${res.leaveDays} 天</span>`
           : '';
-        const taxHeroSub = taxEntry && !taxEntry.isPrior
-          ? `应发 ${fmtMoney(res.preTaxGrossCents)} − 五险一金 ${fmtMoney(res.preTaxDeductionsCents)} − 个税 ${fmtMoney(taxEntry.actualMonthTaxCents)}${res.postTaxDeductionsCents > 0 ? ` − 税后 ${fmtMoney(res.postTaxDeductionsCents)}` : ''}`
-          : (taxEntry && taxEntry.isPrior ? `该月在往月校准期前，已纳入校准初值` : `底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项`);
+        const taxHeroSub = taxRes
+          ? `应发 ${fmtMoney(res.preTaxGrossCents)} − 五险一金 ${fmtMoney(res.preTaxDeductionsCents)} − 个税 ${fmtMoney(taxRes.monthTaxCents)}${res.postTaxDeductionsCents > 0 ? ` − 税后 ${fmtMoney(res.postTaxDeductionsCents)}` : ''}`
+          : `底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项`;
         const taxHeroBadge = ts.enabled ? '预计到手（税后）' : '预计应发（估算）';
-        const taxHeroAmt = (taxEntry && !taxEntry.isPrior) ? taxEntry.netPayCents : res.grossCents;
-        const taxPeriodTag = (taxCtx && taxCtx.payTiming === 'next_month')
-          ? `<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">次月发薪 · ${taxCtx.taxYear}年${taxCtx.taxMonth}月税期</span>`
-          : '';
+        const taxHeroAmt = taxRes ? taxRes.netPayCents : res.grossCents;
         const taxRowSub = ts.enabled
-          ? (taxEntry && taxEntry.isPrior
-              ? '往月已纳入校准初值'
-              : `累计预扣 · ${taxEntry && taxEntry.appliedRatePct > 0 ? `${taxEntry.appliedRatePct}%档` : '未达起征线'}`)
+          ? `当月计算 · ${taxRes && taxRes.appliedRatePct > 0 ? `${taxRes.appliedRatePct}%档` : '未达起征线'}`
           : '未开启';
         const taxRowVal = ts.enabled
-          ? (taxEntry && taxEntry.isPrior
-              ? `<span class="sal-val text-[#78716C] dark:text-[#B5ACA2]">已校准</span>`
-              : `<span class="sal-val ${taxEntry && taxEntry.actualMonthTaxCents > 0 ? 'sal-neg' : ''}">${taxEntry && taxEntry.actualMonthTaxCents > 0 ? fmtMoney(-taxEntry.actualMonthTaxCents) : fmtMoney(0)}</span>`)
+          ? `<span class="sal-val ${taxRes && taxRes.monthTaxCents > 0 ? 'sal-neg' : ''}">${taxRes && taxRes.monthTaxCents > 0 ? fmtMoney(-taxRes.monthTaxCents) : fmtMoney(0)}</span>`
           : `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">去开启</span>`;
 
         body.innerHTML = `
@@ -6003,7 +5861,7 @@ img, video { max-width: 100%; height: auto; }
                 <span class="w-1.5 h-1.5 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
                 ${taxHeroBadge}
               </span>
-              <span class="flex items-center justify-center flex-wrap gap-1.5">${leaveNote}${taxPeriodTag}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
+              <span class="flex items-center justify-center flex-wrap gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
             </div>
             <div>
               <p class="font-editorial sal-hero-amount tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(taxHeroAmt)}</p>
@@ -6184,124 +6042,58 @@ img, video { max-width: 100%; height: auto; }
             <button type="button" data-sal-save-items="deductions" class="ws-save-btn">保存更改</button>`;
         } else if (salUi.sheet === 'tax') {
           const ts = getTaxSettings();
-          const taxCtx = getTaxResultForAttendanceMonth(salUi.month);
-          const { taxYear, taxMonth, annual, entry } = taxCtx;
-          const annualCfg = getAnnualTaxConfig(taxYear);
-          const showPriorHint = shouldShowPriorHint(taxYear, annualCfg);
+          const taxRes = computeMonthlyTax(salUi.month, res);
           titleEl.textContent = '个人所得税';
           subEl.textContent = ts.enabled
-            ? `${taxYear} 年 ${taxMonth} 月税期 · 累计预扣法`
+            ? `${monthLabel(salUi.month)} · 按当月计算`
             : '当前未开启个税估算';
 
           if (!ts.enabled) {
             bodyEl.innerHTML = `
               <div class="sal-preview leading-relaxed">
-                开启后将按中国居民个人工资薪金累计预扣法（5,000 元/月基本减除 + 七级超额累进税率表）逐月重演，估算本月实扣个税与税后到手。
+                开启后将按当月工资与月度七级超额累进税率表（基本减除 5,000 元/月）计算本月个税与税后到手。
               </div>
               <div class="ws-group">
                 <div class="ws-row">
                   <span class="ws-row-label">当前状态</span>
                   <span class="text-sm font-medium text-[#78716C] dark:text-[#B5ACA2]">未开启</span>
                 </div>
-                <div class="ws-row">
-                  <span class="ws-row-label">发薪归属模式</span>
-                  <span class="text-sm font-medium text-[#1C1917] dark:text-[#F5F0E8]">${ts.payTiming === 'next_month' ? '次月发上月' : '当月发当月'}</span>
-                </div>
               </div>
               <button type="button" data-sal-sheet-open="taxSettings" class="ws-save-btn">前往个税设置并开启</button>`;
           } else {
-            let bracketHtml = '';
-            if (entry.isPrior) {
-              bracketHtml = `<div class="sal-preview">本月早于往月校准起始月（${annual.startMonth} 月），已计入校准累计初值。</div>`;
-            } else if (entry.appliedRatePct === 0) {
-              const gap = Math.max(0, entry.nextBracketGapCents ?? 0);
-              const pct = entry.cumTaxableCents < 0 ? 0 : 100;
-              bracketHtml = `
-                <div class="bento-inset r-inset p-3.5 space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">未达 3% 起征线</span>
-                    <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">距起征还差 ${fmtMoney(gap)}</span>
-                  </div>
-                  <div class="sal-tax-progress"><div class="sal-tax-progress-fill" style="width:${pct}%"></div></div>
-                </div>`;
-            } else if (entry.nextBracketGapCents === null) {
-              bracketHtml = `
-                <div class="bento-inset r-inset p-3.5 space-y-1.5">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">当前 ${entry.appliedRatePct}% 税率档</span>
-                    <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">已达最高档</span>
-                  </div>
-                  <div class="sal-tax-progress"><div class="sal-tax-progress-fill" style="width:100%"></div></div>
-                </div>`;
-            } else {
-              const span = Math.max(1, (entry.bracketMaxCents || 3600000) - (entry.bracketMinCents || 0));
-              const used = Math.max(0, Math.min(span, Math.max(0, entry.cumTaxableCents) - (entry.bracketMinCents || 0)));
-              const pct = Math.max(4, Math.min(100, Math.round((used / span) * 100)));
-              bracketHtml = `
-                <div class="bento-inset r-inset p-3.5 space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">当前 ${entry.appliedRatePct}% 档</span>
-                    <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">距 ${entry.nextBracketRatePct}% 档还差 ${fmtMoney(entry.nextBracketGapCents)}</span>
-                  </div>
-                  <div class="sal-tax-progress"><div class="sal-tax-progress-fill" style="width:${pct}%"></div></div>
-                </div>`;
-            }
-
-            const negTaxNote = (!entry.isPrior && entry.rawMonthTaxCents < 0)
-              ? `<div class="sal-warn-banner">本月理论税额 ${fmtMoney(entry.rawMonthTaxCents)}，按规定当期暂不退税记为 ${fmtMoney(0)}，差额将在后续月份自动抵减。</div>`
-              : '';
-
             bodyEl.innerHTML = `
-              ${showPriorHint ? `<button type="button" data-sal-sheet-open="taxSettings" class="sal-warn-banner w-full text-left cursor-pointer" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>往月排班为推算，可填校准</span><span style="font-size:11px;opacity:0.85">去填写 ›</span></button>` : ''}
-              ${negTaxNote}
-
               <div class="ws-group">
                 <div class="ws-row">
-                  <span class="ws-row-label">本月实扣个税<span class="ws-row-sub">${taxCtx.payTiming === 'next_month' ? `归属 ${taxYear}年${taxMonth}月税期（次月发薪）` : `${taxYear}年${taxMonth}月税期（当月发薪）`}</span></span>
-                  <span class="sal-val ${entry.actualMonthTaxCents > 0 ? 'sal-neg' : ''}">${fmtMoney(entry.actualMonthTaxCents)}</span>
+                  <span class="ws-row-label">应发</span>
+                  <span class="sal-val">${fmtMoney(taxRes.preTaxGrossCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">适用税率 / 速算扣除</span>
-                  <span class="sal-val">${entry.appliedRatePct}% · ${fmtMoney(entry.quickDeductionCents)}</span>
-                </div>
-                ${!entry.isPrior ? `
-                <div class="ws-row">
-                  <span class="ws-row-label">预计税后到手</span>
-                  <span class="sal-val sal-pos">${fmtMoney(entry.netPayCents)}</span>
-                </div>` : ''}
-              </div>
-
-              ${bracketHtml}
-
-              <p class="sal-section-title">${taxYear} 年累计明细（截至 ${taxMonth} 月）</p>
-              <div class="ws-group">
-                <div class="ws-row">
-                  <span class="ws-row-label">累计应发收入</span>
-                  <span class="sal-val">${fmtMoney(entry.cumGrossCents)}</span>
+                  <span class="ws-row-label">税前五险一金<span class="ws-row-sub">标「税前」的扣除项</span></span>
+                  <span class="sal-val">${fmtMoney(taxRes.preTaxDeductionsCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计基本减除<span class="ws-row-sub">5,000 元/月累计</span></span>
-                  <span class="sal-val">${fmtMoney(entry.cumBasicCents)}</span>
+                  <span class="ws-row-label">基本减除</span>
+                  <span class="sal-val">${fmtMoney(taxRes.basicDeductionCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计专项扣除<span class="ws-row-sub">标「税前」的五险一金</span></span>
-                  <span class="sal-val">${fmtMoney(entry.cumSocialCents)}</span>
+                  <span class="ws-row-label">专项附加</span>
+                  <span class="sal-val">${fmtMoney(taxRes.specialAddCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计专项附加及其他</span>
-                  <span class="sal-val">${fmtMoney(entry.cumSpecialAddCents)}</span>
+                  <span class="ws-row-label">应纳税所得额</span>
+                  <span class="sal-val">${fmtMoney(taxRes.taxableCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计应纳税所得额</span>
-                  <span class="sal-val">${fmtMoney(entry.cumTaxableCents)}</span>
+                  <span class="ws-row-label">税率</span>
+                  <span class="sal-val">${taxRes.appliedRatePct}%</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计应纳税额</span>
-                  <span class="sal-val">${fmtMoney(entry.cumTaxDueCents)}</span>
+                  <span class="ws-row-label">速算扣除</span>
+                  <span class="sal-val">${fmtMoney(taxRes.quickDeductionCents)}</span>
                 </div>
                 <div class="ws-row">
-                  <span class="ws-row-label">累计已预扣个税</span>
-                  <span class="sal-val">${fmtMoney(entry.cumTaxPaidCents)}</span>
+                  <span class="ws-row-label font-semibold">本月个税</span>
+                  <span class="sal-val ${taxRes.monthTaxCents > 0 ? 'sal-neg' : ''}">${fmtMoney(taxRes.monthTaxCents)}</span>
                 </div>
               </div>
 
@@ -6309,28 +6101,18 @@ img, video { max-width: 100%; height: auto; }
           }
         } else if (salUi.sheet === 'taxSettings') {
           if (!salUi.taxDraft) {
-            const taxCtx = getTaxResultForAttendanceMonth(salUi.month);
-            initTaxDraft(taxCtx.taxYear);
+            initTaxDraft(Number(salUi.month.slice(0, 4)));
           }
           const td = salUi.taxDraft;
           const m = td.monthlySpecialAdd;
           const draftSpecialCents = getSpecialAddMonthlyCents({ monthlySpecialAdd: m });
           titleEl.textContent = '个税设置';
-          subEl.textContent = `${td.year} 年 · 累计预扣与专项附加`;
-          const monthOpts = Array.from({ length: 11 }, (_, i) => i + 2)
-            .map(mm => `<option value="${mm}" ${mm === td.beforeMonth ? 'selected' : ''}>${mm} 月起重演（含 1–${mm - 1} 月校准）</option>`).join('');
+          subEl.textContent = `${td.year} 年 · 当月计算与专项附加`;
           bodyEl.innerHTML = `
             <div class="ws-group">
               <div class="ws-row">
-                <span class="ws-row-label">启用个税计算<span class="ws-row-sub">累计预扣估算税后到手</span></span>
+                <span class="ws-row-label">启用个税计算<span class="ws-row-sub">按当月工资估算税后到手</span></span>
                 <button type="button" id="sal-tax-toggle-enabled" role="switch" aria-checked="${td.enabled ? 'true' : 'false'}" class="ws-switch ${td.enabled ? 'ws-on' : ''}" aria-label="启用个税计算"></button>
-              </div>
-              <div class="ws-row">
-                <span class="ws-row-label">发薪时间<span class="ws-row-sub">次月发上月按收付实现制归属税期</span></span>
-                <span class="ws-seg-mini">
-                  <button type="button" data-sal-tax-timing="same_month" class="ws-seg-btn ${td.payTiming === 'same_month' ? 'ws-on' : ''}" style="padding:7px 10px;font-size:12.5px">当月发</button>
-                  <button type="button" data-sal-tax-timing="next_month" class="ws-seg-btn ${td.payTiming === 'next_month' ? 'ws-on' : ''}" style="padding:7px 10px;font-size:12.5px">次月发</button>
-                </span>
               </div>
             </div>
 
@@ -6380,40 +6162,6 @@ img, video { max-width: 100%; height: auto; }
                 <input id="sal-tax-other" type="text" inputmode="decimal" value="${m.otherPreTax || ''}" placeholder="0" class="sal-num-input" style="width:96px" />
               </div>
             </div>
-
-            <details class="sal-tax-fold" ${td.baselineEnabled ? 'open' : ''}>
-              <summary>
-                <span>往月校准（可选）</span>
-                <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${td.baselineEnabled ? `已启用 · ${td.beforeMonth}月起` : '展开 ›'}</span>
-              </summary>
-              <div class="sal-tax-fold-body">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs text-[#6B635B] dark:text-[#B5ACA2]">使用往月累计初值（对齐个税 App）</span>
-                  <button type="button" id="sal-tax-toggle-baseline" role="switch" aria-checked="${td.baselineEnabled ? 'true' : 'false'}" class="ws-switch ${td.baselineEnabled ? 'ws-on' : ''}" aria-label="启用往月校准"></button>
-                </div>
-                ${td.baselineEnabled ? `
-                  <div class="space-y-2 pt-1">
-                    <select id="sal-tax-bm" class="ws-select w-full" style="text-align:left">${monthOpts}</select>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5F0E8]">累计应发收入（元）</span>
-                      <input id="sal-tax-pb-gross" type="text" inputmode="decimal" value="${escapeHtml(td.cumGrossStr)}" placeholder="0" class="sal-num-input" style="width:110px" />
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5F0E8]">累计五险一金（元）</span>
-                      <input id="sal-tax-pb-social" type="text" inputmode="decimal" value="${escapeHtml(td.cumSocialStr)}" placeholder="0" class="sal-num-input" style="width:110px" />
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5F0E8]">累计专项附加（元）</span>
-                      <input id="sal-tax-pb-special" type="text" inputmode="decimal" value="${escapeHtml(td.cumSpecialStr)}" placeholder="0" class="sal-num-input" style="width:110px" />
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5F0E8]">累计已预扣个税（元）</span>
-                      <input id="sal-tax-pb-paid" type="text" inputmode="decimal" value="${escapeHtml(td.cumTaxPaidStr)}" placeholder="0" class="sal-num-input" style="width:110px" />
-                    </div>
-                  </div>
-                ` : ''}
-              </div>
-            </details>
 
             <button type="button" data-sal-save-tax="1" class="ws-save-btn">保存个税设置</button>`;
         } else if (salUi.sheet === 'daily') {
@@ -6633,11 +6381,6 @@ img, video { max-width: 100%; height: auto; }
         const inf = document.getElementById('sal-tax-infant');
         const chd = document.getElementById('sal-tax-child');
         const oth = document.getElementById('sal-tax-other');
-        const bm = document.getElementById('sal-tax-bm');
-        const pg = document.getElementById('sal-tax-pb-gross');
-        const ps = document.getElementById('sal-tax-pb-social');
-        const psp = document.getElementById('sal-tax-pb-special');
-        const pp = document.getElementById('sal-tax-pb-paid');
         if (inf) {
           const p = parseMoneyInput(inf.value, true);
           if (p.ok) td.monthlySpecialAdd.infantCare = clampYuan((p.cents || 0) / 100, 20000);
@@ -6650,11 +6393,6 @@ img, video { max-width: 100%; height: auto; }
           const p = parseMoneyInput(oth.value, true);
           if (p.ok) td.monthlySpecialAdd.otherPreTax = clampYuan((p.cents || 0) / 100, 100000);
         }
-        if (bm) td.beforeMonth = Math.round(clampNum(bm.value, 2, 12, 2));
-        if (pg) td.cumGrossStr = pg.value;
-        if (ps) td.cumSocialStr = ps.value;
-        if (psp) td.cumSpecialStr = psp.value;
-        if (pp) td.cumTaxPaidStr = pp.value;
       }
 
       function updateTaxSpecialPreview() {
@@ -6687,30 +6425,13 @@ img, video { max-width: 100%; height: auto; }
           if (!p.ok) { showToast(`其他税前扣除：${p.err}`, 'err'); return; }
           td.monthlySpecialAdd.otherPreTax = clampYuan((p.cents || 0) / 100, 100000);
         }
-        let priorBaseline = null;
-        if (td.baselineEnabled) {
-          const g = parseMoneyInput(td.cumGrossStr, true);
-          const s = parseMoneyInput(td.cumSocialStr, true);
-          const sp = parseMoneyInput(td.cumSpecialStr, true);
-          const pd = parseMoneyInput(td.cumTaxPaidStr, true);
-          if (!g.ok) { showToast(`累计应发收入：${g.err}`, 'err'); return; }
-          if (!s.ok) { showToast(`累计五险一金：${s.err}`, 'err'); return; }
-          if (!sp.ok) { showToast(`累计专项附加：${sp.err}`, 'err'); return; }
-          if (!pd.ok) { showToast(`累计已预扣个税：${pd.err}`, 'err'); return; }
-          priorBaseline = {
-            beforeMonth: Math.round(clampNum(td.beforeMonth, 2, 12, 2)),
-            cumGrossCents: g.cents || 0,
-            cumSocialCents: s.cents || 0,
-            cumSpecialAddCents: sp.cents || 0,
-            cumTaxPaidCents: pd.cents || 0
-          };
-        }
         const ts = getTaxSettings();
         ts.enabled = Boolean(td.enabled);
-        ts.payTiming = td.payTiming === 'next_month' ? 'next_month' : 'same_month';
+        const prevAnnual = ts.annualConfigs[String(td.year)];
+        // 保留旧数据中的 priorBaseline 字段以兼容，但不使用也不展示
         ts.annualConfigs[String(td.year)] = sanitizeAnnualTaxConfig({
           monthlySpecialAdd: td.monthlySpecialAdd,
-          priorBaseline
+          priorBaseline: prevAnnual && prevAnnual.priorBaseline ? prevAnnual.priorBaseline : null
         });
         save();
         salUi.taxDraft = null;
@@ -6814,8 +6535,7 @@ img, video { max-width: 100%; height: auto; }
           if (sheetOpenBtn) {
             salUi.sheet = sheetOpenBtn.dataset.salSheetOpen;
             if (salUi.sheet === 'taxSettings') {
-              const ctx = getTaxResultForAttendanceMonth(salUi.month);
-              initTaxDraft(ctx.taxYear);
+              initTaxDraft(Number(salUi.month.slice(0, 4)));
             }
             renderSheet();
             return;
@@ -6823,36 +6543,6 @@ img, video { max-width: 100%; height: auto; }
           if (e.target.closest('#sal-tax-toggle-enabled') && salUi.taxDraft) {
             syncTaxDraftFromDom();
             salUi.taxDraft.enabled = !salUi.taxDraft.enabled;
-            renderSheet();
-            return;
-          }
-          const timingBtn = e.target.closest('[data-sal-tax-timing]');
-          if (timingBtn && salUi.taxDraft) {
-            syncTaxDraftFromDom();
-            const nextTiming = timingBtn.dataset.salTaxTiming === 'next_month' ? 'next_month' : 'same_month';
-            if (salUi.taxDraft.payTiming !== nextTiming) {
-              salUi.taxDraft.payTiming = nextTiming;
-              const nextTaxYm = getTaxPeriodForAttendance(salUi.month, nextTiming);
-              const nextYear = Number(nextTaxYm.slice(0, 4));
-              if (nextYear !== salUi.taxDraft.year) {
-                const nextCfg = getAnnualTaxConfig(nextYear);
-                salUi.taxDraft.year = nextYear;
-                salUi.taxDraft.monthlySpecialAdd = deepClone(nextCfg.monthlySpecialAdd);
-                salUi.taxDraft.baselineEnabled = Boolean(nextCfg.priorBaseline);
-                if (nextCfg.priorBaseline) {
-                  salUi.taxDraft.beforeMonth = nextCfg.priorBaseline.beforeMonth;
-                  salUi.taxDraft.cumGrossStr = centsToInput(nextCfg.priorBaseline.cumGrossCents);
-                  salUi.taxDraft.cumSocialStr = centsToInput(nextCfg.priorBaseline.cumSocialCents);
-                  salUi.taxDraft.cumSpecialStr = centsToInput(nextCfg.priorBaseline.cumSpecialAddCents);
-                  salUi.taxDraft.cumTaxPaidStr = centsToInput(nextCfg.priorBaseline.cumTaxPaidCents);
-                } else {
-                  salUi.taxDraft.cumGrossStr = '';
-                  salUi.taxDraft.cumSocialStr = '';
-                  salUi.taxDraft.cumSpecialStr = '';
-                  salUi.taxDraft.cumTaxPaidStr = '';
-                }
-              }
-            }
             renderSheet();
             return;
           }
@@ -6884,12 +6574,6 @@ img, video { max-width: 100%; height: auto; }
           if (e.target.closest('#sal-tax-toggle-degree') && salUi.taxDraft) {
             syncTaxDraftFromDom();
             salUi.taxDraft.monthlySpecialAdd.degreeEducation = Number(salUi.taxDraft.monthlySpecialAdd.degreeEducation) > 0 ? 0 : 400;
-            renderSheet();
-            return;
-          }
-          if (e.target.closest('#sal-tax-toggle-baseline') && salUi.taxDraft) {
-            syncTaxDraftFromDom();
-            salUi.taxDraft.baselineEnabled = !salUi.taxDraft.baselineEnabled;
             renderSheet();
             return;
           }
@@ -7010,12 +6694,6 @@ img, video { max-width: 100%; height: auto; }
             updateTaxSpecialPreview();
           }
         });
-        sheet.addEventListener('change', e => {
-          if (salUi.sheet === 'taxSettings' && e.target.id === 'sal-tax-bm' && salUi.taxDraft) {
-            salUi.taxDraft.beforeMonth = Math.round(clampNum(e.target.value, 2, 12, 2));
-            renderSheet();
-          }
-        });
 
         document.getElementById('sal-scope-modal').addEventListener('click', e => {
           if (e.target.id === 'sal-scope-modal' || e.target.id === 'sal-scope-cancel') {
@@ -7044,8 +6722,8 @@ img, video { max-width: 100%; height: auto; }
         closeScopeModal,
         renderPage,
         computeMonth,
-        computeAnnualTax,
-        calculateAnnualTaxSeries,
+        computeMonthlyTax,
+        calculateMonthlyTax,
         validateAndNormalize,
         bindEvents,
         getRawBytes() {
