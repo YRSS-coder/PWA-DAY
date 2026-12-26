@@ -1,6 +1,6 @@
-const CACHE_NAME = 'days-glass-pwa-v4';
+const CACHE_NAME = 'days-glass-pwa-v5';
 const APP_SHELL = ['./index.html', './manifest.json', './tailwind-local.css', './icons/icon.svg'];
-const NAVIGATE_TIMEOUT_MS = 800;
+const NAVIGATE_TIMEOUT_MS = 300;
 
 // 去除 Response 的 redirected 标记，防止 Safari 导航返回缓存响应时抛出重定向异常
 async function cleanResponse(res) {
@@ -52,7 +52,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // 1. 页面导航：800ms 网络竞速；返回与入库均使用清洗后的非重定向 HTML 响应，防 Captive Portal 污染
+  // 1. 页面导航：300ms 网络竞速；返回与入库均使用清洗后的非重定向 HTML 响应，防 Captive Portal 污染
   if (req.mode === 'navigate') {
     const networkUpdate = fetch(req, { cache: 'no-cache' }).then(async res => {
       if (isValidHtmlResponse(res)) {
