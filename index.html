@@ -423,20 +423,29 @@ img, video { max-width: 100%; height: auto; }
     }
     .dark .editorial-modal { box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.8); }
 
-    /* Mobile Espresso Tactile Dock（底栏保留真毛玻璃 + 独立 GPU 层） */
+    /* Mobile Espresso Tactile Dock（底栏保留真毛玻璃，移除 fixed 上的 transform 避免 iOS 跟滚偏移） */
     .espresso-dock {
       background-color: rgba(28, 25, 23, 0.92);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.42);
-      will-change: transform;
-      transform: translateZ(0);
     }
     .dark .espresso-dock {
       background-color: rgba(36, 31, 27, 0.94);
       border: 1px solid rgba(246, 240, 232, 0.12);
       box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.78);
+    }
+    .dock-hidden { display: none !important; }
+    html.overlay-open, body.overlay-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    body.scroll-locked {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
     }
     .dock-pill-5 {
       position: absolute;
@@ -748,6 +757,118 @@ img, video { max-width: 100%; height: auto; }
     .ws-chev-btn { width: 34px; height: 34px; border-radius: 9999px; border: 0; background: var(--bg-recessed); color: var(--ink-primary); font-size: 17px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .dark .ws-chev-btn { background: rgba(255,255,255,.08); }
     .ws-today-btn { border: 0; background: transparent; color: var(--accent-terra); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 2px; white-space: nowrap; flex-shrink: 0; }
+    /* ===== v29 调休小标 + 批量改班浮条 ===== */
+    .ws-cell.ws-has-comp { padding-bottom: 11px; gap: 3px; }
+    .ws-micro-comp {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      line-height: 1;
+      font-weight: 700;
+      color: #9E6B1E;
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+    .dark .ws-micro-comp { color: #ECC072; }
+    @media (min-width: 640px) {
+      .ws-cell.ws-has-comp { padding-bottom: 14px; gap: 4px; }
+      .ws-micro-comp { bottom: 4px; font-size: 10px; }
+    }
+    .ws-batch-btn {
+      height: 30px; padding: 0 11px; border-radius: 9999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-recessed); color: var(--ink-primary);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .ws-batch-btn.ws-on {
+      background: var(--accent-terra); color: #FCFBF8; border-color: var(--accent-terra);
+    }
+    .dark .ws-batch-btn.ws-on { color: #13110F; }
+    .ws-cell.ws-batch-sel {
+      border-color: var(--accent-terra);
+      box-shadow: 0 0 0 2px var(--accent-terra);
+      background-color: var(--accent-terra-soft);
+    }
+    .ws-batch-check {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: var(--accent-terra);
+      color: #FCFBF8;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .dark .ws-batch-check { color: #13110F; }
+    @media (min-width: 640px) {
+      .ws-batch-check { top: 5px; left: 5px; width: 18px; height: 18px; font-size: 11px; }
+    }
+    .ws-batch-bar {
+      position: fixed;
+      left: 1rem;
+      right: 1rem;
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      max-width: 26rem;
+      margin: 0 auto;
+      z-index: 35;
+      border-radius: 24px;
+      padding: 12px 14px;
+      background: rgba(252, 251, 248, 0.94);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dark .ws-batch-bar {
+      background: rgba(30, 27, 24, 0.95);
+      border-color: rgba(246, 240, 232, 0.16);
+      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+    }
+    .ws-batch-bar.hidden { display: none; }
+    .ws-batch-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .ws-batch-pill {
+      height: 36px; border-radius: 9999px; font-size: 13.5px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.065s ease-out;
+    }
+    .ws-batch-pill:active { transform: scale(0.94); }
+    .ws-comp-box {
+      border-radius: 16px; padding: 11px 13px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ws-switch {
+      position: relative; width: 42px; height: 24px; border-radius: 9999px;
+      background: rgba(120, 113, 108, 0.28); border: 0; padding: 2px;
+      cursor: pointer; transition: background-color 0.18s ease; flex-shrink: 0;
+    }
+    .ws-switch::after {
+      content: ''; display: block; width: 20px; height: 20px; border-radius: 9999px;
+      background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      transition: transform 0.18s ease;
+    }
+    .ws-switch.ws-on { background: var(--accent-terra); }
+    .ws-switch.ws-on::after { transform: translateX(18px); }
+    .sal-badge-comp { background: rgba(184,129,42,0.16); color: #8F5E12; }
+    .dark .sal-badge-comp { background: rgba(226,176,94,0.22); color: #F3CE85; }
 
     /* ==================== 工资（Salary）全屏二级页与抽屉 ==================== */
     .sal-page {
@@ -1253,7 +1374,7 @@ img, video { max-width: 100%; height: auto; }
   </main>
 
   <!-- 移动端底部深焙哑光悬浮胶囊 Dock -->
-  <nav class="md:hidden fixed mobile-dock-safe inset-x-4 max-w-sm mx-auto z-30 espresso-dock rounded-full p-[5px]">
+  <nav id="mobile-dock" class="md:hidden fixed mobile-dock-safe inset-x-4 max-w-sm mx-auto z-30 espresso-dock rounded-full p-[5px]">
     <div class="relative grid grid-cols-5 items-center">
       <div id="mobile-nav-lens" class="dock-pill-5"></div>
 
@@ -1304,6 +1425,9 @@ img, video { max-width: 100%; height: auto; }
       </button>
     </div>
   </nav>
+
+  <!-- 班表：批量改班底部浮条 -->
+  <div id="ws-batch-bar" class="ws-batch-bar hidden" role="region" aria-label="批量改班操作栏"></div>
 
   <!-- ==================== 别出心裁：美术馆级「时光纪念海报」生成弹窗 ==================== -->
   <div id="poster-modal" role="dialog" aria-modal="true" aria-label="时光纪念海报" class="hidden fixed inset-0 z-50 bg-[#13110F]/60 backdrop-blur-md flex items-center justify-center p-4">
@@ -2064,13 +2188,37 @@ img, video { max-width: 100%; height: auto; }
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2400);
     }
 
+    let _scrollLockActive = false;
+    let _lockedScrollY = 0;
+
+    function syncDockVisibility(anyOverlayOpen) {
+      const dock = document.getElementById('mobile-dock');
+      if (!dock) return;
+      const batchActive = (typeof WorkSchedule !== 'undefined' && WorkSchedule.isBatchMode && WorkSchedule.isBatchMode());
+      dock.classList.toggle('dock-hidden', Boolean(anyOverlayOpen || batchActive));
+    }
+
     function syncBodyScrollLock() {
       const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal', 'ws-day-drawer', 'salary-page', 'sal-sheet', 'sal-scope-modal'];
       const anyOpen = modalIds.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
       });
-      document.body.classList.toggle('overflow-hidden', anyOpen);
+      syncDockVisibility(anyOpen);
+      if (anyOpen && !_scrollLockActive) {
+        _lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        _scrollLockActive = true;
+        document.documentElement.classList.add('overlay-open');
+        document.body.classList.add('overlay-open', 'scroll-locked');
+        document.body.style.top = `-${_lockedScrollY}px`;
+      } else if (!anyOpen && _scrollLockActive) {
+        _scrollLockActive = false;
+        const restoreY = _lockedScrollY;
+        document.documentElement.classList.remove('overlay-open');
+        document.body.classList.remove('overlay-open', 'scroll-locked');
+        document.body.style.top = '';
+        window.scrollTo(0, restoreY);
+      }
     }
 
     function closeConfirm() {
@@ -2869,7 +3017,7 @@ img, video { max-width: 100%; height: auto; }
 
         if ('caches' in window) {
           const keys = await caches.keys();
-          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v28';
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v29';
           const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
@@ -2988,6 +3136,9 @@ img, video { max-width: 100%; height: auto; }
       });
       const lens = document.getElementById('mobile-nav-lens');
       if (lens) lens.style.transform = `translateX(${idx * 100}%)`;
+      if (tab !== 'schedule' && typeof WorkSchedule !== 'undefined' && WorkSchedule.isBatchMode && WorkSchedule.isBatchMode()) {
+        WorkSchedule.exitBatchMode(false);
+      }
       renderActive();
       if (window.scrollY > 0) window.scrollTo(0, 0);
     }
@@ -3134,7 +3285,9 @@ img, video { max-width: 100%; height: auto; }
             if (!isValidYmd(ymd)) return;
             const v = raw.overrides[ymd];
             if (!v || typeof v !== 'object' || !VALID_SHIFTS.has(v.shiftId)) return;
-            overrides[ymd] = { shiftId: v.shiftId, note: String(v.note ?? '').trim().slice(0, 60) };
+            const entry = { shiftId: v.shiftId, note: String(v.note ?? '').trim().slice(0, 60) };
+            if (v.shiftId === 'off' && isValidYmd(v.compOffFrom)) entry.compOffFrom = v.compOffFrom;
+            overrides[ymd] = entry;
           });
         }
 
@@ -3166,7 +3319,11 @@ img, video { max-width: 100%; height: auto; }
         draft: null,
         drawerAction: null,
         drawerDays: 1,
-        drawerNote: ''
+        drawerNote: '',
+        drawerCompOn: false,
+        drawerCompFrom: '',
+        batchMode: false,
+        batchSelected: new Set()
       };
 
       let _statMap = null;
@@ -3195,6 +3352,89 @@ img, video { max-width: 100%; height: auto; }
         return _statMap.get(ymd) || null;
       }
 
+      function isNormalWeekday(ymd) {
+        if (!isValidYmd(ymd)) return false;
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+        if (dow === 0 || dow === 6) return false;
+        return !getStatutory(ymd);
+      }
+
+      function getCompOffMap() {
+        const map = new Map();
+        if (!state || !state.overrides || typeof state.overrides !== 'object') return map;
+        Object.keys(state.overrides).forEach(ymd => {
+          const v = state.overrides[ymd];
+          if (v && v.shiftId === 'off' && isValidYmd(v.compOffFrom)) {
+            map.set(v.compOffFrom, ymd);
+          }
+        });
+        return map;
+      }
+
+      function isBatchMode() {
+        return Boolean(wsUi.batchMode);
+      }
+
+      function exitBatchMode(shouldRender = true) {
+        wsUi.batchMode = false;
+        wsUi.batchSelected.clear();
+        renderBatchBar();
+        syncDockVisibility(_scrollLockActive);
+        if (shouldRender) render();
+      }
+
+      function renderBatchBar() {
+        const bar = document.getElementById('ws-batch-bar');
+        if (!bar) return;
+        if (!wsUi.batchMode || ui.tab !== 'schedule') {
+          bar.classList.add('hidden');
+          return;
+        }
+        const n = wsUi.batchSelected.size;
+        bar.classList.remove('hidden');
+        bar.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-[#1C1917] dark:text-[#F5F0E8] tabular-nums">已选 <strong>${n}</strong> 天${n > 0 ? ' · 可跨月翻页' : ''}</span>
+            <div class="flex items-center gap-2">
+              ${n > 0 ? '<button type="button" data-ws-batch-act="clear" class="text-[11px] font-medium text-[#78716C] dark:text-[#B5ACA2] cursor-pointer">清空</button>' : ''}
+              <button type="button" data-ws-batch-act="cancel" class="btn-paper px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">取消</button>
+              <button type="button" data-ws-batch-act="done" class="btn-primary px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">完成</button>
+            </div>
+          </div>
+          <div class="ws-batch-actions">
+            <button type="button" data-ws-batch-shift="day" class="ws-batch-pill ws-pill-day">白</button>
+            <button type="button" data-ws-batch-shift="night" class="ws-batch-pill ws-pill-night">夜</button>
+            <button type="button" data-ws-batch-shift="early" class="ws-batch-pill ws-pill-early">早</button>
+            <button type="button" data-ws-batch-shift="off" class="ws-batch-pill ws-pill-off">休</button>
+            <button type="button" data-ws-batch-shift="holiday" class="ws-batch-pill ws-pill-holiday">假</button>
+          </div>`;
+      }
+
+      function applyBatchShift(shiftId) {
+        if (!isConfigured()) return;
+        const count = wsUi.batchSelected.size;
+        if (count === 0) {
+          showToast('请先点选要修改的日期', 'err');
+          return;
+        }
+        if (!VALID_SHIFTS.has(shiftId)) return;
+        wsUi.batchSelected.forEach(ymd => {
+          if (shiftId === 'holiday') {
+            delete state.overrides[ymd];
+            state.customHolidays[ymd] = { label: '' };
+          } else {
+            delete state.customHolidays[ymd];
+            state.overrides[ymd] = { shiftId, note: '' };
+          }
+        });
+        save();
+        const labelMap = { day: '白班', early: '早班', night: '夜班', off: '休息', holiday: '自定假' };
+        exitBatchMode(false);
+        render();
+        showToast(`已将 ${count} 天批量设为${labelMap[shiftId] || shiftId}`);
+      }
+
       function isConfigured() {
         return Boolean(state && Array.isArray(state.rotations) && state.rotations.length > 0);
       }
@@ -3219,7 +3459,17 @@ img, video { max-width: 100%; height: auto; }
         // L1: overrides
         const ovr = state.overrides[ymd];
         if (ovr && VALID_SHIFTS.has(ovr.shiftId)) {
-          return { ymd, configured: true, shiftId: ovr.shiftId, shift: shifts[ovr.shiftId], source: 'override', isOverride: true, note: ovr.note || '', statutory };
+          return {
+            ymd,
+            configured: true,
+            shiftId: ovr.shiftId,
+            shift: shifts[ovr.shiftId],
+            source: 'override',
+            isOverride: true,
+            note: ovr.note || '',
+            compOffFrom: (ovr.shiftId === 'off' && isValidYmd(ovr.compOffFrom)) ? ovr.compOffFrom : '',
+            statutory
+          };
         }
         // L2: customHolidays
         const ch = state.customHolidays[ymd];
@@ -3592,20 +3842,26 @@ img, video { max-width: 100%; height: auto; }
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const info = resolveDay(ymd);
           const isToday = ymd === today;
-          const isSel = ymd === wsUi.selectedDay;
+          const isSel = !wsUi.batchMode && ymd === wsUi.selectedDay;
+          const isBatchSel = wsUi.batchMode && wsUi.batchSelected.has(ymd);
           const pillCls = SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off';
           const shortTxt = info.shift ? info.shift.short : '休';
+          const hasComp = Boolean(info.shiftId === 'off' && info.compOffFrom);
           const statMicro = info.statutory
             ? `<span class="ws-micro-r ${info.statutory.tag === '休' ? 'ws-micro-rest' : 'ws-micro-work'}">${info.statutory.tag}</span>`
             : '';
-          const leftMicro = (info.isOverride || info.prevNight)
-            ? `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${info.prevNight ? '<span>↳</span>' : ''}</span>`
-            : '';
+          const leftMicro = isBatchSel
+            ? `<span class="ws-batch-check" aria-hidden="true">✓</span>`
+            : (info.isOverride || info.prevNight)
+              ? `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${info.prevNight ? '<span>↳</span>' : ''}</span>`
+              : '';
+          const compMicro = hasComp ? '<span class="ws-micro-comp">调休</span>' : '';
           cells += `
-            <button type="button" data-ymd="${ymd}" class="ws-cell ${isSel ? 'ws-sel' : ''}">
+            <button type="button" data-ymd="${ymd}" class="ws-cell ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
               ${leftMicro}${statMicro}
               <span class="ws-day-num tabular-nums ${isToday ? 'ws-today' : ''}">${d}</span>
               <span class="ws-pill ${pillCls}">${shortTxt}</span>
+              ${compMicro}
             </button>`;
         }
 
@@ -3619,7 +3875,8 @@ img, video { max-width: 100%; height: auto; }
           <div class="bento-card r-card ws-cal-card">
             <div class="ws-nav-row">
               <h2 class="ws-nav-title font-editorial text-2xl sm:text-[28px] font-semibold tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${y} 年 ${m} 月</h2>
-              <span class="flex items-center gap-2">
+              <span class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" data-ws-batch-toggle="1" class="ws-batch-btn ${wsUi.batchMode ? 'ws-on' : ''}">${wsUi.batchMode ? '完成' : '批量'}</button>
                 <button type="button" data-ws-nav="today" class="ws-today-btn">今天</button>
                 <button type="button" data-ws-nav="prev" class="ws-chev-btn" aria-label="上个月">‹</button>
                 <button type="button" data-ws-nav="next" class="ws-chev-btn" aria-label="下个月">›</button>
@@ -3683,6 +3940,8 @@ img, video { max-width: 100%; height: auto; }
             </div>
             <span class="text-[#968D83] text-xl leading-none shrink-0">›</span>
           </button>`;
+        renderBatchBar();
+        syncDockVisibility(_scrollLockActive);
       }
 
       function getEventsOnDate(ymd) {
@@ -3707,7 +3966,8 @@ img, video { max-width: 100%; height: auto; }
         document.getElementById('ws-drawer-sub').textContent = `${shift.name}（${shiftTimeText(shift)}）· ${srcMap[info.source] || '周期'}`;
 
         const act = wsUi.drawerAction || (info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : 'keep');
-        const showStepper = act === 'off' || act === 'holiday';
+        const showCompOff = act === 'off' && isNormalWeekday(ymd);
+        const showStepper = (act === 'off' && !(showCompOff && wsUi.drawerCompOn)) || act === 'holiday';
 
         document.getElementById('ws-drawer-body').innerHTML = `
           <div class="bento-inset r-inset p-3.5 space-y-2 text-xs">
@@ -3715,6 +3975,7 @@ img, video { max-width: 100%; height: auto; }
               <span class="ws-pill ${SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off'}">${shift.name}</span>
               <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
             </div>
+            ${info.compOffFrom ? `<p class="text-[11px] text-[#9E6B1E] dark:text-[#ECC072]">调休：与 ${Number(info.compOffFrom.slice(5, 7))}月${Number(info.compOffFrom.slice(8, 10))}日 互换</p>` : ''}
             ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
             ${info.prevNight ? `<p class="text-[11px] text-[#3F566B] dark:text-[#96B8D4]">↳ 前日为夜班，今日清晨 ${escapeHtml((state && state.shifts.night.end) || '08:30')} 下班注意休息。</p>` : ''}
             ${info.statutory ? `<p class="text-[11px] ${info.statutory.tag === '休' ? 'text-[#B8421E] dark:text-[#F0916D]' : 'text-[#3F566B] dark:text-[#96B8D4]'}">法定${info.statutory.tag}：${escapeHtml(info.statutory.title)}${info.statutory.detailed ? '' : '（仅正日提示，无逐日调休）'}</p>` : ''}
@@ -3732,6 +3993,24 @@ img, video { max-width: 100%; height: auto; }
               <button type="button" data-ws-act="reset" class="ws-act-btn ${act === 'reset' ? 'ws-active' : ''}">恢复</button>
             </div>
           </div>
+
+          ${showCompOff ? `
+            <div class="ws-comp-box text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">调休标记</p>
+                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2]">工作日调休，对应周末上班日按平日算薪</p>
+                </div>
+                <button type="button" id="ws-comp-toggle" role="switch" aria-checked="${wsUi.drawerCompOn ? 'true' : 'false'}" class="ws-switch ${wsUi.drawerCompOn ? 'ws-on' : ''}" aria-label="调休标记开关"></button>
+              </div>
+              ${wsUi.drawerCompOn ? `
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                  <label for="ws-comp-from" class="font-medium text-[#1C1917] dark:text-[#F5F0E8] whitespace-nowrap">与几号调休</label>
+                  <input id="ws-comp-from" type="date" value="${escapeHtml(wsUi.drawerCompFrom)}" class="ws-date-input" style="font-size:15px" />
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
 
           ${showStepper ? `
             <div class="flex items-center justify-between bento-inset r-tile px-3.5 py-2.5 text-xs">
@@ -3761,6 +4040,8 @@ img, video { max-width: 100%; height: auto; }
         wsUi.drawerAction = info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : info.shiftId;
         wsUi.drawerDays = 1;
         wsUi.drawerNote = info.note || '';
+        wsUi.drawerCompOn = Boolean(info.shiftId === 'off' && info.compOffFrom && isNormalWeekday(ymd));
+        wsUi.drawerCompFrom = info.compOffFrom || '';
         renderDayDrawer();
         document.getElementById('ws-day-drawer').classList.remove('hidden');
         syncBodyScrollLock();
@@ -3776,7 +4057,23 @@ img, video { max-width: 100%; height: auto; }
         const noteEl = document.getElementById('ws-drawer-note');
         const note = noteEl ? noteEl.value.trim().slice(0, 40) : '';
         const act = wsUi.drawerAction;
-        const count = (act === 'off' || act === 'holiday') ? Math.max(1, Math.min(14, wsUi.drawerDays)) : 1;
+        const isCompValidDay = act === 'off' && isNormalWeekday(wsUi.selectedDay);
+        const compFromEl = document.getElementById('ws-comp-from');
+        const compOffFrom = compFromEl ? compFromEl.value.trim() : wsUi.drawerCompFrom;
+
+        if (isCompValidDay && wsUi.drawerCompOn) {
+          if (!isValidYmd(compOffFrom)) {
+            showToast('请选择与几号调休', 'err');
+            return;
+          }
+          if (compOffFrom === wsUi.selectedDay) {
+            showToast('调休日期不能选择当天', 'err');
+            return;
+          }
+        }
+
+        const useCompOff = isCompValidDay && wsUi.drawerCompOn && isValidYmd(compOffFrom);
+        const count = useCompOff ? 1 : ((act === 'off' || act === 'holiday') ? Math.max(1, Math.min(14, wsUi.drawerDays)) : 1);
 
         for (let i = 0; i < count; i++) {
           const d = addDaysYmd(wsUi.selectedDay, i);
@@ -3788,21 +4085,43 @@ img, video { max-width: 100%; height: auto; }
             state.customHolidays[d] = { label: note };
           } else if (VALID_SHIFTS.has(act)) {
             delete state.customHolidays[d];
-            state.overrides[d] = { shiftId: act, note };
+            const entry = { shiftId: act, note };
+            if (useCompOff && i === 0) entry.compOffFrom = compOffFrom;
+            state.overrides[d] = entry;
           }
         }
         save();
         closeDayDrawer();
         render();
-        showToast(act === 'reset' ? '已恢复周期推算' : count > 1 ? `已更新连续 ${count} 天` : '已更新当日班次');
+        showToast(act === 'reset' ? '已恢复周期推算' : useCompOff ? '已保存调休标记' : count > 1 ? `已更新连续 ${count} 天` : '已更新当日班次');
       }
 
       function bindEvents() {
         const root = document.getElementById('ws-root');
         if (root) {
           root.addEventListener('click', e => {
+            if (e.target.closest('[data-ws-batch-toggle]')) {
+              if (wsUi.batchMode) exitBatchMode(true);
+              else {
+                wsUi.batchMode = true;
+                wsUi.batchSelected.clear();
+                render();
+              }
+              return;
+            }
+
             const cell = e.target.closest('[data-ymd]');
-            if (cell) { openDayDrawer(cell.dataset.ymd); return; }
+            if (cell) {
+              const ymd = cell.dataset.ymd;
+              if (wsUi.batchMode) {
+                if (wsUi.batchSelected.has(ymd)) wsUi.batchSelected.delete(ymd);
+                else wsUi.batchSelected.add(ymd);
+                render();
+              } else {
+                openDayDrawer(ymd);
+              }
+              return;
+            }
 
             if (e.target.closest('[data-sal-open]')) {
               if (typeof Salary !== 'undefined' && Salary.open) Salary.open(wsUi.month);
@@ -3901,10 +4220,23 @@ img, video { max-width: 100%; height: auto; }
             }
             const noteEl = document.getElementById('ws-drawer-note');
             if (noteEl) wsUi.drawerNote = noteEl.value;
+            const compFromEl = document.getElementById('ws-comp-from');
+            if (compFromEl) wsUi.drawerCompFrom = compFromEl.value;
+
+            if (e.target.closest('#ws-comp-toggle')) {
+              wsUi.drawerCompOn = !wsUi.drawerCompOn;
+              if (!wsUi.drawerCompOn) wsUi.drawerCompFrom = '';
+              renderDayDrawer();
+              return;
+            }
 
             const actBtn = e.target.closest('[data-ws-act]');
             if (actBtn) {
               wsUi.drawerAction = actBtn.dataset.wsAct;
+              if (wsUi.drawerAction !== 'off') {
+                wsUi.drawerCompOn = false;
+                wsUi.drawerCompFrom = '';
+              }
               renderDayDrawer();
               return;
             }
@@ -3916,6 +4248,23 @@ img, video { max-width: 100%; height: auto; }
             }
             if (e.target.id === 'ws-drawer-save') saveDayDrawer();
           });
+          drawer.addEventListener('change', e => {
+            if (e.target.id === 'ws-comp-from') wsUi.drawerCompFrom = e.target.value;
+          });
+        }
+
+        const batchBar = document.getElementById('ws-batch-bar');
+        if (batchBar) {
+          batchBar.addEventListener('click', e => {
+            const shiftBtn = e.target.closest('[data-ws-batch-shift]');
+            if (shiftBtn) { applyBatchShift(shiftBtn.dataset.wsBatchShift); return; }
+            const actBtn = e.target.closest('[data-ws-batch-act]');
+            if (actBtn) {
+              const a = actBtn.dataset.wsBatchAct;
+              if (a === 'clear') { wsUi.batchSelected.clear(); render(); }
+              else exitBatchMode(true);
+            }
+          });
         }
       }
 
@@ -3925,6 +4274,9 @@ img, video { max-width: 100%; height: auto; }
         render,
         resolveDay,
         isConfigured,
+        isBatchMode,
+        exitBatchMode,
+        getCompOffMap,
         validateAndNormalize,
         bindEvents,
         closeDayDrawer,
@@ -4320,6 +4672,8 @@ img, video { max-width: 100%; height: auto; }
         let ot3Hours = 0, ot3Days = 0;
         const dailyRows = [];
         const wsConfigured = WorkSchedule.isConfigured();
+        const compOffMap = (WorkSchedule.getCompOffMap ? WorkSchedule.getCompOffMap() : new Map());
+        const fmtMd = ymdStr => `${Number(ymdStr.slice(5, 7))}月${Number(ymdStr.slice(8, 10))}日`;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -4328,6 +4682,8 @@ img, video { max-width: 100%; height: auto; }
           if (shiftCounts[sId] !== undefined) shiftCounts[sId]++;
           const attr = getDayAttr(ymd);
           const dow = weekdayOf(ymd);
+          const swappedFromWeekday = compOffMap.get(ymd) || '';
+          const compOffFrom = (sId === 'off' && info.compOffFrom) ? info.compOffFrom : '';
 
           let otHours = 0, mult = 0, dayOtCents = 0, daySubCents = 0, dayLeaveCents = 0;
           let formula = '';
@@ -4337,6 +4693,7 @@ img, video { max-width: 100%; height: auto; }
           if (sId === 'day' || sId === 'early' || sId === 'night') {
             workDays++;
             if (sId === 'night') nightDays++;
+            let isSwappedAsWeekday = false;
             if (attr === 'statutory') {
               otHours = cfg.fullDayHours[sId] || 0;
               mult = cfg.multipliers.statutory;
@@ -4344,6 +4701,14 @@ img, video { max-width: 100%; height: auto; }
               ot3Days++;
               tag = '法定3倍';
               tagCls = 'sal-badge-stat';
+            } else if (attr === 'weekend' && swappedFromWeekday) {
+              isSwappedAsWeekday = true;
+              otHours = cfg.weekdayOtHours[sId] || 0;
+              mult = cfg.multipliers.weekday;
+              ot15Hours += otHours;
+              if (otHours > 0) ot15Days++;
+              tag = '被调休按平日';
+              tagCls = 'sal-badge-comp';
             } else if (attr === 'weekend') {
               otHours = cfg.fullDayHours[sId] || 0;
               mult = cfg.multipliers.weekend;
@@ -4363,9 +4728,14 @@ img, video { max-width: 100%; height: auto; }
             daySubCents = cfg.workAllowanceCents + (sId === 'night' ? cfg.nightAllowanceCents : 0);
 
             const parts = [];
+            if (attr === 'statutory' && swappedFromWeekday) {
+              parts.push(`法定3倍优先（与${fmtMd(swappedFromWeekday)}调休不降级）`);
+            } else if (isSwappedAsWeekday) {
+              parts.push(`被调休按平日（与${fmtMd(swappedFromWeekday)}换）`);
+            }
             if (otHours > 0) {
               const hrDisp = (hourRateCentsExact / 100).toFixed(2);
-              const shiftNote = sId === 'night' && attr === 'weekday' ? '（次日05:30-08:30归开始日）' : '';
+              const shiftNote = sId === 'night' && (attr === 'weekday' || isSwappedAsWeekday) ? '（次日05:30-08:30归开始日）' : '';
               parts.push(`加班 ${formatHours(otHours)}${shiftNote} × 时薪¥${hrDisp} × ${mult}倍 = ${formatCentsRaw(dayOtCents)}`);
             } else {
               parts.push('加班 0h');
@@ -4381,6 +4751,10 @@ img, video { max-width: 100%; height: auto; }
             formula = `自定假扣款：基数¥${baseDisp} ÷ ${paidDays} = -¥${unitDisp}（当日补贴不发）`;
             tag = '请假';
             tagCls = 'sal-badge-zero';
+          } else if (compOffFrom) {
+            formula = `调休（与${fmtMd(compOffFrom)}换），休息日无扣款、无补贴`;
+            tag = '调休';
+            tagCls = 'sal-badge-comp';
           } else {
             formula = wsConfigured ? '休息日，无加班及补贴' : '班表未配置，暂按休息计';
           }
@@ -4642,7 +5016,7 @@ img, video { max-width: 100%; height: auto; }
               </div>
             </div>
             <p class="font-mono text-[10.5px] text-[#968D83] leading-relaxed px-1">
-              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h / 夜${cfg.fullDayHours.night}h / 早${cfg.fullDayHours.early}h），优先级：法定 &gt; 周末 &gt; 平日。调休休息日按周末，补班日按平日。
+              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h / 夜${cfg.fullDayHours.night}h / 早${cfg.fullDayHours.early}h），优先级：法定 &gt; 周末 &gt; 平日。法定调休休息日按周末，补班日按平日；个人调休关联的周末上班日按平日口径（法定3倍优先不降级）。
             </p>`;
         } else if (salUi.sheet === 'allowances') {
           if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.allowances);
