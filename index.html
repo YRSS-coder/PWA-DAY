@@ -11,6 +11,8 @@
   <meta name="theme-color" content="#F6F2EA" />
   <style id="anti-fouc-bg">
     .hidden { display: none !important; }
+    @media (min-width: 640px) { .hidden.sm\:flex { display: flex !important; } }
+    @media (min-width: 768px) { .hidden.md\:flex { display: flex !important; } }
     html, body { background-color: #F6F2EA; color: #1C1917; }
     @media (prefers-color-scheme: dark) {
       html:not(.light), html:not(.light) body { background-color: #13110F; color: #F5F0E8; }
