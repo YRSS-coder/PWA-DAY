@@ -67,7 +67,10 @@ img, video { max-width: 100%; height: auto; }
 }
 .block { display: block; } .inline-block { display: inline-block; } .flex { display: flex; } .inline-flex { display: inline-flex; } .grid { display: grid; } .hidden { display: none; }
 .relative { position: relative; } .absolute { position: absolute; } .fixed { position: fixed; } .sticky { position: sticky; }
-.inset-0 { inset: 0px; } .inset-x-4 { left: 1rem; right: 1rem; } .top-0 { top: 0px; } .top-20 { top: 5rem; } .right-4 { right: 1rem; } .left-2\.5 { left: 0.625rem; } .right-2\.5 { right: 0.625rem; }
+.inset-0 { inset: 0px; } .inset-x-4 { left: 1rem; right: 1rem; } .top-0 { top: 0px; } .top-1 { top: 0.25rem; } .top-20 { top: 5rem; } .right-1 { right: 0.25rem; } .right-4 { right: 1rem; } .left-2\.5 { left: 0.625rem; } .right-2\.5 { right: 0.625rem; }
+.text-\[9px\] { font-size: 9px; } .leading-tight { line-height: 1.25; }
+.bg-\[\#C8552E\]\/12 { background-color: rgb(200 85 46 / 0.12); } .bg-\[\#465F75\]\/15 { background-color: rgb(70 95 117 / 0.15); }
+.dark .dark\:bg-\[\#E07148\]\/22 { background-color: rgb(224 113 72 / 0.22); } .dark .dark\:bg-\[\#7A9BB8\] { background-color: #7A9BB8; } .dark .dark\:bg-\[\#7A9BB8\]\/20 { background-color: rgb(122 155 184 / 0.2); } .dark .dark\:bg-\[\#7A9BB8\]\/22 { background-color: rgb(122 155 184 / 0.22); }
 .z-0 { z-index: 0; } .z-10 { z-index: 10; } .z-30 { z-index: 30; } .z-50 { z-index: 50; }
 .overflow-hidden { overflow: hidden; } .overflow-visible { overflow: visible; } .overflow-x-auto { overflow-x: auto; } .overflow-x-hidden { overflow-x: hidden; } .overflow-y-auto { overflow-y: auto; }
 .flex-1 { flex: 1 1 0%; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; } .shrink-0 { flex-shrink: 0; }
@@ -1033,28 +1036,22 @@ img, video { max-width: 100%; height: auto; }
 
     // ==================== 内置只读节日库（与用户 events 完全隔离，不入存储、不入备份、不可误删） ====================
     const STATUTORY_HOLIDAYS_2026_2028 = [
-      // 2026 法定节假日与调休上班日
+      // 2026 法定节假日（主卡展示）
       { id: 'builtin_stat_2026_ny', title: '2026 元旦', date: '2026-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '放假 1月1日–1月3日（共3天），1月4日（周日）调休上班' },
-      { id: 'builtin_work_2026_0104', title: '元旦调休上班', date: '2026-01-04', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年元旦调休补班（周日）' },
-      { id: 'builtin_work_2026_0214', title: '春节调休上班', date: '2026-02-14', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年春节前调休补班（周六）' },
       { id: 'builtin_stat_2026_sf', title: '2026 春节', date: '2026-02-17', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 放假 2月15日–2月23日（共9天），2月14日/28日上班' },
-      { id: 'builtin_work_2026_0228', title: '春节调休上班', date: '2026-02-28', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年春节后调休补班（周六）' },
       { id: 'builtin_stat_2026_qm', title: '2026 清明节', date: '2026-04-05', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '放假 4月4日–4月6日（共3天），无调休' },
       { id: 'builtin_stat_2026_ld', title: '2026 劳动节', date: '2026-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '放假 5月1日–5月5日（共5天），5月9日（周六）调休上班' },
-      { id: 'builtin_work_2026_0509', title: '劳动节调休上班', date: '2026-05-09', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年劳动节调休补班（周六）' },
       { id: 'builtin_stat_2026_dw', title: '2026 端午节', date: '2026-06-19', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 放假 6月19日–6月21日（共3天），无调休' },
-      { id: 'builtin_work_2026_0920', title: '国庆调休上班', date: '2026-09-20', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年国庆节前调休补班（周日）' },
       { id: 'builtin_stat_2026_zq', title: '2026 中秋节', date: '2026-09-25', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 放假 9月25日–9月27日（共3天）' },
       { id: 'builtin_stat_2026_gq', title: '2026 国庆节', date: '2026-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '放假 10月1日–10月7日（共7天），9月20日/10月10日上班' },
-      { id: 'builtin_work_2026_1010', title: '国庆调休上班', date: '2026-10-10', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年国庆节后调休补班（周六）' },
-      // 2027 法定节假日（正日精确，具体调休以当年国务院通知为准）
-      { id: 'builtin_stat_2027_ny', title: '2027 元旦', date: '2027-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 1月1日–1月3日（具体调休以国务院通知为准）' },
-      { id: 'builtin_stat_2027_sf', title: '2027 春节', date: '2027-02-06', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 调休安排以当年国务院通知为准' },
-      { id: 'builtin_stat_2027_qm', title: '2027 清明节', date: '2027-04-05', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '参考排期 4月3日–4月5日（以当年通知为准）' },
-      { id: 'builtin_stat_2027_ld', title: '2027 劳动节', date: '2027-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '参考排期 5月1日–5月5日（调休以当年通知为准）' },
-      { id: 'builtin_stat_2027_dw', title: '2027 端午节', date: '2027-06-09', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 调休安排以当年国务院通知为准' },
-      { id: 'builtin_stat_2027_zq', title: '2027 中秋节', date: '2027-09-15', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 调休安排以当年国务院通知为准' },
-      { id: 'builtin_stat_2027_gq', title: '2027 国庆节', date: '2027-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 10月1日–10月7日（调休以当年通知为准）' },
+      // 2027 法定节假日（国办发明电〔2026〕10号官方安排，主卡展示）
+      { id: 'builtin_stat_2027_ny', title: '2027 元旦', date: '2027-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '官方安排：1月1日–1月3日放假（共3天），无调休' },
+      { id: 'builtin_stat_2027_sf', title: '2027 春节', date: '2027-02-06', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '官方安排：2月5日–2月13日放假（共9天），1月31日、2月14日调休上班' },
+      { id: 'builtin_stat_2027_qm', title: '2027 清明节', date: '2027-04-05', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '官方安排：4月3日–4月5日放假（共3天），无调休' },
+      { id: 'builtin_stat_2027_ld', title: '2027 劳动节', date: '2027-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '官方安排：5月1日–5月5日放假（共5天），5月8日调休上班' },
+      { id: 'builtin_stat_2027_dw', title: '2027 端午节', date: '2027-06-09', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '官方安排：6月9日放假（共1天），无调休' },
+      { id: 'builtin_stat_2027_zq', title: '2027 中秋节', date: '2027-09-15', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '官方安排：9月15日放假（共1天），无调休' },
+      { id: 'builtin_stat_2027_gq', title: '2027 国庆节', date: '2027-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '官方安排：10月1日–10月7日放假（共7天），9月26日、10月9日调休上班' },
       // 2028 法定节假日（正日精确，具体调休以当年国务院通知为准）
       { id: 'builtin_stat_2028_ny', title: '2028 元旦', date: '2028-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 1月1日–1月3日（具体调休以国务院通知为准）' },
       { id: 'builtin_stat_2028_sf', title: '2028 春节', date: '2028-01-26', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 调休安排以当年国务院通知为准' },
@@ -1063,6 +1060,43 @@ img, video { max-width: 100%; height: auto; }
       { id: 'builtin_stat_2028_dw', title: '2028 端午节', date: '2028-05-28', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 调休安排以当年国务院通知为准' },
       { id: 'builtin_stat_2028_gq', title: '2028 国庆节', date: '2028-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '与中秋邻近，合并连休与调休以当年国务院通知为准' },
       { id: 'builtin_stat_2028_zq', title: '2028 中秋节', date: '2028-10-03', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 调休安排以当年国务院通知为准' }
+    ];
+
+    // 月历逐日放假区间（calendarOnly: 仅月历标「休」与当日详情展示，不刷屏卡片墙与时间轴）
+    const STATUTORY_REST_RANGES = [
+      // 2026
+      { label: '元旦假期', start: '2026-01-01', end: '2026-01-03', color: 'terracotta' },
+      { label: '春节假期', start: '2026-02-15', end: '2026-02-23', color: 'terracotta' },
+      { label: '清明假期', start: '2026-04-04', end: '2026-04-06', color: 'sage' },
+      { label: '劳动节假期', start: '2026-05-01', end: '2026-05-05', color: 'ochre' },
+      { label: '端午假期', start: '2026-06-19', end: '2026-06-21', color: 'sage' },
+      { label: '中秋假期', start: '2026-09-25', end: '2026-09-27', color: 'ochre' },
+      { label: '国庆假期', start: '2026-10-01', end: '2026-10-07', color: 'terracotta' },
+      // 2027（国办发明电〔2026〕10号）
+      { label: '元旦假期', start: '2027-01-01', end: '2027-01-03', color: 'terracotta' },
+      { label: '春节假期', start: '2027-02-05', end: '2027-02-13', color: 'terracotta' },
+      { label: '清明假期', start: '2027-04-03', end: '2027-04-05', color: 'sage' },
+      { label: '劳动节假期', start: '2027-05-01', end: '2027-05-05', color: 'ochre' },
+      { label: '端午假期', start: '2027-06-09', end: '2027-06-09', color: 'sage' },
+      { label: '中秋假期', start: '2027-09-15', end: '2027-09-15', color: 'ochre' },
+      { label: '国庆假期', start: '2027-10-01', end: '2027-10-07', color: 'terracotta' }
+    ];
+
+    // 月历逐日调休补班（calendarOnly: 仅月历标「班」与当日详情展示，不刷屏卡片墙与时间轴）
+    const STATUTORY_WORKDAYS = [
+      // 2026
+      { date: '2026-01-04', title: '元旦调休上班', note: '2026 年元旦调休补班（周日）' },
+      { date: '2026-02-14', title: '春节调休上班', note: '2026 年春节前调休补班（周六）' },
+      { date: '2026-02-28', title: '春节调休上班', note: '2026 年春节后调休补班（周六）' },
+      { date: '2026-05-09', title: '劳动节调休上班', note: '2026 年劳动节调休补班（周六）' },
+      { date: '2026-09-20', title: '国庆调休上班', note: '2026 年国庆节前调休补班（周日）' },
+      { date: '2026-10-10', title: '国庆调休上班', note: '2026 年国庆节后调休补班（周六）' },
+      // 2027（国办发明电〔2026〕10号）
+      { date: '2027-01-31', title: '春节调休上班', note: '2027 年春节前调休补班（周日 · 国办发明电〔2026〕10号）' },
+      { date: '2027-02-14', title: '春节调休上班', note: '2027 年春节后调休补班（周日 · 国办发明电〔2026〕10号）' },
+      { date: '2027-05-08', title: '劳动节调休上班', note: '2027 年劳动节调休补班（周六 · 国办发明电〔2026〕10号）' },
+      { date: '2027-09-26', title: '国庆调休上班', note: '2027 年国庆节前调休补班（周日 · 国办发明电〔2026〕10号）' },
+      { date: '2027-10-09', title: '国庆调休上班', note: '2027 年国庆节后调休补班（周六 · 国办发明电〔2026〕10号）' }
     ];
 
     const WINTER_SOLSTICE_MAP = { 2026: '2026-12-22', 2027: '2027-12-22', 2028: '2028-12-21' };
@@ -1090,11 +1124,54 @@ img, video { max-width: 100%; height: auto; }
 
     function buildBuiltinHolidays() {
       const list = [];
+      const mainRestDates = new Set();
       STATUTORY_HOLIDAYS_2026_2028.forEach(item => {
+        if (item.holidayTag === '休') mainRestDates.add(item.date);
         list.push({
           ...item,
           mode: 'countdown',
           category: '节日',
+          pinned: false,
+          readonly: true
+        });
+      });
+
+      // 展开 2026–2027 每一天法定休息日（跳过已有主卡的日期，仅月历显示「休」）
+      STATUTORY_REST_RANGES.forEach(r => {
+        const endMs = parseYmd(r.end);
+        for (let ms = parseYmd(r.start); ms <= endMs; ms += 86400000) {
+          const ymd = formatUtcYmd(ms);
+          if (mainRestDates.has(ymd)) continue;
+          list.push({
+            id: `builtin_rest_${ymd.replace(/-/g, '')}`,
+            title: `${r.label}（休）`,
+            date: ymd,
+            mode: 'countdown',
+            category: '节日',
+            color: r.color,
+            note: `${r.start} 至 ${r.end} 法定放假安排`,
+            subType: '法定休息日',
+            holidayTag: '休',
+            calendarOnly: true,
+            pinned: false,
+            readonly: true
+          });
+        }
+      });
+
+      // 展开 2026–2027 调休补班日（仅月历显示「班」，不刷屏卡片墙与时间轴）
+      STATUTORY_WORKDAYS.forEach(w => {
+        list.push({
+          id: `builtin_work_${w.date.replace(/-/g, '')}`,
+          title: w.title,
+          date: w.date,
+          mode: 'countdown',
+          category: '节日',
+          color: 'slate',
+          note: w.note,
+          subType: '调休补班',
+          holidayTag: '班',
+          calendarOnly: true,
           pinned: false,
           readonly: true
         });
@@ -1205,9 +1282,9 @@ img, video { max-width: 100%; height: auto; }
     function getActiveHolidays() {
       if (!ui.showHolidays) return [];
       const today = todayYmd();
-      // 卡片墙与时间轴默认仅展示今日及未来 365 天内的节日，避免重复堆叠三年同类节日
+      // 卡片墙与时间轴仅展示主节日（跳过 calendarOnly 的逐日「休/班」项，避免重复刷屏）
       const horizon = addDaysYmd(today, 366);
-      return BUILTIN_HOLIDAYS.filter(h => h.date >= today && h.date <= horizon);
+      return BUILTIN_HOLIDAYS.filter(h => !h.calendarOnly && h.date >= today && h.date <= horizon);
     }
 
     function openHolidayDetail(holidayId) {
@@ -2043,10 +2120,18 @@ img, video { max-width: 100%; height: auto; }
             : items.length === 1
               ? 'bg-[#C8552E]/[0.09] dark:bg-[#E07148]/[0.12]'
               : 'bg-[#EFEAE0]/50 dark:bg-white/[0.03]';
+        const hasRest = items.some(ev => ev.readonly && ev.holidayTag === '休');
+        const hasWork = !hasRest && items.some(ev => ev.readonly && ev.holidayTag === '班');
+        const cornerBadge = hasRest
+          ? '<span class="absolute top-1 right-1 px-1 rounded text-[9px] leading-tight font-bold bg-[#C8552E] dark:bg-[#E07148] text-[#FCFBF8] dark:text-[#13110F]">休</span>'
+          : hasWork
+            ? '<span class="absolute top-1 right-1 px-1 rounded text-[9px] leading-tight font-bold bg-[#465F75] dark:bg-[#7A9BB8] text-[#FCFBF8] dark:text-[#13110F]">班</span>'
+            : '';
         html += `
-          <button type="button" data-cday="${escapeHtml(ymd)}" class="h-12 sm:h-16 p-1.5 r-tile flex flex-col items-center justify-between transition-colors cursor-pointer ${heatCls} ${
+          <button type="button" data-cday="${escapeHtml(ymd)}" class="relative h-12 sm:h-16 p-1.5 r-tile flex flex-col items-center justify-between transition-colors cursor-pointer ${heatCls} ${
             isSel ? 'ring-2 ring-[#C8552E] dark:ring-[#E07148]' : 'border border-black/[0.05] dark:border-white/[0.06]'
           }">
+            ${cornerBadge}
             <span class="font-mono text-xs tabular-nums ${isToday ? 'px-2 py-0.5 rounded-full bg-[#C8552E] dark:bg-[#E07148] text-[#FCFBF8] dark:text-[#13110F] font-semibold' : 'font-medium text-[#1C1917] dark:text-[#F5F0E8]'}">${d}</span>
             <div class="flex items-center gap-0.5">
               ${items.slice(0, 3).map(ev => `<span class="w-1.5 h-1.5 rounded-full ${getAccent(ev.color).dot}"></span>`).join('')}
@@ -2230,7 +2315,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v10');
+          const cache = await caches.open('days-glass-pwa-v11');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
