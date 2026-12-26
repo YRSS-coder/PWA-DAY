@@ -123,9 +123,11 @@ img, video { max-width: 100%; height: auto; }
 .transition-transform { transition-property: transform; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
 .duration-200 { transition-duration: 200ms; } .duration-300 { transition-duration: 300ms; }
 .scale-110 { --tw-scale-x: 1.1; --tw-scale-y: 1.1; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
-.hover\:opacity-100:hover { opacity: 1; }
-.hover\:-translate-y-0\.5:hover { --tw-translate-y: -0.125rem; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
-.hover\:text-\[\#1C1917\]:hover { color: #1C1917; } .group:hover .group-hover\:text-\[\#C8552E\] { color: #C8552E; }
+@media (hover: hover) and (pointer: fine) {
+  .hover\:opacity-100:hover { opacity: 1; }
+  .hover\:-translate-y-0\.5:hover { --tw-translate-y: -0.125rem; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
+  .hover\:text-\[\#1C1917\]:hover { color: #1C1917; } .group:hover .group-hover\:text-\[\#C8552E\] { color: #C8552E; }
+}
 .active\:scale-90:active { --tw-scale-x: 0.9; --tw-scale-y: 0.9; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
 .active\:scale-95:active { --tw-scale-x: 0.95; --tw-scale-y: 0.95; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
 .active\:scale-\[0\.98\]:active { --tw-scale-x: 0.98; --tw-scale-y: 0.98; transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)); }
@@ -135,7 +137,9 @@ img, video { max-width: 100%; height: auto; }
 .dark .dark\:bg-white\/10 { background-color: rgb(255 255 255 / 0.1); } .dark .dark\:bg-white\/12 { background-color: rgb(255 255 255 / 0.12); } .dark .dark\:bg-white\/\[0\.02\] { background-color: rgb(255 255 255 / 0.02); } .dark .dark\:bg-white\/\[0\.03\] { background-color: rgb(255 255 255 / 0.03); } .dark .dark\:bg-white\/\[0\.04\] { background-color: rgb(255 255 255 / 0.04); } .dark .dark\:bg-white\/\[0\.05\] { background-color: rgb(255 255 255 / 0.05); } .dark .dark\:bg-white\/\[0\.06\] { background-color: rgb(255 255 255 / 0.06); } .dark .dark\:bg-white\/\[0\.07\] { background-color: rgb(255 255 255 / 0.07); } .dark .dark\:bg-white\/\[0\.08\] { background-color: rgb(255 255 255 / 0.08); } .dark .dark\:bg-white\/\[0\.09\] { background-color: rgb(255 255 255 / 0.09); } .dark .dark\:bg-\[\#24201C\] { background-color: #24201C; } .dark .dark\:bg-\[\#7A9BB8\]\/18 { background-color: rgb(122 155 184 / 0.18); } .dark .dark\:bg-\[\#7DA88B\]\/18 { background-color: rgb(125 168 139 / 0.18); } .dark .dark\:bg-\[\#86B394\] { background-color: #86B394; } .dark .dark\:bg-\[\#96B8D4\] { background-color: #96B8D4; } .dark .dark\:bg-\[\#D6CCC2\] { background-color: #D6CCC2; } .dark .dark\:bg-\[\#D9A24C\]\/18 { background-color: rgb(217 162 76 / 0.18); } .dark .dark\:bg-\[\#E07148\] { background-color: #E07148; } .dark .dark\:bg-\[\#E07148\]\/\[0\.12\] { background-color: rgb(224 113 72 / 0.12); } .dark .dark\:bg-\[\#E07148\]\/18 { background-color: rgb(224 113 72 / 0.18); } .dark .dark\:bg-\[\#E07148\]\/20 { background-color: rgb(224 113 72 / 0.2); } .dark .dark\:bg-\[\#E07148\]\/30 { background-color: rgb(224 113 72 / 0.3); } .dark .dark\:bg-\[\#E07148\]\/35 { background-color: rgb(224 113 72 / 0.35); } .dark .dark\:bg-\[\#E07148\]\/70 { background-color: rgb(224 113 72 / 0.7); } .dark .dark\:bg-\[\#E2B05E\] { background-color: #E2B05E; } .dark .dark\:bg-\[\#F5F0E8\] { background-color: #F5F0E8; }
 .dark .dark\:border-white\/10 { border-color: rgb(255 255 255 / 0.1); } .dark .dark\:border-white\/\[0\.06\] { border-color: rgb(255 255 255 / 0.06); } .dark .dark\:border-white\/\[0\.08\] { border-color: rgb(255 255 255 / 0.08); } .dark .dark\:border-white\/\[0\.09\] { border-color: rgb(255 255 255 / 0.09); } .dark .dark\:border-white\/\[0\.12\] { border-color: rgb(255 255 255 / 0.12); }
 .dark .dark\:ring-white\/15 { --tw-ring-color: rgb(255 255 255 / 0.15); } .dark .dark\:ring-white\/\[0\.08\] { --tw-ring-color: rgb(255 255 255 / 0.08); } .dark .dark\:ring-\[\#E07148\] { --tw-ring-color: #E07148; } .dark .dark\:ring-offset-\[\#1C1916\] { --tw-ring-offset-color: #1C1916; }
-.dark .dark\:hover\:text-\[\#F5F0E8\]:hover { color: #F5F0E8; } .dark .group:hover .dark\:group-hover\:text-\[\#E07148\] { color: #E07148; }
+@media (hover: hover) and (pointer: fine) {
+  .dark .dark\:hover\:text-\[\#F5F0E8\]:hover { color: #F5F0E8; } .dark .group:hover .dark\:group-hover\:text-\[\#E07148\] { color: #E07148; }
+}
 @media (min-width: 640px) {
   .sm\:hidden { display: none; } .sm\:flex { display: flex; } .sm\:flex-row { flex-direction: row; } .sm\:items-center { align-items: center; } .sm\:self-center { align-self: center; } .sm\:text-left { text-align: left; } .sm\:ml-0 { margin-left: 0px; } .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sm\:gap-2 { gap: 0.5rem; } .sm\:gap-3\.5 { gap: 0.875rem; } .sm\:gap-4 { gap: 1rem; } .sm\:gap-5 { gap: 1.25rem; } .sm\:space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
@@ -151,6 +155,13 @@ img, video { max-width: 100%; height: auto; }
   </style>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    button, a, label, input, select, [role="button"], [data-open-id], [data-drawer-open], [data-cday], [data-kpi-key], [data-filter-cat], [data-fcat], [data-fcol], .cursor-pointer {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+      transition: none !important;
+    }
     :root {
       --bg-canvas: #F6F2EA;
       --bg-surface: #FCFBF8;
@@ -206,14 +217,16 @@ img, video { max-width: 100%; height: auto; }
     select option { background-color: #FCFBF8; color: #1C1917; }
     .dark select option { background-color: #1C1916; color: #F5F0E8; }
 
-    /* Swiss Editorial Bento Surface */
+    /* Swiss Editorial Bento Surface（顶栏保留真毛玻璃 + 独立 GPU 层） */
     .bento-header {
-      background: rgba(246, 242, 234, 0.88);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      background: rgba(246, 242, 234, 0.86);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       border-bottom: 1px solid var(--border-hairline);
+      will-change: transform;
+      transform: translateZ(0);
     }
-    .dark .bento-header { background: rgba(19, 17, 15, 0.86); }
+    .dark .bento-header { background: rgba(19, 17, 15, 0.84); }
 
     /* Apple Concentric R-Corners (同心圆角 + 连续超椭圆渐进增强) */
     .r-hero { border-radius: var(--r-hero); }
@@ -228,58 +241,64 @@ img, video { max-width: 100%; height: auto; }
       .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet { corner-shape: squircle; }
     }
 
+    /* 滚动区卡片：零 backdrop-filter，半透明渐变 + 顶部高光边，消除滚动与按压重绘 */
     .bento-card {
       position: relative;
       overflow: hidden;
       min-width: 0;
-      background-color: var(--bg-surface);
+      background: linear-gradient(180deg, rgba(252, 251, 248, 0.96) 0%, rgba(249, 246, 239, 0.92) 100%);
       border: 1px solid var(--border-hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(28, 22, 18, 0.03), 0 10px 28px -18px rgba(28, 22, 18, 0.12);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
-    }
-    .bento-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(28, 22, 18, 0.04), 0 18px 36px -18px rgba(28, 22, 18, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 1px 2px rgba(28, 22, 18, 0.03), 0 10px 28px -18px rgba(28, 22, 18, 0.12);
+      transition: transform 0.065s ease-out;
     }
     .dark .bento-card {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 30px -16px rgba(0, 0, 0, 0.55);
-    }
-    .dark .bento-card:hover {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 36px -16px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, rgba(30, 27, 24, 0.96) 0%, rgba(24, 21, 18, 0.93) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 30px -16px rgba(0, 0, 0, 0.55);
     }
 
     .bento-hero {
       position: relative;
       overflow: hidden;
       min-width: 0;
-      background: linear-gradient(145deg, #FCFBF8 0%, #F7F2E9 100%);
+      background: linear-gradient(145deg, rgba(252, 251, 248, 0.97) 0%, rgba(247, 242, 233, 0.94) 100%);
       border: 1px solid rgba(36, 29, 24, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 4px rgba(28, 22, 18, 0.03), 0 20px 44px -22px rgba(28, 22, 18, 0.16);
-      transition: border-color 0.2s ease, box-shadow 0.22s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 4px rgba(28, 22, 18, 0.03), 0 20px 44px -22px rgba(28, 22, 18, 0.16);
     }
-    .bento-hero:hover { border-color: rgba(200, 85, 46, 0.26); }
     .dark .bento-hero {
-      background: linear-gradient(145deg, #1E1B18 0%, #171412 100%);
+      background: linear-gradient(145deg, rgba(30, 27, 24, 0.97) 0%, rgba(23, 20, 18, 0.94) 100%);
       border: 1px solid rgba(246, 240, 232, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 48px -22px rgba(0, 0, 0, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 22px 48px -22px rgba(0, 0, 0, 0.72);
     }
 
     .bento-inset {
-      background-color: rgba(239, 234, 224, 0.62);
+      background: linear-gradient(180deg, rgba(239, 234, 224, 0.68) 0%, rgba(235, 229, 217, 0.58) 100%);
       border: 1px solid var(--border-hairline);
-      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
-    }
-    .bento-inset:hover {
-      background-color: rgba(239, 234, 224, 0.95);
-      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.065s ease-out;
     }
     .dark .bento-inset {
-      background-color: rgba(255, 255, 255, 0.04);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.035) 100%);
       border: 1px solid rgba(246, 240, 232, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .dark .bento-inset:hover {
-      background-color: rgba(255, 255, 255, 0.075);
-      border-color: rgba(246, 240, 232, 0.18);
+
+    @media (hover: hover) and (pointer: fine) {
+      .bento-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 8px rgba(28, 22, 18, 0.04), 0 18px 36px -18px rgba(28, 22, 18, 0.16);
+      }
+      .dark .bento-card:hover {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 36px -16px rgba(0, 0, 0, 0.65);
+      }
+      .bento-hero:hover { border-color: rgba(200, 85, 46, 0.26); }
+      .bento-inset:hover {
+        background: rgba(239, 234, 224, 0.92);
+        border-color: var(--border-strong);
+      }
+      .dark .bento-inset:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(246, 240, 232, 0.18);
+      }
     }
 
     /* Braun / Dieter Rams 精密刻度尺 */
@@ -311,15 +330,14 @@ img, video { max-width: 100%; height: auto; }
       transform: translateX(-50%);
     }
 
-    /* Tactile Editorial Controls */
+    /* Tactile Editorial Controls（按下 65ms 瞬时反馈 + hover 仅鼠标端生效） */
     .btn-primary {
       background-color: #1C1917;
       color: #F6F2EA;
       border: 1px solid #1C1917;
       box-shadow: 0 4px 12px -4px rgba(28, 25, 23, 0.35);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: transform 0.065s ease-out, background-color 0.12s ease;
     }
-    .btn-primary:hover { background-color: #2E2926; }
     .btn-primary:active { transform: scale(0.96); }
     .dark .btn-primary {
       background-color: #E07148;
@@ -327,15 +345,13 @@ img, video { max-width: 100%; height: auto; }
       border-color: #E07148;
       box-shadow: 0 6px 18px -6px rgba(224, 113, 72, 0.45);
     }
-    .dark .btn-primary:hover { background-color: #E98059; }
 
     .btn-terra {
       background-color: var(--accent-terra-soft);
       color: var(--accent-terra);
       border: 1px solid rgba(200, 85, 46, 0.24);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: transform 0.065s ease-out, background-color 0.12s ease;
     }
-    .btn-terra:hover { background-color: rgba(200, 85, 46, 0.16); }
     .btn-terra:active { transform: scale(0.96); }
 
     .btn-paper {
@@ -343,22 +359,28 @@ img, video { max-width: 100%; height: auto; }
       color: var(--ink-primary);
       border: 1px solid var(--border-hairline);
       box-shadow: 0 1px 2px rgba(28, 22, 18, 0.04);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.065s ease-out, background-color 0.12s ease;
     }
-    .btn-paper:hover { border-color: var(--border-strong); background-color: var(--bg-recessed); }
     .btn-paper:active { transform: scale(0.96); }
 
     .btn-danger {
       background-color: rgba(185, 28, 28, 0.08);
       color: #B91C1C;
       border: 1px solid rgba(185, 28, 28, 0.22);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.065s ease-out;
     }
     .btn-danger:active { transform: scale(0.96); }
     .dark .btn-danger {
       background-color: rgba(248, 113, 113, 0.14);
       color: #FCA5A5;
       border-color: rgba(248, 113, 113, 0.28);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover { background-color: #2E2926; }
+      .dark .btn-primary:hover { background-color: #E98059; }
+      .btn-terra:hover { background-color: rgba(200, 85, 46, 0.16); }
+      .btn-paper:hover { border-color: var(--border-strong); background-color: var(--bg-recessed); }
     }
 
     .editorial-input {
@@ -398,13 +420,15 @@ img, video { max-width: 100%; height: auto; }
     }
     .dark .editorial-modal { box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.8); }
 
-    /* Mobile Espresso Tactile Dock */
+    /* Mobile Espresso Tactile Dock（底栏保留真毛玻璃 + 独立 GPU 层） */
     .espresso-dock {
-      background-color: rgba(28, 25, 23, 0.94);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      background-color: rgba(28, 25, 23, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.42);
+      will-change: transform;
+      transform: translateZ(0);
     }
     .dark .espresso-dock {
       background-color: rgba(36, 31, 27, 0.94);
@@ -527,7 +551,7 @@ img, video { max-width: 100%; height: auto; }
         <div class="relative flex items-center justify-center mb-5">
           <span aria-hidden="true" class="splash-icon-halo absolute w-32 h-32 rounded-[32px] border border-[#C8552E]/45"></span>
           <div class="splash-icon-spin w-24 h-24 rounded-[26px] overflow-hidden shadow-[0_20px_46px_-14px_rgba(28,22,18,0.28)] ring-1 ring-black/10 dark:ring-white/15 bg-[#F6F2EA]">
-            <img src="./icons/icon.svg" alt="Days Glass 图标" class="app-icon-img" />
+            <img src="./icons/icon.svg" alt="Days Glass 图标" width="96" height="96" decoding="async" class="app-icon-img" />
           </div>
         </div>
         <div class="splash-wordmark">
@@ -556,7 +580,7 @@ img, video { max-width: 100%; height: auto; }
     <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 r-icon overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 shrink-0 bg-[#F6F2EA]">
-          <img src="./icons/icon.svg" alt="Days Glass" class="app-icon-img" />
+          <img src="./icons/icon.svg" alt="Days Glass" width="40" height="40" decoding="async" class="app-icon-img" />
         </div>
         <div class="min-w-0">
           <h1 class="font-editorial text-[17px] sm:text-[19px] font-semibold tracking-[-0.01em] leading-none truncate text-[#1C1917] dark:text-[#F5F0E8]">Days Glass</h1>
@@ -569,10 +593,10 @@ img, video { max-width: 100%; height: auto; }
 
       <!-- 桌面端极简分段导航 -->
       <nav class="hidden md:flex items-center gap-1 editorial-segment p-1 rounded-full">
-        <button data-tab="cards" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">卡片墙</button>
-        <button data-tab="calendar" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">月历</button>
-        <button data-tab="timeline" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">时间轴</button>
-        <button data-tab="settings" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">设置</button>
+        <button data-tab="cards" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">卡片墙</button>
+        <button data-tab="calendar" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">月历</button>
+        <button data-tab="timeline" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">时间轴</button>
+        <button data-tab="settings" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">设置</button>
       </nav>
 
       <!-- 右侧主题 + 新增 -->
@@ -970,7 +994,15 @@ img, video { max-width: 100%; height: auto; }
     const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-    function todayYmd() { return shanghaiFmt.format(new Date()); }
+    let _todayCacheStr = '';
+    let _todayCacheTs = 0;
+    function todayYmd() {
+      const now = Date.now();
+      if (_todayCacheStr && now - _todayCacheTs < 1000) return _todayCacheStr;
+      _todayCacheStr = shanghaiFmt.format(new Date(now));
+      _todayCacheTs = now;
+      return _todayCacheStr;
+    }
     function parseYmd(s) {
       const [y, m, d] = s.split('-').map(Number);
       return Date.UTC(y, m - 1, d);
@@ -1196,7 +1228,7 @@ img, video { max-width: 100%; height: auto; }
       } catch (e) {
         showToast('本地存储空间不足或受限，保存失败', 'err');
       }
-      renderStorageMeter();
+      if (ui.tab === 'settings') renderStorageMeter();
     }
 
     function showToast(msg, type = 'ok') {
@@ -1234,8 +1266,12 @@ img, video { max-width: 100%; height: auto; }
 
     function applyTheme(theme, persist = false) {
       const dark = theme === 'dark';
-      document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.classList.toggle('light', !dark);
+      const root = document.documentElement;
+      if (persist) {
+        root.classList.add('theme-switching');
+      }
+      root.classList.toggle('dark', dark);
+      root.classList.toggle('light', !dark);
       document.getElementById('theme-toggle-btn').innerHTML = dark
         ? '<svg class="w-4 h-4 text-[#E07148]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
         : '<svg class="w-4 h-4 text-[#1C1917]" viewBox="0 0 24 24" fill="none"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5A7.5 7.5 0 1 0 19.5 14.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1245,6 +1281,7 @@ img, video { max-width: 100%; height: auto; }
       if (iosBar) iosBar.setAttribute('content', dark ? 'black-translucent' : 'default');
       if (persist) {
         try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+        requestAnimationFrame(() => root.classList.remove('theme-switching'));
       }
     }
 
@@ -1361,9 +1398,9 @@ img, video { max-width: 100%; height: auto; }
     function openPosterModal(eventId) {
       ui.posterEventId = eventId;
       ui.posterStyle = document.documentElement.classList.contains('dark') ? 'obsidian' : 'paper';
-      renderPosterCanvas();
       document.getElementById('poster-modal').classList.remove('hidden');
       syncBodyScrollLock();
+      requestAnimationFrame(() => renderPosterCanvas());
     }
     function closePosterModal() { document.getElementById('poster-modal').classList.add('hidden'); syncBodyScrollLock(); }
 
@@ -1412,14 +1449,107 @@ img, video { max-width: 100%; height: auto; }
               <span class="font-editorial text-base font-semibold ${acc.num} tabular-nums shrink-0">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
             </div>`;
         }).join('');
-        listEl.querySelectorAll('[data-drawer-open]').forEach(el => {
-          el.addEventListener('click', () => { closeDrilldown(); openModal(el.dataset.drawerOpen); });
-        });
       }
       document.getElementById('drilldown-drawer').classList.remove('hidden');
       syncBodyScrollLock();
     }
     function closeDrilldown() { document.getElementById('drilldown-drawer').classList.add('hidden'); syncBodyScrollLock(); }
+
+    let lastKpis = [];
+    let calMatchMap = {};
+    let _lastEnriched = [];
+
+    function initStaticControlGrids() {
+      const catBar = document.getElementById('cat-filter-bar');
+      if (catBar && !catBar.dataset.built) {
+        const allCats = ['全部', ...CATEGORIES.map(c => c.key)];
+        catBar.innerHTML = allCats.map(k =>
+          `<button type="button" data-filter-cat="${escapeHtml(k)}" class="h-9 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer">${escapeHtml(k)}</button>`
+        ).join('');
+        catBar.dataset.built = '1';
+      }
+
+      const fCatGrid = document.getElementById('f-cat-grid');
+      if (fCatGrid && !fCatGrid.dataset.built) {
+        fCatGrid.innerHTML = CATEGORIES.map(c => `
+          <button type="button" data-fcat="${escapeHtml(c.key)}" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl border transition-transform active:scale-95 cursor-pointer">
+            <span class="w-7 h-7 rounded-xl ${c.bg} flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${c.svg}</svg></span>
+            <span class="text-[10px] font-medium leading-none">${escapeHtml(c.key)}</span>
+          </button>`).join('');
+        fCatGrid.dataset.built = '1';
+      }
+
+      const fColorGrid = document.getElementById('f-color-grid');
+      if (fColorGrid && !fColorGrid.dataset.built) {
+        fColorGrid.innerHTML = ACCENTS.map(a =>
+          `<button type="button" data-fcol="${escapeHtml(a.id)}" title="${escapeHtml(a.name)}" class="w-7 h-7 rounded-full ${a.swatch} transition-transform active:scale-90 cursor-pointer"></button>`
+        ).join('');
+        fColorGrid.dataset.built = '1';
+      }
+    }
+
+    function syncCatFilterUI() {
+      const catBar = document.getElementById('cat-filter-bar');
+      if (!catBar) return;
+      catBar.querySelectorAll('[data-filter-cat]').forEach(btn => {
+        const active = ui.cat === btn.dataset.filterCat;
+        btn.className = `h-9 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer ${
+          active
+            ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm'
+            : 'btn-paper text-[#6B635B] dark:text-[#B5ACA2] font-medium'
+        }`;
+      });
+    }
+
+    function renderEventGridOnly() {
+      const enriched = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+      const q = ui.query.trim().toLowerCase();
+      let list = enriched.filter(x => {
+        const matchCat = ui.cat === '全部' || x.ev.category === ui.cat;
+        const matchQ = !q || x.ev.title.toLowerCase().includes(q) || (x.ev.note || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (ui.sort === 'pinned') list.sort((a, b) => (b.ev.pinned ? 1 : 0) - (a.ev.pinned ? 1 : 0) || a.st.sortKey - b.st.sortKey);
+      else if (ui.sort === 'date') list.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
+      else list.sort((a, b) => a.st.sortKey - b.st.sortKey);
+
+      const grid = document.getElementById('events-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">没有找到匹配的私有纪念日</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(({ ev, st }) => {
+        const cat = getCat(ev.category);
+        const acc = getAccent(ev.color);
+        const subLine = ev.note || st.extra;
+        return `
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
+                <span class="w-1.5 h-1.5 rounded-full ${acc.dot} shrink-0"></span>
+                ${st.badge}
+              </span>
+            </div>
+
+            <div class="my-3.5 min-w-0">
+              <p class="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
+              <p class="text-[11px] text-[#8A8178] dark:text-[#9E958C] truncate mt-0.5">${escapeHtml(subLine)}</p>
+              <div class="flex items-baseline gap-1.5 mt-2.5">
+                <span class="font-editorial text-3xl sm:text-[38px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
+                ${st.unit ? `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
+              <span class="tabular-nums truncate">${ev.date}</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数'}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
 
     // ==================== 渲染卡片墙 ====================
     function renderCards() {
@@ -1430,6 +1560,7 @@ img, video { max-width: 100%; height: auto; }
       const yearPct = Math.min(100, Math.max(0, Math.round(((diffDays(yearStart, today) + 1) / (diffDays(yearStart, yearEnd) + 1)) * 100)));
 
       const enriched = events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+      _lastEnriched = enriched;
 
       // 1. 三层嵌套焦点置顶 Bento Hero + 精密刻度尺 + 纪念海报入口
       const heroWrap = document.getElementById('hero-event-card');
@@ -1543,6 +1674,7 @@ img, video { max-width: 100%; height: auto; }
         { key: 'past', label: '已过往事', val: pastItems.length, unit: '项', color: 'text-[#465F75] dark:text-[#96B8D4]', dot: 'bg-[#465F75] dark:bg-[#96B8D4]', sub: '已达成项', items: pastItems }
       ];
 
+      lastKpis = kpis;
       const kpiGrid = document.getElementById('kpi-drawer-grid');
       kpiGrid.innerHTML = kpis.map(k => `
         <button type="button" data-kpi-key="${escapeHtml(k.key)}" class="drawer-trigger bento-card r-kpi p-4 text-left hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col justify-between min-h-[92px]">
@@ -1562,79 +1694,11 @@ img, video { max-width: 100%; height: auto; }
           </div>
         </button>`).join('');
 
-      kpiGrid.querySelectorAll('[data-kpi-key]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const hit = kpis.find(x => x.key === btn.dataset.kpiKey);
-          if (hit) openDrilldown(hit.label, `${hit.sub} · 共 ${hit.items.length} 项`, hit.items);
-        });
-      });
-
-      // 分类胶囊筛选
-      const catBar = document.getElementById('cat-filter-bar');
-      const allCats = ['全部', ...CATEGORIES.map(c => c.key)];
-      catBar.innerHTML = allCats.map(k => {
-        const active = ui.cat === k;
-        return `<button type="button" data-filter-cat="${escapeHtml(k)}" class="h-9 px-4 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${
-          active
-            ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm'
-            : 'btn-paper text-[#6B635B] dark:text-[#B5ACA2] font-medium'
-        }">${escapeHtml(k)}</button>`;
-      }).join('');
-      catBar.querySelectorAll('[data-filter-cat]').forEach(btn => {
-        btn.addEventListener('click', () => { ui.cat = btn.dataset.filterCat; renderCards(); });
-      });
+      // 分类胶囊筛选（仅切高亮，不销毁按钮）
+      syncCatFilterUI();
 
       // 卡片墙筛选、搜索与排序
-      const q = ui.query.trim().toLowerCase();
-      let list = enriched.filter(x => {
-        const matchCat = ui.cat === '全部' || x.ev.category === ui.cat;
-        const matchQ = !q || x.ev.title.toLowerCase().includes(q) || (x.ev.note || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-      if (ui.sort === 'pinned') list.sort((a, b) => (b.ev.pinned ? 1 : 0) - (a.ev.pinned ? 1 : 0) || a.st.sortKey - b.st.sortKey);
-      else if (ui.sort === 'date') list.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
-      else list.sort((a, b) => a.st.sortKey - b.st.sortKey);
-
-      const grid = document.getElementById('events-grid');
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">没有找到匹配的私有纪念日</div>`;
-      } else {
-        grid.innerHTML = list.map(({ ev, st }) => {
-          const cat = getCat(ev.category);
-          const acc = getAccent(ev.color);
-          const subLine = ev.note || st.extra;
-          return `
-            <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
-              <div class="flex items-center justify-between gap-2">
-                <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
-                </span>
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
-                  <span class="w-1.5 h-1.5 rounded-full ${acc.dot} shrink-0"></span>
-                  ${st.badge}
-                </span>
-              </div>
-
-              <div class="my-3.5 min-w-0">
-                <p class="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
-                <p class="text-[11px] text-[#8A8178] dark:text-[#9E958C] truncate mt-0.5">${escapeHtml(subLine)}</p>
-                <div class="flex items-baseline gap-1.5 mt-2.5">
-                  <span class="font-editorial text-3xl sm:text-[38px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
-                  ${st.unit ? `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
-                <span class="tabular-nums truncate">${ev.date}</span>
-                <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数'}</span>
-              </div>
-            </div>`;
-        }).join('');
-
-        grid.querySelectorAll('[data-open-id]').forEach(card => {
-          card.addEventListener('click', () => openModal(card.dataset.openId));
-        });
-      }
+      renderEventGridOnly();
 
       // 3. 折叠区块：已归档 + 百日/周年里程碑雷达
       document.getElementById('archived-summary').textContent = `${pastItems.length} 项已过倒数日`;
@@ -1649,7 +1713,6 @@ img, video { max-width: 100%; height: auto; }
             <span class="text-xs font-medium truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</span>
             <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] shrink-0">已过 ${st.days} 天</span>
           </div>`).join('');
-        archBody.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
       }
 
       const radarList = computeMilestoneRadar(enriched);
@@ -1668,11 +1731,36 @@ img, video { max-width: 100%; height: auto; }
             </div>
             <span class="font-mono text-xs font-semibold text-[#C8552E] dark:text-[#E07148] shrink-0">${m.left === 0 ? '就是今天' : `还有 ${m.left} 天`}</span>
           </div>`).join('');
-        mileBody.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
       }
     }
 
-    // ==================== 渲染月历 ====================
+    // ==================== 渲染月历（支持同月选日局部高亮刷新） ====================
+    function renderCalendarDayList() {
+      const dayItems = calMatchMap[ui.calDay] || [];
+      document.getElementById('cal-day-title').textContent = `${ui.calDay} · ${weekdayOf(ui.calDay)}（${dayItems.length} 项）`;
+      const listEl = document.getElementById('cal-day-list');
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-[#968D83] py-6 text-center">这一天还没有标记私有纪念日</p>`;
+        return;
+      }
+      listEl.innerHTML = dayItems.map(ev => {
+        const st = computeEventStatus(ev);
+        const cat = getCat(ev.category);
+        const acc = getAccent(ev.color);
+        return `
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate">${escapeHtml(ev.note || st.extra)}</p>
+              </div>
+            </div>
+            <span class="font-mono text-xs font-bold ${acc.num} tabular-nums shrink-0">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
+          </div>`;
+      }).join('');
+    }
+
     function renderCalendar() {
       const [y, m] = ui.calMonth.split('-').map(Number);
       document.getElementById('cal-title').textContent = `${y} 年 ${m} 月`;
@@ -1681,13 +1769,13 @@ img, video { max-width: 100%; height: auto; }
       const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
       const today = todayYmd();
 
-      const matchMap = {};
+      calMatchMap = {};
       events.forEach(ev => {
         const [, em, ed] = ev.date.split('-').map(Number);
         const target = ev.mode === 'annual' ? clampAnnualYmd(y, em, ed) : ev.date;
         if (target.startsWith(`${y}-${String(m).padStart(2, '0')}-`)) {
-          if (!matchMap[target]) matchMap[target] = [];
-          matchMap[target].push(ev);
+          if (!calMatchMap[target]) calMatchMap[target] = [];
+          calMatchMap[target].push(ev);
         }
       });
 
@@ -1696,7 +1784,7 @@ img, video { max-width: 100%; height: auto; }
       for (let i = 0; i < firstWeek; i++) html += `<div class="h-12 sm:h-16 r-tile bg-black/[0.02] dark:bg-white/[0.02]"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const items = matchMap[ymd] || [];
+        const items = calMatchMap[ymd] || [];
         const isToday = ymd === today;
         const isSel = ymd === ui.calDay;
         const heatCls = items.length >= 3
@@ -1707,7 +1795,7 @@ img, video { max-width: 100%; height: auto; }
               ? 'bg-[#C8552E]/[0.09] dark:bg-[#E07148]/[0.12]'
               : 'bg-[#EFEAE0]/50 dark:bg-white/[0.03]';
         html += `
-          <button type="button" data-cday="${escapeHtml(ymd)}" class="h-12 sm:h-16 p-1.5 r-tile flex flex-col items-center justify-between transition cursor-pointer ${heatCls} ${
+          <button type="button" data-cday="${escapeHtml(ymd)}" class="h-12 sm:h-16 p-1.5 r-tile flex flex-col items-center justify-between transition-colors cursor-pointer ${heatCls} ${
             isSel ? 'ring-2 ring-[#C8552E] dark:ring-[#E07148]' : 'border border-black/[0.05] dark:border-white/[0.06]'
           }">
             <span class="font-mono text-xs tabular-nums ${isToday ? 'px-2 py-0.5 rounded-full bg-[#C8552E] dark:bg-[#E07148] text-[#FCFBF8] dark:text-[#13110F] font-semibold' : 'font-medium text-[#1C1917] dark:text-[#F5F0E8]'}">${d}</span>
@@ -1717,34 +1805,7 @@ img, video { max-width: 100%; height: auto; }
           </button>`;
       }
       grid.innerHTML = html;
-      grid.querySelectorAll('[data-cday]').forEach(btn => {
-        btn.addEventListener('click', () => { ui.calDay = btn.dataset.cday; renderCalendar(); });
-      });
-
-      const dayItems = matchMap[ui.calDay] || [];
-      document.getElementById('cal-day-title').textContent = `${ui.calDay} · ${weekdayOf(ui.calDay)}（${dayItems.length} 项）`;
-      const listEl = document.getElementById('cal-day-list');
-      if (dayItems.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-[#968D83] py-6 text-center">这一天还没有标记私有纪念日</p>`;
-      } else {
-        listEl.innerHTML = dayItems.map(ev => {
-          const st = computeEventStatus(ev);
-          const cat = getCat(ev.category);
-          const acc = getAccent(ev.color);
-          return `
-            <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
-                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate">${escapeHtml(ev.note || st.extra)}</p>
-                </div>
-              </div>
-              <span class="font-mono text-xs font-bold ${acc.num} tabular-nums shrink-0">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
-            </div>`;
-        }).join('');
-        listEl.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
-      }
+      renderCalendarDayList();
     }
 
     // ==================== 渲染时间轴 ====================
@@ -1777,7 +1838,6 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>`;
       }).join('');
-      box.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
     }
 
     // ==================== 设置页存储与 iCloud 备份时间 ====================
@@ -1915,7 +1975,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v7');
+          const cache = await caches.open('days-glass-pwa-v8');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -1936,34 +1996,33 @@ img, video { max-width: 100%; height: auto; }
       }
     }
 
-    // ==================== 弹窗与表单 ====================
+    // ==================== 弹窗与表单（仅切换 class，不销毁按压中按钮） ====================
     function syncFormControls() {
       document.querySelectorAll('.f-mode-btn').forEach(btn => {
         const active = btn.dataset.fmode === ui.formMode;
-        btn.className = `f-mode-btn py-2 rounded-full text-xs transition cursor-pointer ${
+        btn.className = `f-mode-btn py-2 rounded-full text-xs transition-colors cursor-pointer ${
           active ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm' : 'font-medium text-[#78716C] dark:text-[#B5ACA2]'
         }`;
       });
 
       const catGrid = document.getElementById('f-cat-grid');
-      catGrid.innerHTML = CATEGORIES.map(c => {
-        const active = ui.formCat === c.key;
-        return `
-          <button type="button" data-fcat="${escapeHtml(c.key)}" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl border transition active:scale-95 cursor-pointer ${
+      if (catGrid) {
+        catGrid.querySelectorAll('[data-fcat]').forEach(btn => {
+          const active = ui.formCat === btn.dataset.fcat;
+          btn.className = `flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl border transition-transform active:scale-95 cursor-pointer ${
             active ? 'bg-[#C8552E]/10 border-[#C8552E]/60 text-[#C8552E] dark:text-[#F0916D]' : 'bg-[#EFEAE0]/50 dark:bg-white/[0.04] border-black/[0.06] dark:border-white/[0.09] text-[#6B635B] dark:text-[#B5ACA2]'
-          }">
-            <span class="w-7 h-7 rounded-xl ${c.bg} flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${c.svg}</svg></span>
-            <span class="text-[10px] font-medium leading-none">${escapeHtml(c.key)}</span>
-          </button>`;
-      }).join('');
-      catGrid.querySelectorAll('[data-fcat]').forEach(btn => btn.addEventListener('click', () => { ui.formCat = btn.dataset.fcat; syncFormControls(); }));
+          }`;
+        });
+      }
 
       const colorGrid = document.getElementById('f-color-grid');
-      colorGrid.innerHTML = ACCENTS.map(a => {
-        const active = ui.formColor === a.id;
-        return `<button type="button" data-fcol="${escapeHtml(a.id)}" title="${escapeHtml(a.name)}" class="w-7 h-7 rounded-full ${a.swatch} transition active:scale-90 cursor-pointer ${active ? 'ring-2 ring-offset-2 ring-[#C8552E] dark:ring-[#E07148] dark:ring-offset-[#1C1916] scale-110' : 'opacity-75 hover:opacity-100'}"></button>`;
-      }).join('');
-      colorGrid.querySelectorAll('[data-fcol]').forEach(btn => btn.addEventListener('click', () => { ui.formColor = btn.dataset.fcol; syncFormControls(); }));
+      if (colorGrid) {
+        colorGrid.querySelectorAll('[data-fcol]').forEach(btn => {
+          const active = ui.formColor === btn.dataset.fcol;
+          const acc = getAccent(btn.dataset.fcol);
+          btn.className = `w-7 h-7 rounded-full ${acc.swatch} transition-transform active:scale-90 cursor-pointer ${active ? 'ring-2 ring-offset-2 ring-[#C8552E] dark:ring-[#E07148] dark:ring-offset-[#1C1916] scale-110' : 'opacity-75 hover:opacity-100'}`;
+        });
+      }
     }
 
     function openModal(editId = null, presetDate = null) {
@@ -2003,18 +2062,18 @@ img, video { max-width: 100%; height: auto; }
 
     function closeModal() { document.getElementById('event-modal').classList.add('hidden'); syncBodyScrollLock(); }
 
-    // ==================== 页签切换（含自动回顶） ====================
-    function switchTab(tab) {
+    // ==================== 页签切换（同页短路 + 去回流 + 瞬时回顶） ====================
+    function switchTab(tab, force = false) {
+      if (!force && ui.tab === tab) return;
       ui.tab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => {
         const active = p.id === `tab-${tab}`;
         p.classList.toggle('hidden', !active);
-        p.classList.remove('tab-enter');
-        if (active) { void p.offsetWidth; p.classList.add('tab-enter'); }
+        p.classList.toggle('tab-enter', active);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+        btn.className = `tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
           active
             ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm'
             : 'font-medium text-[#6B635B] dark:text-[#B5ACA2] hover:text-[#1C1917] dark:hover:text-[#F5F0E8]'
@@ -2024,14 +2083,14 @@ img, video { max-width: 100%; height: auto; }
       document.querySelectorAll('.tab-btn-mobile').forEach((btn, i) => {
         const active = btn.dataset.tab === tab;
         if (active) idx = i;
-        btn.className = `tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer ${
+        btn.className = `tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-colors active:scale-95 cursor-pointer ${
           active ? 'text-[#E07148] font-semibold' : 'text-[#F5F0E8]/60 font-medium'
         }`;
       });
       const lens = document.getElementById('mobile-nav-lens');
       if (lens) lens.style.transform = `translateX(${idx * 100}%)`;
       renderActive();
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      if (window.scrollY > 0) window.scrollTo(0, 0);
     }
 
     function renderActive() {
@@ -2083,6 +2142,10 @@ img, video { max-width: 100%; height: auto; }
       // 最优先绑定开屏跳过，避免后续异常阻断用户进入
       const splashEl = document.getElementById('app-splash');
       if (splashEl) splashEl.addEventListener('click', dismissSplash);
+
+      // 唤醒 iOS 非 <button> 元素的即时 :active 按压回弹
+      document.addEventListener('touchstart', () => {}, { passive: true });
+      initStaticControlGrids();
 
       let storedTheme = null;
       try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
@@ -2162,9 +2225,84 @@ img, video { max-width: 100%; height: auto; }
         });
       });
 
-      document.getElementById('search-input').addEventListener('input', e => { ui.query = e.target.value; renderCards(); });
-      document.getElementById('toggle-archived-btn').addEventListener('click', () => { ui.archivedOpen = !ui.archivedOpen; renderCards(); });
-      document.getElementById('toggle-milestone-btn').addEventListener('click', () => { ui.milestoneOpen = !ui.milestoneOpen; renderCards(); });
+      // 父容器单次事件委托（重绘不再重复绑监听器）
+      document.getElementById('kpi-drawer-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-kpi-key]');
+        if (!btn) return;
+        const hit = lastKpis.find(x => x.key === btn.dataset.kpiKey);
+        if (hit) openDrilldown(hit.label, `${hit.sub} · 共 ${hit.items.length} 项`, hit.items);
+      });
+      document.getElementById('cat-filter-bar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-filter-cat]');
+        if (!btn || ui.cat === btn.dataset.filterCat) return;
+        ui.cat = btn.dataset.filterCat;
+        syncCatFilterUI();
+        renderEventGridOnly();
+      });
+      document.getElementById('f-cat-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-fcat]');
+        if (!btn || ui.formCat === btn.dataset.fcat) return;
+        ui.formCat = btn.dataset.fcat;
+        syncFormControls();
+      });
+      document.getElementById('f-color-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-fcol]');
+        if (!btn || ui.formColor === btn.dataset.fcol) return;
+        ui.formColor = btn.dataset.fcol;
+        syncFormControls();
+      });
+      document.getElementById('drawer-list').addEventListener('click', e => {
+        const el = e.target.closest('[data-drawer-open]');
+        if (!el) return;
+        closeDrilldown();
+        openModal(el.dataset.drawerOpen);
+      });
+      ['events-grid', 'archived-body', 'milestone-body', 'cal-day-list', 'timeline-list'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          const el = e.target.closest('[data-open-id]');
+          if (el) openModal(el.dataset.openId);
+        });
+      });
+      document.getElementById('cal-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-cday]');
+        if (!btn || ui.calDay === btn.dataset.cday) return;
+        const calGrid = document.getElementById('cal-grid');
+        const prevBtn = calGrid.querySelector(`[data-cday="${ui.calDay}"]`);
+        if (prevBtn) {
+          prevBtn.classList.remove('ring-2', 'ring-[#C8552E]', 'dark:ring-[#E07148]');
+          prevBtn.classList.add('border', 'border-black/[0.05]', 'dark:border-white/[0.06]');
+        }
+        btn.classList.remove('border', 'border-black/[0.05]', 'dark:border-white/[0.06]');
+        btn.classList.add('ring-2', 'ring-[#C8552E]', 'dark:ring-[#E07148]');
+        ui.calDay = btn.dataset.cday;
+        renderCalendarDayList();
+      });
+
+      const searchEl = document.getElementById('search-input');
+      let searchTimer = null;
+      let searchComposing = false;
+      const flushSearch = () => {
+        if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+        ui.query = searchEl.value;
+        renderEventGridOnly();
+      };
+      searchEl.addEventListener('compositionstart', () => { searchComposing = true; });
+      searchEl.addEventListener('compositionend', () => { searchComposing = false; flushSearch(); });
+      searchEl.addEventListener('input', () => {
+        if (searchComposing) return;
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(flushSearch, 120);
+      });
+      document.getElementById('toggle-archived-btn').addEventListener('click', () => {
+        ui.archivedOpen = !ui.archivedOpen;
+        document.getElementById('archived-body').classList.toggle('hidden', !ui.archivedOpen);
+        document.getElementById('toggle-archived-btn').textContent = ui.archivedOpen ? '收起 ⌃' : '展开 ⌄';
+      });
+      document.getElementById('toggle-milestone-btn').addEventListener('click', () => {
+        ui.milestoneOpen = !ui.milestoneOpen;
+        document.getElementById('milestone-body').classList.toggle('hidden', !ui.milestoneOpen);
+        document.getElementById('toggle-milestone-btn').textContent = ui.milestoneOpen ? '收起 ⌃' : '展开 ⌄';
+      });
 
       document.getElementById('event-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -2205,7 +2343,7 @@ img, video { max-width: 100%; height: auto; }
         openPosterModal(id);
       });
 
-      document.getElementById('sort-select').addEventListener('change', e => { ui.sort = e.target.value; renderCards(); });
+      document.getElementById('sort-select').addEventListener('change', e => { ui.sort = e.target.value; renderEventGridOnly(); });
       function syncCalDayToMonth() {
         const t = todayYmd();
         ui.calDay = t.startsWith(`${ui.calMonth}-`) ? t : `${ui.calMonth}-01`;
@@ -2328,7 +2466,7 @@ img, video { max-width: 100%; height: auto; }
         });
       }
 
-      switchTab('cards');
+      switchTab('cards', true);
       playSplashOnce(1400);
     }
 
