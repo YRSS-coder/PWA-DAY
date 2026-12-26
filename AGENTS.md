@@ -3,7 +3,8 @@
 改本项目前必读。维护者：第二个 Muse 号（专职 PWA），用户称呼「老大」。
 
 （实测税务数字已脱敏）
-- 公开仓 YRSS-coder/PWA-DAY、缓存 v36（README 缓存版本已同步为 v36），GitHub Pages 部署，待验收推送（2026-12-23）。
+- 公开仓 YRSS-coder/PWA-DAY、缓存 v37（README 缓存版本已同步为 v37），GitHub Pages 部署，待验收推送（2026-12-23）。
+- v37 全站统一 Apple 原生字体（无毛玻璃）：全站 CSS 与 Canvas 海报 `font-family` 统一系统字体栈 `-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif`；移除所有衬线（`New York`/`Songti SC`/`Georgia`/`serif`）与等宽（`SF Mono`/`ui-monospace`/`monospace`）字体族，`.font-editorial`、`.font-mono`、`code/kbd/samp/pre`、班表/工资/折叠按钮全部映射至系统字体；所有金额/数字/日期/时间选择/逐日公式统一 `font-variant-numeric: tabular-nums` 等宽对齐；层级靠字号/字重/颜色区分（大标题与主角数字 700，正文 400–500，标签小字灰），不改布局结构、功能与文案，延续无 `backdrop-filter` / 无 `will-change` 性能约束。
 - v36 Apple原生审美明显版（无毛玻璃）：浅色暖纸底 `#F5F2EC` 配纯白卡片 `#FFFFFF`、深色切为纯黑底 `#000000` 配深灰卡 `#1C1C1E`（与 `anti-fouc-bg`/`theme-color` 同步）；卡片墙升级小组件层次，纪念日天数与 Hero 日历块放大为主角数字，KPI 卡加大数字层级；班表强化 Apple 日历格质感、新增今日格边框/淡底 `ws-today-cell` 高亮与 26px 实色圆标、平衡四色胶囊（保留夜班暖灰 `#6B635B`）；工资页改钱包 App 居中大金额卡（`.sal-hero-card` / `.sal-hero-amount`）与 iOS 设置圆角分组列表；Dock/抽屉/开关/主按钮强化原生质感（`.sheet-grabber` 把手、48×28 开关、52px 主按钮）；严守无 `backdrop-filter`、无大阴影叠加、无持续动画、无 `will-change`。
 - v35 双折叠（主页6卡+时间轴12条）：主页卡片墙默认收起显示6张卡片、时间轴页默认收起显示12条（总数≤阈值不显示按钮）；底部居中暖纸色圆角胶囊折叠按钮（衬线小字、细边框、单层柔和阴影、内联SVG箭头短时旋转、深色模式同步、无毛玻璃）；折叠状态独立存储 `days_glass_v1_cards_expanded` / `days_glass_v1_timeline_expanded` 不触碰数据key；卡片墙搜索或分类筛选时显示全部匹配并隐藏按钮；展开时仅追加项轻量 `opacity`/`transform` 渐入，符合 v34 性能约束。
 - v34 Apple原生精修（无毛玻璃）：统一间距节奏（20/16/18）、squircle 卡片单层柔和阴影与细边框、字体层级与 tabular 数字、班表四色胶囊平衡饱和度（保留夜班暖灰 `#6B635B`）与今日实色圆标、实色深焙 Dock 与精致选中胶囊、抽屉/弹窗大圆角与按钮主次、工资页大字金额与分组白卡、深色/浅色对比度提升；全面移除 `backdrop-filter` / `will-change` 与持续模糊滤镜，动画收束至短时 `transform`/`opacity`。

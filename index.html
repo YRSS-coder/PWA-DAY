@@ -38,13 +38,13 @@
   <style id="tw-local">
 /* Days Glass — Local Tailwind v3.4.17 Preflight & Utilities (inlined, zero external CSS blocking) */
 *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
-html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; }
 body { margin: 0; line-height: inherit; }
 hr { height: 0; color: inherit; border-top-width: 1px; }
 h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
 a { color: inherit; text-decoration: inherit; }
 b, strong { font-weight: bolder; }
-code, kbd, samp, pre { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 1em; }
+code, kbd, samp, pre { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-size: 1em; font-variant-numeric: tabular-nums; }
 button, input, optgroup, select, textarea { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; }
 button, select { text-transform: none; }
 button, [type='button'], [type='reset'], [type='submit'] { -webkit-appearance: button; background-color: transparent; background-image: none; }
@@ -102,7 +102,7 @@ img, video { max-width: 100%; height: auto; }
 .max-w-xs { max-width: 20rem; } .max-w-sm { max-width: 24rem; } .max-w-md { max-width: 28rem; } .max-w-lg { max-width: 32rem; } .max-w-5xl { max-width: 64rem; } .max-w-full { max-width: 100%; }
 .h-1 { height: 0.25rem; } .h-1\.5 { height: 0.375rem; } .h-2 { height: 0.5rem; } .h-2\.5 { height: 0.625rem; } .h-3 { height: 0.75rem; } .h-4 { height: 1rem; } .h-5 { height: 1.25rem; } .h-7 { height: 1.75rem; } .h-8 { height: 2rem; } .h-9 { height: 2.25rem; } .h-11 { height: 2.75rem; } .h-12 { height: 3rem; } .h-14 { height: 3.5rem; } .h-24 { height: 6rem; } .h-32 { height: 8rem; } .h-64 { height: 16rem; } .h-px { height: 1px; } .h-\[20px\] { height: 20px; } .h-auto { height: auto; } .h-full { height: 100%; }
 .min-h-screen { min-height: 100vh; } .min-h-\[92px\] { min-height: 92px; } .min-h-\[184px\] { min-height: 184px; } .max-h-\[70vh\] { max-height: 70vh; } .max-h-\[84vh\] { max-height: 84vh; }
-.font-mono { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.font-mono { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .italic { font-style: italic; } .uppercase { text-transform: uppercase; }
 .text-left { text-align: left; } .text-center { text-align: center; } .text-right { text-align: right; }
 .whitespace-nowrap { white-space: nowrap; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .leading-none { line-height: 1; } .leading-relaxed { line-height: 1.625; }
@@ -203,13 +203,13 @@ img, video { max-width: 100%; height: auto; }
     body {
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Inter", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       line-height: 1.48;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    .font-editorial { font-family: "New York", "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif; }
+    .font-editorial { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     input, select, textarea { max-width: 100%; min-width: 0; }
     input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
@@ -592,7 +592,7 @@ img, video { max-width: 100%; height: auto; }
       grid-template-columns: repeat(7, minmax(0, 1fr));
       column-gap: 5px;
       text-align: center;
-      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
       font-weight: 500;
       padding: 2px 0;
@@ -699,7 +699,8 @@ img, video { max-width: 100%; height: auto; }
     .ws-micro-rest { color: var(--ws-stat-rest); }
     .ws-micro-work { color: var(--ws-stat-work); }
     .ws-day-num {
-      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
       font-size: 16px;
       font-weight: 600;
       line-height: 1;
@@ -811,7 +812,7 @@ img, video { max-width: 100%; height: auto; }
     .ws-input { min-width: 0; width: 100%; box-sizing: border-box; }
     .ws-form-2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
     .ws-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-    .ws-nav-title { white-space: nowrap; }
+    .ws-nav-title { white-space: nowrap; font-weight: 700; letter-spacing: -0.025em; }
     .ws-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; text-align: center; }
     .ws-act-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
     @media (max-width: 380px) { .ws-nav-title { font-size: 18px; } .ws-nav-row { gap: 5px; } }
@@ -846,7 +847,7 @@ img, video { max-width: 100%; height: auto; }
     .ws-row-label { font-size: 15.5px; font-weight: 500; color: var(--ink-primary); white-space: nowrap; }
     .ws-row-sub { display: block; font-size: 12px; font-weight: 400; color: var(--ink-muted); margin-top: 1px; white-space: normal; }
     .ws-row-ctl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .ws-select { appearance: none; -webkit-appearance: none; border: 0; background: rgba(120,113,108,.14); color: var(--ink-primary); font-size: 15px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 9px 12px; border-radius: 10px; text-align: center; cursor: pointer; min-width: 0; }
+    .ws-select { appearance: none; -webkit-appearance: none; border: 0; background: rgba(120,113,108,.14); color: var(--ink-primary); font-size: 15px; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; padding: 9px 12px; border-radius: 10px; text-align: center; cursor: pointer; min-width: 0; }
     .dark .ws-select { background: rgba(255,255,255,.10); }
     .ws-seg-mini { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(120,113,108,.16); }
     .dark .ws-seg-mini { background: rgba(255,255,255,.10); }
@@ -855,7 +856,7 @@ img, video { max-width: 100%; height: auto; }
     .dark .ws-save-btn { background: #E8794F; color: #000000; }
     .ws-save-btn:active { transform: scale(.985); opacity: .9; }
     .ws-reset-btn { width: 100%; border: 0; background: transparent; color: #D64541; font-size: 15px; font-weight: 500; padding: 10px; cursor: pointer; }
-    .ws-date-input { appearance: none; -webkit-appearance: none; border: 0; background: rgba(120,113,108,.14); color: var(--ink-primary); font-size: 14px; font-weight: 600; padding: 7px 10px; border-radius: 10px; min-width: 0; }
+    .ws-date-input { appearance: none; -webkit-appearance: none; border: 0; background: rgba(120,113,108,.14); color: var(--ink-primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 7px 10px; border-radius: 10px; min-width: 0; }
     .dark .ws-date-input { background: rgba(255,255,255,.10); color-scheme: dark; }
     .ws-chev-btn { width: 34px; height: 34px; border-radius: 9999px; border: 0; background: var(--bg-recessed); color: var(--ink-primary); font-size: 17px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .dark .ws-chev-btn { background: rgba(255,255,255,.08); }
@@ -1052,7 +1053,7 @@ img, video { max-width: 100%; height: auto; }
       width: 40px; height: 40px; border-radius: 12px;
       background: var(--accent-terra-soft); color: var(--accent-terra);
       display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0; font-family: "New York", Georgia, serif; font-size: 18px; font-weight: 700;
+      flex-shrink: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-size: 18px; font-weight: 700;
     }
     .sal-section-title {
       font-size: 12.5px; font-weight: 500; color: var(--ink-secondary);
@@ -1069,7 +1070,7 @@ img, video { max-width: 100%; height: auto; }
       border-top: 0.5px solid var(--border-hairline);
       margin-left: 18px; padding-left: 0; width: calc(100% - 18px);
     }
-    .sal-val { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sal-val { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .sal-chev { color: var(--ink-muted); font-size: 16px; line-height: 1; margin-left: 4px; flex-shrink: 0; }
     .sal-neg { color: #B91C1C; }
     .dark .sal-neg { color: #FCA5A5; }
@@ -1089,7 +1090,7 @@ img, video { max-width: 100%; height: auto; }
     .dark .sal-badge-zero { background: rgba(248,113,113,0.16); color: #FCA5A5; }
     .sal-num-input {
       width: 112px; border: 0; background: rgba(120,113,108,0.14);
-      color: var(--ink-primary); font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink-primary); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       font-size: 15px; font-weight: 600; text-align: right;
       padding: 8px 10px; border-radius: 10px; font-variant-numeric: tabular-nums;
     }
@@ -1117,14 +1118,15 @@ img, video { max-width: 100%; height: auto; }
       padding: 11px 13px; text-align: left; color: var(--ink-primary);
     }
     .sal-day-formula {
-      padding: 0 13px 11px; font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0 13px 11px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       font-size: 11.5px; line-height: 1.55; color: var(--ink-secondary);
       border-top: 0.5px dashed var(--border-hairline); padding-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
     .sal-preview {
       border-radius: 16px; padding: 11px 14px;
       background: var(--accent-terra-soft); color: var(--ink-primary);
-      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       font-size: 11.5px; line-height: 1.6; font-variant-numeric: tabular-nums;
     }
     .sal-warn-banner {
@@ -1237,7 +1239,7 @@ img, video { max-width: 100%; height: auto; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ==================== v35 双折叠圆角胶囊按钮（暖纸色、衬线小字、短时动画、无毛玻璃） ==================== */
+    /* ==================== v35 双折叠圆角胶囊按钮（暖纸色、系统小字、短时动画、无毛玻璃） ==================== */
     .fold-wrap {
       display: flex;
       justify-content: center;
@@ -1256,7 +1258,7 @@ img, video { max-width: 100%; height: auto; }
       color: var(--ink-secondary);
       border: 1px solid var(--border-hairline);
       box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.06);
-      font-family: "New York", "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.02em;
@@ -1847,7 +1849,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v36'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v37'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -2529,7 +2531,7 @@ img, video { max-width: 100%; height: auto; }
       ctx.fill();
 
       ctx.fillStyle = subInk;
-      ctx.font = '600 24px "SF Mono", ui-monospace, monospace';
+      ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText(`DAYS GLASS · ${ev.category.toUpperCase()}`, 160, 156);
 
       ctx.textAlign = 'right';
@@ -2542,7 +2544,7 @@ img, video { max-width: 100%; height: auto; }
 
       // 纪念日标题（按像素宽度截断，避免英文/混排过短）
       ctx.fillStyle = ink;
-      ctx.font = '600 68px "Songti SC", "New York", Georgia, serif';
+      ctx.font = '700 68px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       const maxTitleWidth = W - 240;
       let titleText = ev.title;
       while (titleText.length > 1 && ctx.measureText(titleText).width > maxTitleWidth) {
@@ -2553,23 +2555,23 @@ img, video { max-width: 100%; height: auto; }
 
       // 副标题日期与星期
       ctx.fillStyle = subInk;
-      ctx.font = '500 28px "SF Mono", ui-monospace, monospace';
+      ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText(`${st.subDate} · ${st.extra}`, 120, 386);
 
       // 中央巨幅天数雕塑排版
       ctx.fillStyle = accentColor;
-      ctx.font = '600 32px -apple-system, "PingFang SC", sans-serif';
+      ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText(st.badge, 120, 540);
 
       const bigNum = st.days === 0 && st.badge === '就是今天' ? '今' : String(st.days);
       const numFontSize = bigNum.length <= 2 ? 260 : bigNum.length === 3 ? 216 : bigNum.length === 4 ? 172 : 136;
       ctx.fillStyle = ink;
-      ctx.font = `600 ${numFontSize}px "New York", Georgia, serif`;
+      ctx.font = `700 ${numFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif`;
       ctx.fillText(bigNum, 114, 790);
 
       const numWidth = ctx.measureText(bigNum).width;
       ctx.fillStyle = subInk;
-      ctx.font = '500 44px -apple-system, "PingFang SC", sans-serif';
+      ctx.font = '500 44px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText(st.unit || '天', Math.min(W - 180, 132 + numWidth), 782);
 
       // 备注引语区
@@ -2577,7 +2579,7 @@ img, video { max-width: 100%; height: auto; }
         ctx.fillStyle = accentColor;
         ctx.fillRect(120, 880, 6, 74);
         ctx.fillStyle = subInk;
-        ctx.font = 'italic 32px "Songti SC", Georgia, serif';
+        ctx.font = '400 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
         const noteStr = ev.note.length > 24 ? ev.note.slice(0, 24) + '…' : ev.note;
         ctx.fillText(noteStr, 150, 928);
       }
@@ -2587,12 +2589,12 @@ img, video { max-width: 100%; height: auto; }
       ctx.beginPath(); ctx.moveTo(120, 1130); ctx.lineTo(W - 120, 1130); ctx.stroke();
 
       ctx.fillStyle = ink;
-      ctx.font = '600 28px "New York", Georgia, serif';
+      ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText('Design By YR（HH）', 120, 1200);
 
       ctx.fillStyle = subInk;
       ctx.textAlign = 'right';
-      ctx.font = '500 22px "SF Mono", ui-monospace, monospace';
+      ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif';
       ctx.fillText('Days Glass · Personal ShiftCal', W - 120, 1200);
       ctx.textAlign = 'left';
 
