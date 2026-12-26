@@ -3,7 +3,8 @@
 改本项目前必读。维护者：第二个 Muse 号（专职 PWA），用户称呼「老大」。
 
 （实测税务数字已脱敏）
-- 公开仓 YRSS-coder/PWA-DAY、缓存 v35（README 缓存版本已同步为 v35），GitHub Pages 部署，待验收推送（2026-12-23）。
+- 公开仓 YRSS-coder/PWA-DAY、缓存 v36（README 缓存版本已同步为 v36），GitHub Pages 部署，待验收推送（2026-12-23）。
+- v36 Apple原生审美明显版（无毛玻璃）：浅色暖纸底 `#F5F2EC` 配纯白卡片 `#FFFFFF`、深色切为纯黑底 `#000000` 配深灰卡 `#1C1C1E`（与 `anti-fouc-bg`/`theme-color` 同步）；卡片墙升级小组件层次，纪念日天数与 Hero 日历块放大为主角数字，KPI 卡加大数字层级；班表强化 Apple 日历格质感、新增今日格边框/淡底 `ws-today-cell` 高亮与 26px 实色圆标、平衡四色胶囊（保留夜班暖灰 `#6B635B`）；工资页改钱包 App 居中大金额卡（`.sal-hero-card` / `.sal-hero-amount`）与 iOS 设置圆角分组列表；Dock/抽屉/开关/主按钮强化原生质感（`.sheet-grabber` 把手、48×28 开关、52px 主按钮）；严守无 `backdrop-filter`、无大阴影叠加、无持续动画、无 `will-change`。
 - v35 双折叠（主页6卡+时间轴12条）：主页卡片墙默认收起显示6张卡片、时间轴页默认收起显示12条（总数≤阈值不显示按钮）；底部居中暖纸色圆角胶囊折叠按钮（衬线小字、细边框、单层柔和阴影、内联SVG箭头短时旋转、深色模式同步、无毛玻璃）；折叠状态独立存储 `days_glass_v1_cards_expanded` / `days_glass_v1_timeline_expanded` 不触碰数据key；卡片墙搜索或分类筛选时显示全部匹配并隐藏按钮；展开时仅追加项轻量 `opacity`/`transform` 渐入，符合 v34 性能约束。
 - v34 Apple原生精修（无毛玻璃）：统一间距节奏（20/16/18）、squircle 卡片单层柔和阴影与细边框、字体层级与 tabular 数字、班表四色胶囊平衡饱和度（保留夜班暖灰 `#6B635B`）与今日实色圆标、实色深焙 Dock 与精致选中胶囊、抽屉/弹窗大圆角与按钮主次、工资页大字金额与分组白卡、深色/浅色对比度提升；全面移除 `backdrop-filter` / `will-change` 与持续模糊滤镜，动画收束至短时 `transform`/`opacity`。
 - v33 审核全修 + Dock 跟滚根治：汇总卡早班格/调休格防溢出与高度适配、工资参数 3 输入框改上下布局带标签、白早/夜早分段改两行文案、逐日公式脱敏遮罩；周期按钮行换行、月历角标避让、KPI 大数自适应、连续早班追溯 14 天、夜早时间由 `night.start` 推导、规则摘要用 `getEffectiveRotation`、刷新缓存精确匹配 `APP_CACHE_NAME`、津贴/扣除非法输入保留 `_rawAmount`、应急快照确认改 `openConfirm`、句中混排文案回校为自然中文；合并 `isValidMonth`、简化 `formatHours`、缓存名同步注释、精简设置按钮文案、`findNearestWeekendWorkday` 认法定休、存储统计计入应急副本；引入 `#app-scroll` 独立滚动容器锁定 `html,body` 视口彻底解决 iOS Dock 跟滚（保留 `overflow-x: clip`）。

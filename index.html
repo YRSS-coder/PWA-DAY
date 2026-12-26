@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Days Glass" />
-  <meta name="theme-color" content="#F6F2EA" />
+  <meta name="theme-color" content="#F5F2EC" />
   <style id="anti-fouc-bg">
     .splash-hidden { display: none !important; }
-    html, body { background-color: #F6F2EA; color: #1C1917; }
+    html, body { background-color: #F5F2EC; color: #181615; }
     @media (prefers-color-scheme: dark) {
-      html:not(.light), html:not(.light) body { background-color: #13110F; color: #F5F0E8; }
+      html:not(.light), html:not(.light) body { background-color: #000000; color: #F5F3EF; }
     }
-    html.dark, html.dark body { background-color: #13110F; color: #F5F0E8; }
+    html.dark, html.dark body { background-color: #000000; color: #F5F3EF; }
   </style>
   <script>
     (function () {
@@ -25,7 +25,7 @@
         document.documentElement.classList.toggle('dark', isDark);
         document.documentElement.classList.toggle('light', !isDark);
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', isDark ? '#13110F' : '#F6F2EA');
+        if (m) m.setAttribute('content', isDark ? '#000000' : '#F5F2EC');
         var b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
         if (b) b.setAttribute('content', isDark ? 'black-translucent' : 'default');
       } catch (e) {}
@@ -166,45 +166,45 @@ img, video { max-width: 100%; height: auto; }
       transition: none !important;
     }
     :root {
-      --bg-canvas: #F6F2EA;
-      --bg-surface: #FCFBF8;
-      --bg-recessed: #EFEAE0;
-      --ink-primary: #1C1917;
-      --ink-secondary: #5E564E;
-      --ink-muted: #7D746B;
-      --border-hairline: rgba(36, 29, 24, 0.085);
-      --border-strong: rgba(36, 29, 24, 0.16);
-      --accent-terra: #C8552E;
-      --accent-terra-soft: rgba(200, 85, 46, 0.10);
+      --bg-canvas: #F5F2EC;
+      --bg-surface: #FFFFFF;
+      --bg-recessed: #ECE8DF;
+      --ink-primary: #181615;
+      --ink-secondary: #5C554E;
+      --ink-muted: #847B73;
+      --border-hairline: rgba(24, 22, 21, 0.08);
+      --border-strong: rgba(24, 22, 21, 0.145);
+      --accent-terra: #B94A25;
+      --accent-terra-soft: rgba(185, 74, 37, 0.10);
       --sp-page: 20px;
       --sp-gap: 16px;
       --sp-card: 18px;
       --r-hero: 28px;
-      --r-card: 24px;
-      --r-kpi: 20px;
+      --r-card: 22px;
+      --r-kpi: 22px;
       --r-inset: 16px;
       --r-tile: 14px;
       --r-icon: 12px;
       --r-sheet: 30px;
     }
     .dark {
-      --bg-canvas: #13110F;
-      --bg-surface: #1C1916;
-      --bg-recessed: #26221E;
-      --ink-primary: #F5F0E8;
-      --ink-secondary: #BFB6AC;
-      --ink-muted: #9E958C;
-      --border-hairline: rgba(246, 240, 232, 0.10);
-      --border-strong: rgba(246, 240, 232, 0.20);
-      --accent-terra: #E07148;
-      --accent-terra-soft: rgba(224, 113, 72, 0.16);
+      --bg-canvas: #000000;
+      --bg-surface: #1C1C1E;
+      --bg-recessed: #2C2C2E;
+      --ink-primary: #F5F3EF;
+      --ink-secondary: #A1A1A6;
+      --ink-muted: #7C7C82;
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent-terra: #E8794F;
+      --accent-terra-soft: rgba(232, 121, 79, 0.16);
     }
 
     body {
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Inter", "Microsoft YaHei", sans-serif;
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -214,15 +214,25 @@ img, video { max-width: 100%; height: auto; }
     input, select, textarea { max-width: 100%; min-width: 0; }
     input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
     .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.9); }
-    select option { background-color: #FCFBF8; color: #1C1917; }
-    .dark select option { background-color: #1C1916; color: #F5F0E8; }
+    select option { background-color: #FFFFFF; color: #181615; }
+    .dark select option { background-color: #1C1C1E; color: #F5F3EF; }
 
     /* Apple 原生实色顶栏：零毛玻璃、零 will-change，细底边分隔 */
     .bento-header {
-      background-color: rgba(246, 242, 234, 0.97);
+      background-color: #F5F2EC;
       border-bottom: 1px solid var(--border-hairline);
     }
-    .dark .bento-header { background-color: rgba(19, 17, 15, 0.97); }
+    .dark .bento-header { background-color: #000000; border-bottom-color: rgba(255, 255, 255, 0.11); }
+
+    /* v36 iOS 抽屉把手 */
+    .sheet-grabber {
+      display: block;
+      width: 38px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: rgba(60, 60, 67, 0.28);
+    }
+    .dark .sheet-grabber { background-color: rgba(235, 235, 245, 0.30); }
 
     /* Apple Concentric R-Corners (同心圆角 + 连续超椭圆渐进增强) */
     .r-hero { border-radius: var(--r-hero); }
@@ -237,45 +247,79 @@ img, video { max-width: 100%; height: auto; }
       .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
     }
 
-    /* 滚动区卡片：实色暖纸表面 + 细边框 + 单层柔和阴影 */
+    /* v36 Apple 小组件卡片：浅色纯白浮于暖纸、深色 #1C1C1E 浮于纯黑、单层柔和阴影 */
     .bento-card {
       position: relative;
       overflow: hidden;
       min-width: 0;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.06);
+      box-shadow: 0 3px 12px -4px rgba(24, 22, 21, 0.08);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
     }
     .dark .bento-card {
       background-color: var(--bg-surface);
-      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.44);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: none;
     }
 
     .bento-hero {
       position: relative;
       overflow: hidden;
       min-width: 0;
-      background: linear-gradient(160deg, #FCFBF8 0%, #F7F2E9 100%);
-      border: 1px solid rgba(36, 29, 24, 0.11);
-      box-shadow: 0 6px 20px -6px rgba(28, 22, 18, 0.09);
+      background: linear-gradient(165deg, #FFFFFF 0%, #FAF6EE 100%);
+      border: 1px solid rgba(24, 22, 21, 0.10);
+      box-shadow: 0 6px 22px -8px rgba(24, 22, 21, 0.12);
     }
     .dark .bento-hero {
-      background: linear-gradient(160deg, #211D19 0%, #191613 100%);
-      border: 1px solid rgba(246, 240, 232, 0.13);
-      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.56);
+      background: linear-gradient(165deg, #242426 0%, #1C1C1E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
     }
 
     .bento-inset {
-      background-color: rgba(239, 234, 224, 0.65);
+      background-color: #F4F1EA;
       border: 1px solid var(--border-hairline);
       box-shadow: none;
       transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dark .bento-inset {
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(246, 240, 232, 0.09);
+      background-color: #2C2C2E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: none;
+    }
+
+    /* v36 卡片墙主角视觉层级 */
+    .ev-card-box {
+      min-height: 204px;
+      padding: 18px;
+    }
+    @media (min-width: 640px) {
+      .ev-card-box {
+        min-height: 218px;
+        padding: 20px;
+      }
+    }
+    .ev-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+    }
+    .ev-card-num {
+      font-size: clamp(36px, 10vw, 48px);
+      line-height: 0.98;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    .hero-cal-num {
+      font-size: clamp(42px, 11vw, 54px);
+      line-height: 0.96;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+    }
+    .kpi-card-box {
+      min-height: 102px;
+      padding: 16px;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -322,24 +366,24 @@ img, video { max-width: 100%; height: auto; }
 
     /* Tactile Editorial Controls（按下 65ms 瞬时反馈 + hover 仅鼠标端生效） */
     .btn-primary {
-      background-color: #1C1917;
-      color: #F6F2EA;
-      border: 1px solid #1C1917;
-      box-shadow: 0 4px 12px -4px rgba(28, 25, 23, 0.35);
+      background-color: #181615;
+      color: #FFFFFF;
+      border: 1px solid #181615;
+      box-shadow: 0 2px 8px -2px rgba(24, 22, 21, 0.25);
       transition: transform 0.065s ease-out, background-color 0.12s ease;
     }
     .btn-primary:active { transform: scale(0.96); }
     .dark .btn-primary {
-      background-color: #E07148;
-      color: #13110F;
-      border-color: #E07148;
-      box-shadow: 0 6px 18px -6px rgba(224, 113, 72, 0.45);
+      background-color: #E8794F;
+      color: #000000;
+      border-color: #E8794F;
+      box-shadow: none;
     }
 
     .btn-terra {
       background-color: var(--accent-terra-soft);
       color: var(--accent-terra);
-      border: 1px solid rgba(200, 85, 46, 0.24);
+      border: 1px solid rgba(185, 74, 37, 0.20);
       transition: transform 0.065s ease-out, background-color 0.12s ease;
     }
     .btn-terra:active { transform: scale(0.96); }
@@ -356,14 +400,14 @@ img, video { max-width: 100%; height: auto; }
     .btn-danger {
       background-color: rgba(185, 28, 28, 0.08);
       color: #B91C1C;
-      border: 1px solid rgba(185, 28, 28, 0.22);
+      border: 1px solid rgba(185, 28, 28, 0.20);
       transition: transform 0.065s ease-out;
     }
     .btn-danger:active { transform: scale(0.96); }
     .dark .btn-danger {
-      background-color: rgba(248, 113, 113, 0.14);
-      color: #FCA5A5;
-      border-color: rgba(248, 113, 113, 0.28);
+      background-color: rgba(255, 69, 58, 0.16);
+      color: #FF6961;
+      border-color: rgba(255, 69, 58, 0.28);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -405,21 +449,25 @@ img, video { max-width: 100%; height: auto; }
 
     .editorial-modal {
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 20px 48px -16px rgba(20, 16, 12, 0.24);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 18px 42px -14px rgba(24, 22, 21, 0.22);
     }
-    .dark .editorial-modal { box-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.72); }
+    .dark .editorial-modal {
+      background-color: #1C1C1E;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.78);
+    }
 
-    /* Mobile Espresso Tactile Dock（实色深底 + 细边框 + 单层柔和阴影，零毛玻璃） */
+    /* Mobile iOS 实色悬浮胶囊 Dock（零毛玻璃、单层柔和阴影） */
     .espresso-dock {
-      background-color: #1C1917;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 26px -10px rgba(20, 16, 12, 0.38);
+      background-color: #1C1C1E;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.36);
     }
     .dark .espresso-dock {
-      background-color: #26211D;
-      border: 1px solid rgba(246, 240, 232, 0.14);
-      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
+      background-color: #1C1C1E;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.80);
     }
     .dock-hidden { display: none !important; }
     html.overlay-open, body.overlay-open {
@@ -452,71 +500,75 @@ img, video { max-width: 100%; height: auto; }
       position: relative;
     }
     .kpi-big-num {
-      font-size: clamp(20px, 6.2vw, 28px);
+      font-size: clamp(24px, 7.2vw, 34px);
       line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
     }
     .tl-big-num {
-      font-size: clamp(20px, 5.8vw, 30px);
+      font-size: clamp(24px, 6.6vw, 34px);
       line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
     }
     .dock-pill-5 {
       position: absolute;
       top: 5px; bottom: 5px; left: 5px;
       width: calc((100% - 10px) / 5);
       border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 0;
     }
 
-    /* ==================== 班表（Work Schedule）原生样式 ==================== */
+    /* ==================== 班表（Work Schedule）Apple 日历原生样式 ==================== */
     :root {
-      --ws-day-bg: #F6E9CE;
-      --ws-day-fg: #6E4A10;
-      --ws-day-bd: rgba(168, 120, 42, 0.28);
-      --ws-early-bg: #DFECF4;
-      --ws-early-fg: #1F4E6A;
-      --ws-early-bd: rgba(54, 108, 140, 0.28);
-      --ws-early-night-bg: #E3E7EC;
-      --ws-early-night-fg: #3B4957;
-      --ws-early-night-bd: rgba(74, 92, 110, 0.28);
+      --ws-day-bg: #FAF0D7;
+      --ws-day-fg: #7B4E08;
+      --ws-day-bd: rgba(168, 120, 42, 0.24);
+      --ws-early-bg: #E2F0FA;
+      --ws-early-fg: #184C6E;
+      --ws-early-bd: rgba(44, 108, 148, 0.24);
+      --ws-early-night-bg: #E8ECEF;
+      --ws-early-night-fg: #344352;
+      --ws-early-night-bd: rgba(74, 92, 110, 0.24);
       --ws-night-bg: #6B635B;
-      --ws-night-fg: #F6F2EA;
+      --ws-night-fg: #FAF8F4;
       --ws-night-bd: #5D554E;
-      --ws-off-bg: #E2EFE6;
-      --ws-off-fg: #2D553B;
-      --ws-off-bd: rgba(72, 116, 86, 0.28);
-      --ws-hol-bg: rgba(200, 85, 46, 0.09);
+      --ws-off-bg: #E3F1E8;
+      --ws-off-fg: #235334;
+      --ws-off-bd: rgba(62, 116, 80, 0.24);
+      --ws-hol-bg: rgba(185, 74, 37, 0.08);
       --ws-hol-fg: #A13D1C;
-      --ws-hol-bd: rgba(200, 85, 46, 0.65);
-      --ws-stat-rest: #B8421E;
-      --ws-stat-work: #3F566B;
-      --ws-cell-bg: rgba(239, 234, 224, 0.45);
+      --ws-hol-bd: rgba(185, 74, 37, 0.55);
+      --ws-stat-rest: #B94A25;
+      --ws-stat-work: #3A556E;
+      --ws-cell-bg: #F8F6F1;
     }
     .dark {
-      --ws-day-bg: rgba(226, 176, 94, 0.20);
-      --ws-day-fg: #F2CE88;
-      --ws-day-bd: rgba(226, 176, 94, 0.34);
-      --ws-early-bg: rgba(110, 168, 205, 0.20);
-      --ws-early-fg: #AAD3EE;
-      --ws-early-bd: rgba(110, 168, 205, 0.34);
-      --ws-early-night-bg: rgba(128, 148, 168, 0.22);
-      --ws-early-night-fg: #C5D5E4;
-      --ws-early-night-bd: rgba(140, 162, 182, 0.36);
+      --ws-day-bg: rgba(235, 185, 96, 0.20);
+      --ws-day-fg: #F7D488;
+      --ws-day-bd: rgba(235, 185, 96, 0.34);
+      --ws-early-bg: rgba(100, 174, 224, 0.20);
+      --ws-early-fg: #A8D8F8;
+      --ws-early-bd: rgba(100, 174, 224, 0.34);
+      --ws-early-night-bg: rgba(142, 158, 174, 0.22);
+      --ws-early-night-fg: #CBD7E3;
+      --ws-early-night-bd: rgba(142, 158, 174, 0.36);
       --ws-night-bg: #6B635B;
-      --ws-night-fg: #F8F4EE;
-      --ws-night-bd: rgba(246, 240, 232, 0.22);
-      --ws-off-bg: rgba(134, 179, 148, 0.20);
-      --ws-off-fg: #AED5B9;
-      --ws-off-bd: rgba(134, 179, 148, 0.34);
-      --ws-hol-bg: rgba(224, 113, 72, 0.16);
-      --ws-hol-fg: #F5A686;
-      --ws-hol-bd: rgba(224, 113, 72, 0.72);
-      --ws-stat-rest: #F0916D;
+      --ws-night-fg: #FAF8F4;
+      --ws-night-bd: rgba(255, 255, 255, 0.18);
+      --ws-off-bg: rgba(120, 188, 144, 0.20);
+      --ws-off-fg: #AEDEB9;
+      --ws-off-bd: rgba(120, 188, 144, 0.34);
+      --ws-hol-bg: rgba(232, 121, 79, 0.16);
+      --ws-hol-fg: #FFA886;
+      --ws-hol-bd: rgba(232, 121, 79, 0.68);
+      --ws-stat-rest: #F2926E;
       --ws-stat-work: #96B8D4;
-      --ws-cell-bg: rgba(255, 255, 255, 0.035);
+      --ws-cell-bg: #262629;
     }
     .ws-cal-card {
       display: flex;
@@ -611,7 +663,15 @@ img, video { max-width: 100%; height: auto; }
     }
     .dark .ws-cell-empty { background: rgba(255,255,255,0.02); }
     .ws-cell:active { transform: scale(0.96); }
-    .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: inset 0 0 0 1px var(--accent-terra); }
+    .ws-cell.ws-today-cell {
+      border-color: rgba(185, 74, 37, 0.45);
+      background-color: rgba(185, 74, 37, 0.055);
+    }
+    .dark .ws-cell.ws-today-cell {
+      border-color: rgba(232, 121, 79, 0.55);
+      background-color: rgba(232, 121, 79, 0.10);
+    }
+    .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: inset 0 0 0 1.5px var(--accent-terra); }
     .ws-micro-l {
       position: absolute;
       top: 3px;
@@ -654,13 +714,13 @@ img, video { max-width: 100%; height: auto; }
     }
     .ws-day-num.ws-today {
       background-color: var(--accent-terra);
-      color: #FCFBF8;
-      min-width: 24px;
-      height: 24px;
+      color: #FFFFFF;
+      min-width: 26px;
+      height: 26px;
       font-weight: 700;
-      padding: 0 4px;
+      padding: 0 5px;
     }
-    .dark .ws-day-num.ws-today { color: #13110F; }
+    .dark .ws-day-num.ws-today { color: #000000; }
     .ws-pill {
       display: inline-flex;
       align-items: center;
@@ -772,10 +832,10 @@ img, video { max-width: 100%; height: auto; }
     /* ===== Apple 原生风：连续曲率 R 角 + 分组列表 + 分段控件 ===== */
     .ws-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 14px; background: var(--bg-recessed); }
     .ws-seg-btn { border: 0; background: transparent; color: var(--ink-secondary); font-size: 14.5px; font-weight: 600; padding: 11px 4px; border-radius: 11px; cursor: pointer; white-space: nowrap; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
-    .ws-seg-btn.ws-on { background: var(--bg-surface); color: var(--ink-primary); box-shadow: 0 2px 8px rgba(28,25,23,.12), 0 0 0 .5px rgba(28,25,23,.05); }
-    .dark .ws-seg-btn.ws-on { background: #3A352F; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
-    .ws-group { border-radius: 20px; background: var(--bg-recessed); border: 1px solid var(--border-hairline); overflow: hidden; }
-    .dark .ws-group { background: rgba(255,255,255,.045); }
+    .ws-seg-btn.ws-on { background: var(--bg-surface); color: var(--ink-primary); box-shadow: 0 2px 6px rgba(24,22,21,.10), 0 0 0 .5px rgba(24,22,21,.05); }
+    .dark .ws-seg-btn.ws-on { background: #3A3A3C; box-shadow: none; }
+    .ws-group { border-radius: 18px; background: var(--bg-recessed); border: 1px solid var(--border-hairline); overflow: hidden; }
+    .dark .ws-group { background: #2C2C2E; border-color: rgba(255,255,255,.08); }
     .ws-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; min-height: 54px; }
     .ws-row + .ws-row, .ws-row + .ws-row-stack, .ws-row-stack + .ws-row, .ws-row-stack + .ws-row-stack { border-top: .5px solid var(--border-hairline); margin-left: 18px; padding-left: 0; }
     .ws-row-stack { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
@@ -791,8 +851,8 @@ img, video { max-width: 100%; height: auto; }
     .ws-seg-mini { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(120,113,108,.16); }
     .dark .ws-seg-mini { background: rgba(255,255,255,.10); }
     .ws-seg-mini .ws-seg-btn { font-size: 13.5px; padding: 8px 14px; border-radius: 9px; }
-    .ws-save-btn { width: 100%; height: 56px; border: 0; border-radius: 20px; background: #1C1917; color: #F6F2EA; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
-    .dark .ws-save-btn { background: #F5F0E8; color: #13110F; }
+    .ws-save-btn { width: 100%; height: 52px; border: 0; border-radius: 16px; background: #181615; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
+    .dark .ws-save-btn { background: #E8794F; color: #000000; }
     .ws-save-btn:active { transform: scale(.985); opacity: .9; }
     .ws-reset-btn { width: 100%; border: 0; background: transparent; color: #D64541; font-size: 15px; font-weight: 500; padding: 10px; cursor: pointer; }
     .ws-date-input { appearance: none; -webkit-appearance: none; border: 0; background: rgba(120,113,108,.14); color: var(--ink-primary); font-size: 14px; font-weight: 600; padding: 7px 10px; border-radius: 10px; min-width: 0; }
@@ -831,9 +891,9 @@ img, video { max-width: 100%; height: auto; }
       transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
     .ws-batch-btn.ws-on {
-      background: var(--accent-terra); color: #FCFBF8; border-color: var(--accent-terra);
+      background: var(--accent-terra); color: #FFFFFF; border-color: var(--accent-terra);
     }
-    .dark .ws-batch-btn.ws-on { color: #13110F; }
+    .dark .ws-batch-btn.ws-on { color: #000000; }
     .ws-cell.ws-batch-sel {
       border-color: var(--accent-terra);
       box-shadow: 0 0 0 2px var(--accent-terra);
@@ -847,7 +907,7 @@ img, video { max-width: 100%; height: auto; }
       height: 15px;
       border-radius: 9999px;
       background: var(--accent-terra);
-      color: #FCFBF8;
+      color: #FFFFFF;
       font-size: 10px;
       font-weight: 800;
       line-height: 1;
@@ -857,7 +917,7 @@ img, video { max-width: 100%; height: auto; }
       pointer-events: none;
       z-index: 2;
     }
-    .dark .ws-batch-check { color: #13110F; }
+    .dark .ws-batch-check { color: #000000; }
     @media (min-width: 640px) {
       .ws-batch-check { top: 5px; left: 5px; width: 18px; height: 18px; font-size: 11px; }
     }
@@ -879,9 +939,9 @@ img, video { max-width: 100%; height: auto; }
       gap: 10px;
     }
     .dark .ws-batch-bar {
-      background-color: #24201C;
-      border-color: rgba(246, 240, 232, 0.16);
-      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.68);
+      background-color: #2C2C2E;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.80);
     }
     .ws-batch-bar.hidden { display: none; }
     .ws-batch-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
@@ -899,17 +959,17 @@ img, video { max-width: 100%; height: auto; }
       display: flex; flex-direction: column; gap: 10px;
     }
     .ws-switch {
-      position: relative; width: 42px; height: 24px; border-radius: 9999px;
-      background: rgba(120, 113, 108, 0.28); border: 0; padding: 2px;
+      position: relative; width: 48px; height: 28px; border-radius: 9999px;
+      background: rgba(120, 120, 128, 0.32); border: 0; padding: 2px;
       cursor: pointer; transition: background-color 0.18s ease; flex-shrink: 0;
     }
     .ws-switch::after {
-      content: ''; display: block; width: 20px; height: 20px; border-radius: 9999px;
-      background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      content: ''; display: block; width: 24px; height: 24px; border-radius: 9999px;
+      background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.20);
       transition: transform 0.18s ease;
     }
     .ws-switch.ws-on { background: var(--accent-terra); }
-    .ws-switch.ws-on::after { transform: translateX(18px); }
+    .ws-switch.ws-on::after { transform: translateX(20px); }
     .sal-badge-comp { background: rgba(184,129,42,0.16); color: #8F5E12; }
     .dark .sal-badge-comp { background: rgba(226,176,94,0.22); color: #F3CE85; }
 
@@ -950,13 +1010,28 @@ img, video { max-width: 100%; height: auto; }
     }
     @media (min-width: 640px) { .sal-page-inner { padding: 24px 24px 48px; gap: 20px; } }
     .sal-page .ws-group {
+      border-radius: 18px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.05);
+      box-shadow: 0 2px 10px -4px rgba(24, 22, 21, 0.06);
     }
     .dark .sal-page .ws-group {
-      background-color: var(--bg-surface);
-      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.40);
+      background-color: #1C1C1E;
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: none;
+    }
+    .sal-hero-card {
+      text-align: center;
+      padding: 26px 20px 18px;
+    }
+    @media (min-width: 640px) {
+      .sal-hero-card { padding: 30px 26px 22px; }
+    }
+    .sal-hero-amount {
+      font-size: clamp(38px, 11vw, 54px);
+      line-height: 1.04;
+      font-weight: 700;
+      letter-spacing: -0.04em;
     }
     .sal-back-btn {
       display: inline-flex; align-items: center; gap: 3px;
@@ -980,8 +1055,8 @@ img, video { max-width: 100%; height: auto; }
       flex-shrink: 0; font-family: "New York", Georgia, serif; font-size: 18px; font-weight: 700;
     }
     .sal-section-title {
-      font-size: 12px; font-weight: 600; color: var(--ink-secondary);
-      padding: 0 12px; letter-spacing: 0.02em;
+      font-size: 12.5px; font-weight: 500; color: var(--ink-secondary);
+      padding: 0 14px; letter-spacing: 0.02em; text-transform: uppercase;
     }
     .sal-row-btn {
       width: 100%; border: 0; background: transparent; text-align: left;
@@ -1607,7 +1682,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="drilldown-drawer" role="dialog" aria-modal="true" aria-label="明细抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
-        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+        <span class="sheet-grabber"></span>
       </div>
       <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
         <div>
@@ -1624,7 +1699,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑日子" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
-        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+        <span class="sheet-grabber"></span>
       </div>
       <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
         <h3 id="modal-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">记一个日子</h3>
@@ -1692,7 +1767,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
-        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+        <span class="sheet-grabber"></span>
       </div>
       <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
         <div>
@@ -1729,7 +1804,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="sal-sheet" role="dialog" aria-modal="true" aria-label="工资抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sal-sheet-panel sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sal-sheet-head sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+        <span class="sheet-grabber"></span>
       </div>
       <div class="sal-sheet-head px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
@@ -1772,7 +1847,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v35'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v36'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -2410,7 +2485,7 @@ img, video { max-width: 100%; height: auto; }
         ? '<svg class="w-4 h-4 text-[#E07148]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
         : '<svg class="w-4 h-4 text-[#1C1917]" viewBox="0 0 24 24" fill="none"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5A7.5 7.5 0 1 0 19.5 14.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#13110F' : '#F6F2EA');
+      if (meta) meta.setAttribute('content', dark ? '#000000' : '#F5F2EC');
       const iosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (iosBar) iosBar.setAttribute('content', dark ? 'black-translucent' : 'default');
       if (persist) {
@@ -2695,12 +2770,12 @@ img, video { max-width: 100%; height: auto; }
         const modeLabel = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
         const revealCls = animateReveal && idx >= CARDS_FOLD_LIMIT ? ' fold-reveal' : '';
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card ev-card-box h-full flex flex-col justify-between hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
             <div class="flex items-center justify-between gap-2">
-              <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+              <span class="ev-card-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
               </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#ECE8DF] dark:bg-white/[0.09] text-[#5C554E] dark:text-[#D1C9BE] truncate">
                 <span class="w-1.5 h-1.5 rounded-full ${acc.dot} shrink-0"></span>
                 ${st.badge}
                 ${roBadge}
@@ -2708,17 +2783,17 @@ img, video { max-width: 100%; height: auto; }
             </div>
 
             <div class="my-3.5 min-w-0">
-              <p class="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
+              <p class="text-[15px] sm:text-base font-semibold tracking-[-0.015em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
               <p class="text-[11px] text-[#8A8178] dark:text-[#9E958C] truncate mt-0.5">${escapeHtml(subLine)}</p>
-              <div class="flex items-baseline gap-1.5 mt-2.5">
-                <span class="font-editorial text-3xl sm:text-[38px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
-                ${st.unit ? `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
+              <div class="flex items-baseline gap-1.5 mt-3">
+                <span class="font-editorial ev-card-num tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
+                ${st.unit ? `<span class="text-xs font-semibold text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
               </div>
             </div>
 
             <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
               <span class="tabular-nums truncate">${ev.date}</span>
-              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${modeLabel}</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] shrink-0 text-[10px] tracking-wider">${modeLabel}</span>
             </div>
           </div>`;
       }).join('');
@@ -2793,8 +2868,8 @@ img, video { max-width: 100%; height: auto; }
                 <div class="px-3 py-3">
                   <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[#78716C] dark:text-[#B5ACA2]">${st.badge}</p>
                   <div class="flex items-baseline justify-center gap-1 mt-0.5">
-                    <span class="font-editorial text-4xl sm:text-5xl font-semibold tracking-[-0.04em] tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${st.days === 0 && st.badge === '就是今天' ? '今' : st.days}</span>
-                    <span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit || '天'}</span>
+                    <span class="font-editorial hero-cal-num tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${st.days === 0 && st.badge === '就是今天' ? '今' : st.days}</span>
+                    <span class="text-xs font-semibold text-[#78716C] dark:text-[#B5ACA2]">${st.unit || '天'}</span>
                   </div>
                 </div>
               </div>
@@ -2851,7 +2926,7 @@ img, video { max-width: 100%; height: auto; }
       lastKpis = kpis;
       const kpiGrid = document.getElementById('kpi-drawer-grid');
       kpiGrid.innerHTML = kpis.map(k => `
-        <button type="button" data-kpi-key="${escapeHtml(k.key)}" class="drawer-trigger bento-card r-kpi p-4 text-left hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col justify-between min-h-[92px]">
+        <button type="button" data-kpi-key="${escapeHtml(k.key)}" class="drawer-trigger bento-card r-kpi kpi-card-box text-left hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B635B] dark:text-[#B5ACA2] truncate">
               <span class="w-1.5 h-1.5 rounded-full ${k.dot} shrink-0"></span>
@@ -4216,7 +4291,7 @@ img, video { max-width: 100%; height: auto; }
               : '';
           const compMicro = hasComp ? `<span class="ws-micro-comp" title="调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换">调休</span>` : '';
           cells += `
-            <button type="button" data-ymd="${ymd}" ${hasComp ? `aria-label="${d}日 ${shortTxt} 调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换"` : ''} class="ws-cell ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
+            <button type="button" data-ymd="${ymd}" ${hasComp ? `aria-label="${d}日 ${shortTxt} 调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换"` : ''} class="ws-cell ${isToday ? 'ws-today-cell' : ''} ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
               ${leftMicro}${statMicro}
               <span class="ws-day-num tabular-nums ${isToday ? 'ws-today' : ''}">${d}</span>
               <span class="ws-pill ${pillCls} ${twoChCls}">${shortTxt}</span>
@@ -5350,19 +5425,19 @@ img, video { max-width: 100%; height: auto; }
           ${!res.wsConfigured ? `<div class="sal-preview">提示：当前班表尚未配置，出勤天数暂按 0 计。返回班表启用排班后会自动实时算薪。</div>` : ''}
           ${res.invalidCompOffs.length > 0 ? `<div class="sal-warn-banner" role="alert">有${res.invalidCompOffs.length}个调休标记未生效，请检查关联日期</div>` : ''}
 
-          <div class="bento-hero r-hero p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]">
+          <div class="bento-hero r-hero sal-hero-card space-y-4">
+            <div class="flex flex-col items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
                 预计应发（估算）
               </span>
-              <span class="flex items-center gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
+              <span class="flex items-center justify-center gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
             </div>
             <div>
-              <p class="font-editorial text-4xl sm:text-[46px] leading-none font-semibold tabular-nums tracking-[-0.03em] text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(res.grossCents)}</p>
+              <p class="font-editorial sal-hero-amount tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(res.grossCents)}</p>
               <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-2 tabular-nums">底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项</p>
             </div>
-            <div class="sal-att-grid pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+            <div class="sal-att-grid pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
               <div class="bento-inset sal-att-tile">
                 <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">白班</span>
                 <span class="font-editorial text-xl font-semibold tabular-nums text-[#7A4E0B] dark:text-[#F3CE85]">${res.shiftCounts.day}</span>
