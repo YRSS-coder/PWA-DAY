@@ -1200,11 +1200,6 @@ img, video { max-width: 100%; height: auto; }
     }
 
     const BUILTIN_HOLIDAYS = buildBuiltinHolidays();
-    // ICU 农历 2027 年腊月/正月各差一天（除夕/元宵晚一天），按香港天文台对照表定点校正
-    BUILTIN_HOLIDAYS.forEach(h => {
-      if (h.id === 'builtin_lunar_2027_cx') h.date = '2027-02-05';
-      if (h.id === 'builtin_lunar_2027_yx') h.date = '2027-02-20';
-    });
     const BUILTIN_HOLIDAY_MAP = new Map(BUILTIN_HOLIDAYS.map(h => [h.id, h]));
 
     function getActiveHolidays() {
