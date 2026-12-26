@@ -118,7 +118,7 @@ img, video { max-width: 100%; height: auto; }
 .ring-2 { --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color); box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
 .ring-inset { --tw-ring-inset: inset; } .ring-offset-2 { --tw-ring-offset-width: 2px; --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color); }
 .ring-black\/10 { --tw-ring-color: rgb(0 0 0 / 0.1); } .ring-black\/\[0\.05\] { --tw-ring-color: rgb(0 0 0 / 0.05); } .ring-\[\#C8552E\] { --tw-ring-color: #C8552E; }
-.backdrop-blur-sm { --tw-backdrop-blur: blur(4px); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } .backdrop-blur-md { --tw-backdrop-blur: blur(12px); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.backdrop-blur-sm { } .backdrop-blur-md { }
 .opacity-75 { opacity: 0.75; } .cursor-pointer { cursor: pointer; } .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; } .select-none { -webkit-user-select: none; user-select: none; } .accent-\[\#C8552E\] { accent-color: #C8552E; }
 .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
 .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
@@ -170,26 +170,30 @@ img, video { max-width: 100%; height: auto; }
       --bg-surface: #FCFBF8;
       --bg-recessed: #EFEAE0;
       --ink-primary: #1C1917;
-      --ink-secondary: #6B635B;
-      --ink-muted: #968D83;
-      --border-hairline: rgba(36, 29, 24, 0.09);
+      --ink-secondary: #5E564E;
+      --ink-muted: #7D746B;
+      --border-hairline: rgba(36, 29, 24, 0.085);
       --border-strong: rgba(36, 29, 24, 0.16);
       --accent-terra: #C8552E;
       --accent-terra-soft: rgba(200, 85, 46, 0.10);
-      --r-hero: 32px;
-      --r-card: 28px;
-      --r-kpi: 24px;
-      --r-inset: 20px;
-      --r-tile: 16px;
+      --sp-page: 20px;
+      --sp-gap: 16px;
+      --sp-card: 18px;
+      --r-hero: 28px;
+      --r-card: 24px;
+      --r-kpi: 20px;
+      --r-inset: 16px;
+      --r-tile: 14px;
       --r-icon: 12px;
+      --r-sheet: 30px;
     }
     .dark {
       --bg-canvas: #13110F;
       --bg-surface: #1C1916;
       --bg-recessed: #26221E;
       --ink-primary: #F5F0E8;
-      --ink-secondary: #B5ACA2;
-      --ink-muted: #8A8178;
+      --ink-secondary: #BFB6AC;
+      --ink-muted: #9E958C;
       --border-hairline: rgba(246, 240, 232, 0.10);
       --border-strong: rgba(246, 240, 232, 0.20);
       --accent-terra: #E07148;
@@ -200,16 +204,9 @@ img, video { max-width: 100%; height: auto; }
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(200, 85, 46, 0.055) 0%, transparent 60%),
-        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.05) 0%, transparent 60%);
-    }
-    .dark body {
-      background-image:
-        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(224, 113, 72, 0.09) 0%, transparent 60%),
-        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.06) 0%, transparent 60%);
     }
 
     .font-editorial { font-family: "New York", "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif; }
@@ -220,16 +217,12 @@ img, video { max-width: 100%; height: auto; }
     select option { background-color: #FCFBF8; color: #1C1917; }
     .dark select option { background-color: #1C1916; color: #F5F0E8; }
 
-    /* Swiss Editorial Bento Surface（顶栏保留真毛玻璃 + 独立 GPU 层） */
+    /* Apple 原生实色顶栏：零毛玻璃、零 will-change，细底边分隔 */
     .bento-header {
-      background: rgba(246, 242, 234, 0.86);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background-color: rgba(246, 242, 234, 0.97);
       border-bottom: 1px solid var(--border-hairline);
-      will-change: transform;
-      transform: translateZ(0);
     }
-    .dark .bento-header { background: rgba(19, 17, 15, 0.84); }
+    .dark .bento-header { background-color: rgba(19, 17, 15, 0.97); }
 
     /* Apple Concentric R-Corners (同心圆角 + 连续超椭圆渐进增强) */
     .r-hero { border-radius: var(--r-hero); }
@@ -238,68 +231,62 @@ img, video { max-width: 100%; height: auto; }
     .r-inset { border-radius: var(--r-inset); }
     .r-tile { border-radius: var(--r-tile); }
     .r-icon { border-radius: var(--r-icon); }
-    .r-sheet { border-radius: var(--r-hero) var(--r-hero) 0 0; }
-    @media (min-width: 640px) { .r-sheet { border-radius: var(--r-hero); } }
+    .r-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+    @media (min-width: 640px) { .r-sheet { border-radius: var(--r-sheet); } }
     @supports (corner-shape: squircle) {
       .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
     }
 
-    /* 滚动区卡片：零 backdrop-filter，半透明渐变 + 顶部高光边，消除滚动与按压重绘 */
+    /* 滚动区卡片：实色暖纸表面 + 细边框 + 单层柔和阴影 */
     .bento-card {
       position: relative;
       overflow: hidden;
       min-width: 0;
-      background: linear-gradient(180deg, rgba(252, 251, 248, 0.96) 0%, rgba(249, 246, 239, 0.92) 100%);
+      background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 1px 2px rgba(28, 22, 18, 0.03), 0 10px 28px -18px rgba(28, 22, 18, 0.12);
-      transition: transform 0.065s ease-out;
+      box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.06);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
     }
     .dark .bento-card {
-      background: linear-gradient(180deg, rgba(30, 27, 24, 0.96) 0%, rgba(24, 21, 18, 0.93) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 30px -16px rgba(0, 0, 0, 0.55);
+      background-color: var(--bg-surface);
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.44);
     }
 
     .bento-hero {
       position: relative;
       overflow: hidden;
       min-width: 0;
-      background: linear-gradient(145deg, rgba(252, 251, 248, 0.97) 0%, rgba(247, 242, 233, 0.94) 100%);
-      border: 1px solid rgba(36, 29, 24, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 4px rgba(28, 22, 18, 0.03), 0 20px 44px -22px rgba(28, 22, 18, 0.16);
+      background: linear-gradient(160deg, #FCFBF8 0%, #F7F2E9 100%);
+      border: 1px solid rgba(36, 29, 24, 0.11);
+      box-shadow: 0 6px 20px -6px rgba(28, 22, 18, 0.09);
     }
     .dark .bento-hero {
-      background: linear-gradient(145deg, rgba(30, 27, 24, 0.97) 0%, rgba(23, 20, 18, 0.94) 100%);
-      border: 1px solid rgba(246, 240, 232, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 22px 48px -22px rgba(0, 0, 0, 0.72);
+      background: linear-gradient(160deg, #211D19 0%, #191613 100%);
+      border: 1px solid rgba(246, 240, 232, 0.13);
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.56);
     }
 
     .bento-inset {
-      background: linear-gradient(180deg, rgba(239, 234, 224, 0.68) 0%, rgba(235, 229, 217, 0.58) 100%);
+      background-color: rgba(239, 234, 224, 0.65);
       border: 1px solid var(--border-hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      transition: transform 0.065s ease-out;
+      box-shadow: none;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dark .bento-inset {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.035) 100%);
+      background-color: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(246, 240, 232, 0.09);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .bento-card:hover {
-        border-color: var(--border-strong);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 8px rgba(28, 22, 18, 0.04), 0 18px 36px -18px rgba(28, 22, 18, 0.16);
-      }
-      .dark .bento-card:hover {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 36px -16px rgba(0, 0, 0, 0.65);
-      }
-      .bento-hero:hover { border-color: rgba(200, 85, 46, 0.26); }
+      .bento-card:hover { border-color: var(--border-strong); }
+      .bento-hero:hover { border-color: rgba(200, 85, 46, 0.28); }
       .bento-inset:hover {
-        background: rgba(239, 234, 224, 0.92);
+        background-color: rgba(239, 234, 224, 0.92);
         border-color: var(--border-strong);
       }
       .dark .bento-inset:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background-color: rgba(255, 255, 255, 0.085);
         border-color: rgba(246, 240, 232, 0.18);
       }
     }
@@ -360,9 +347,9 @@ img, video { max-width: 100%; height: auto; }
     .btn-paper {
       background-color: var(--bg-surface);
       color: var(--ink-primary);
-      border: 1px solid var(--border-hairline);
-      box-shadow: 0 1px 2px rgba(28, 22, 18, 0.04);
-      transition: transform 0.065s ease-out, background-color 0.12s ease;
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+      transition: transform 0.1s ease-out, opacity 0.12s ease;
     }
     .btn-paper:active { transform: scale(0.96); }
 
@@ -419,22 +406,20 @@ img, video { max-width: 100%; height: auto; }
     .editorial-modal {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      box-shadow: 0 28px 64px -16px rgba(20, 16, 12, 0.28);
+      box-shadow: 0 20px 48px -16px rgba(20, 16, 12, 0.24);
     }
-    .dark .editorial-modal { box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.8); }
+    .dark .editorial-modal { box-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.72); }
 
-    /* Mobile Espresso Tactile Dock（底栏保留真毛玻璃，移除 fixed 上的 transform 避免 iOS 跟滚偏移） */
+    /* Mobile Espresso Tactile Dock（实色深底 + 细边框 + 单层柔和阴影，零毛玻璃） */
     .espresso-dock {
-      background-color: rgba(28, 25, 23, 0.92);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.42);
+      background-color: #1C1917;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 26px -10px rgba(20, 16, 12, 0.38);
     }
     .dark .espresso-dock {
-      background-color: rgba(36, 31, 27, 0.94);
-      border: 1px solid rgba(246, 240, 232, 0.12);
-      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.78);
+      background-color: #26211D;
+      border: 1px solid rgba(246, 240, 232, 0.14);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
     }
     .dock-hidden { display: none !important; }
     html.overlay-open, body.overlay-open {
@@ -479,59 +464,59 @@ img, video { max-width: 100%; height: auto; }
       top: 5px; bottom: 5px; left: 5px;
       width: calc((100% - 10px) / 5);
       border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.36s cubic-bezier(0.32, 1.15, 0.36, 1);
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 0;
     }
 
     /* ==================== 班表（Work Schedule）原生样式 ==================== */
     :root {
-      --ws-day-bg: #F7E8C8;
-      --ws-day-fg: #7A4E0B;
-      --ws-day-bd: rgba(184, 129, 42, 0.32);
-      --ws-early-bg: #DCEBF5;
-      --ws-early-fg: #1D4E6B;
-      --ws-early-bd: rgba(47, 111, 151, 0.32);
-      --ws-early-night-bg: #DCE6EE;
-      --ws-early-night-fg: #344B5E;
-      --ws-early-night-bd: rgba(65, 92, 114, 0.34);
+      --ws-day-bg: #F6E9CE;
+      --ws-day-fg: #6E4A10;
+      --ws-day-bd: rgba(168, 120, 42, 0.28);
+      --ws-early-bg: #DFECF4;
+      --ws-early-fg: #1F4E6A;
+      --ws-early-bd: rgba(54, 108, 140, 0.28);
+      --ws-early-night-bg: #E3E7EC;
+      --ws-early-night-fg: #3B4957;
+      --ws-early-night-bd: rgba(74, 92, 110, 0.28);
       --ws-night-bg: #6B635B;
       --ws-night-fg: #F6F2EA;
-      --ws-night-bd: #6B635B;
-      --ws-off-bg: #E1EFE5;
-      --ws-off-fg: #2E523A;
-      --ws-off-bd: rgba(77, 115, 88, 0.28);
-      --ws-hol-bg: rgba(200, 85, 46, 0.08);
-      --ws-hol-fg: #A83E1B;
-      --ws-hol-bd: #C8552E;
+      --ws-night-bd: #5D554E;
+      --ws-off-bg: #E2EFE6;
+      --ws-off-fg: #2D553B;
+      --ws-off-bd: rgba(72, 116, 86, 0.28);
+      --ws-hol-bg: rgba(200, 85, 46, 0.09);
+      --ws-hol-fg: #A13D1C;
+      --ws-hol-bd: rgba(200, 85, 46, 0.65);
       --ws-stat-rest: #B8421E;
       --ws-stat-work: #3F566B;
-      --ws-cell-bg: rgba(239, 234, 224, 0.48);
+      --ws-cell-bg: rgba(239, 234, 224, 0.45);
     }
     .dark {
       --ws-day-bg: rgba(226, 176, 94, 0.20);
-      --ws-day-fg: #F3CE85;
-      --ws-day-bd: rgba(226, 176, 94, 0.36);
+      --ws-day-fg: #F2CE88;
+      --ws-day-bd: rgba(226, 176, 94, 0.34);
       --ws-early-bg: rgba(110, 168, 205, 0.20);
-      --ws-early-fg: #A8D2EE;
-      --ws-early-bd: rgba(110, 168, 205, 0.38);
-      --ws-early-night-bg: rgba(114, 140, 162, 0.24);
-      --ws-early-night-fg: #C0D4E4;
-      --ws-early-night-bd: rgba(132, 158, 180, 0.42);
-      --ws-night-bg: #8A8178;
-      --ws-night-fg: #F5F0E8;
-      --ws-night-bd: rgba(150, 184, 212, 0.36);
-      --ws-off-bg: rgba(134, 179, 148, 0.18);
-      --ws-off-fg: #A9D2B5;
-      --ws-off-bd: rgba(134, 179, 148, 0.32);
-      --ws-hol-bg: rgba(224, 113, 72, 0.14);
-      --ws-hol-fg: #F4A07F;
-      --ws-hol-bd: #E07148;
+      --ws-early-fg: #AAD3EE;
+      --ws-early-bd: rgba(110, 168, 205, 0.34);
+      --ws-early-night-bg: rgba(128, 148, 168, 0.22);
+      --ws-early-night-fg: #C5D5E4;
+      --ws-early-night-bd: rgba(140, 162, 182, 0.36);
+      --ws-night-bg: #6B635B;
+      --ws-night-fg: #F8F4EE;
+      --ws-night-bd: rgba(246, 240, 232, 0.22);
+      --ws-off-bg: rgba(134, 179, 148, 0.20);
+      --ws-off-fg: #AED5B9;
+      --ws-off-bd: rgba(134, 179, 148, 0.34);
+      --ws-hol-bg: rgba(224, 113, 72, 0.16);
+      --ws-hol-fg: #F5A686;
+      --ws-hol-bd: rgba(224, 113, 72, 0.72);
       --ws-stat-rest: #F0916D;
       --ws-stat-work: #96B8D4;
-      --ws-cell-bg: rgba(255, 255, 255, 0.03);
+      --ws-cell-bg: rgba(255, 255, 255, 0.035);
     }
     .ws-cal-card {
       display: flex;
@@ -626,7 +611,7 @@ img, video { max-width: 100%; height: auto; }
     }
     .dark .ws-cell-empty { background: rgba(255,255,255,0.02); }
     .ws-cell:active { transform: scale(0.96); }
-    .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); }
+    .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: inset 0 0 0 1px var(--accent-terra); }
     .ws-micro-l {
       position: absolute;
       top: 3px;
@@ -667,7 +652,15 @@ img, video { max-width: 100%; height: auto; }
       color: var(--ink-primary);
       padding: 0 2px;
     }
-    .ws-day-num.ws-today { border: 1.5px solid var(--accent-terra); color: var(--accent-terra); }
+    .ws-day-num.ws-today {
+      background-color: var(--accent-terra);
+      color: #FCFBF8;
+      min-width: 24px;
+      height: 24px;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+    .dark .ws-day-num.ws-today { color: #13110F; }
     .ws-pill {
       display: inline-flex;
       align-items: center;
@@ -709,7 +702,7 @@ img, video { max-width: 100%; height: auto; }
     .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
     .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
     .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
-    .ws-stat-card { padding: 20px 16px; }
+    .ws-stat-card { padding: 18px; }
     @media (min-width: 640px) { .ws-stat-card { padding: 24px; } }
     .ws-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 640px) { .ws-stat-grid { gap: 12px; } }
@@ -781,10 +774,10 @@ img, video { max-width: 100%; height: auto; }
     .ws-seg-btn { border: 0; background: transparent; color: var(--ink-secondary); font-size: 14.5px; font-weight: 600; padding: 11px 4px; border-radius: 11px; cursor: pointer; white-space: nowrap; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
     .ws-seg-btn.ws-on { background: var(--bg-surface); color: var(--ink-primary); box-shadow: 0 2px 8px rgba(28,25,23,.12), 0 0 0 .5px rgba(28,25,23,.05); }
     .dark .ws-seg-btn.ws-on { background: #3A352F; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
-    .ws-group { border-radius: 24px; background: var(--bg-recessed); overflow: hidden; }
+    .ws-group { border-radius: 20px; background: var(--bg-recessed); border: 1px solid var(--border-hairline); overflow: hidden; }
     .dark .ws-group { background: rgba(255,255,255,.045); }
-    .ws-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; min-height: 60px; }
-    .ws-row + .ws-row, .ws-row + .ws-row-stack, .ws-row-stack + .ws-row, .ws-row-stack + .ws-row-stack { border-top: .5px solid var(--border-hairline); margin-left: 16px; padding-left: 0; }
+    .ws-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; min-height: 54px; }
+    .ws-row + .ws-row, .ws-row + .ws-row-stack, .ws-row-stack + .ws-row, .ws-row-stack + .ws-row-stack { border-top: .5px solid var(--border-hairline); margin-left: 18px; padding-left: 0; }
     .ws-row-stack { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
     .sal-mini-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
     .sal-mini-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -878,19 +871,17 @@ img, video { max-width: 100%; height: auto; }
       z-index: 35;
       border-radius: 24px;
       padding: 12px 14px;
-      background: rgba(252, 251, 248, 0.94);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background-color: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.28);
+      box-shadow: 0 12px 28px -12px rgba(20, 16, 12, 0.24);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .dark .ws-batch-bar {
-      background: rgba(30, 27, 24, 0.95);
+      background-color: #24201C;
       border-color: rgba(246, 240, 232, 0.16);
-      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.68);
     }
     .ws-batch-bar.hidden { display: none; }
     .ws-batch-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
@@ -942,30 +933,31 @@ img, video { max-width: 100%; height: auto; }
       inset: 0;
       z-index: 40;
       background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(200, 85, 46, 0.055) 0%, transparent 60%),
-        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.05) 0%, transparent 60%);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
     }
     .sal-page.hidden { display: none; }
-    .dark .sal-page {
-      background-image:
-        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(224, 113, 72, 0.09) 0%, transparent 60%),
-        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.06) 0%, transparent 60%);
-    }
     .sal-page-inner {
       width: 100%;
       max-width: 42rem;
       margin: 0 auto;
-      padding: 18px 14px calc(2.5rem + env(safe-area-inset-bottom, 0px));
+      padding: 20px 20px calc(2.5rem + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    @media (min-width: 640px) { .sal-page-inner { padding: 24px 20px 48px; gap: 20px; } }
+    @media (min-width: 640px) { .sal-page-inner { padding: 24px 24px 48px; gap: 20px; } }
+    .sal-page .ws-group {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.05);
+    }
+    .dark .sal-page .ws-group {
+      background-color: var(--bg-surface);
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.40);
+    }
     .sal-back-btn {
       display: inline-flex; align-items: center; gap: 3px;
       height: 34px; padding: 0 10px 0 6px;
@@ -994,13 +986,13 @@ img, video { max-width: 100%; height: auto; }
     .sal-row-btn {
       width: 100%; border: 0; background: transparent; text-align: left;
       cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 18px; min-height: 58px;
-      color: var(--ink-primary); transition: background-color 0.12s ease;
+      gap: 12px; padding: 13px 18px; min-height: 54px;
+      color: var(--ink-primary); transition: opacity 0.12s ease;
     }
-    .sal-row-btn:active { background-color: rgba(120,113,108,0.10); }
+    .sal-row-btn:active { opacity: 0.72; }
     .sal-row-btn + .sal-row-btn, .sal-row-btn + .ws-row, .ws-row + .sal-row-btn {
       border-top: 0.5px solid var(--border-hairline);
-      margin-left: 16px; padding-left: 0; width: calc(100% - 16px);
+      margin-left: 18px; padding-left: 0; width: calc(100% - 18px);
     }
     .sal-val { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .sal-chev { color: var(--ink-muted); font-size: 16px; line-height: 1; margin-left: 4px; flex-shrink: 0; }
@@ -1133,17 +1125,17 @@ img, video { max-width: 100%; height: auto; }
 
     @keyframes sigDraw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
     @keyframes sigDotPop { 0% { opacity: 0; transform: scale(0); } 65% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
-    @keyframes sigStageOut { 0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); } 100% { opacity: 0; transform: scale(0.88) translateY(-8px); filter: blur(6px); } }
+    @keyframes sigStageOut { 0% { opacity: 1; transform: scale(1) translateY(0); } 100% { opacity: 0; transform: scale(0.92) translateY(-8px); } }
 
     .icon-reveal-stage { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; }
     @keyframes iconSpinReveal {
-      0% { opacity: 0; transform: rotate(-210deg) scale(0.32); filter: blur(8px); }
-      62% { opacity: 1; transform: rotate(10deg) scale(1.05); filter: blur(0px); }
+      0% { opacity: 0; transform: rotate(-210deg) scale(0.32); }
+      62% { opacity: 1; transform: rotate(10deg) scale(1.05); }
       82% { opacity: 1; transform: rotate(-3deg) scale(0.99); }
-      100% { opacity: 1; transform: rotate(0deg) scale(1); filter: blur(0px); }
+      100% { opacity: 1; transform: rotate(0deg) scale(1); }
     }
     @keyframes iconHaloExpand { 0% { opacity: 0; transform: scale(0.65) rotate(-45deg); } 35% { opacity: 0.55; } 100% { opacity: 0; transform: scale(1.65) rotate(20deg); } }
-    @keyframes wordmarkRise { 0% { opacity: 0; transform: translateY(12px); letter-spacing: 0.24em; } 100% { opacity: 1; transform: translateY(0); letter-spacing: 0.12em; } }
+    @keyframes wordmarkRise { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
 
     .splash-playing .sig-p1 { --len: 290; stroke-dasharray: 290; stroke-dashoffset: 290; animation: sigDraw 0.28s cubic-bezier(0.35, 0, 0.2, 1) 0.05s forwards; }
     .splash-playing .sig-p2 { --len: 360; stroke-dasharray: 360; stroke-dashoffset: 360; animation: sigDraw 0.34s cubic-bezier(0.35, 0, 0.2, 1) 0.28s forwards; }
@@ -1158,11 +1150,11 @@ img, video { max-width: 100%; height: auto; }
     @keyframes sheetIn { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .tab-enter { animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-    .sheet-enter { animation: sheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .modal-enter { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-    .toast-enter { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-    @media (min-width: 640px) { .sheet-enter { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); } }
+    .tab-enter { animation: tabFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sheet-enter { animation: sheetIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-enter { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .toast-enter { animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media (min-width: 640px) { .sheet-enter { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); } }
     @media (max-width: 767px) { .app-scroll { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); } }
     @media (min-width: 768px) { .app-scroll { padding-bottom: 3rem; } }
     body.overflow-x-hidden { overflow-x: clip; }
@@ -1224,7 +1216,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="app-scroll" class="app-scroll">
   <!-- ==================== 顶部极简编辑风导航栏 ==================== -->
   <header class="sticky top-0 z-30 bento-header">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 r-icon overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 shrink-0 bg-[#F6F2EA]">
           <img src="./icons/icon.svg" alt="Days Glass" width="40" height="40" decoding="async" class="app-icon-img" />
@@ -1259,15 +1251,15 @@ img, video { max-width: 100%; height: auto; }
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
+  <main class="max-w-5xl mx-auto px-5 sm:px-6 py-5 sm:py-6 space-y-4 sm:space-y-5">
 
     <!-- ==================== TAB 1: 卡片墙 ==================== -->
-    <section id="tab-cards" class="tab-panel space-y-5">
+    <section id="tab-cards" class="tab-panel space-y-4 sm:space-y-5">
       <!-- 1. 三层嵌套焦点置顶 Bento Hero（含精密年度刻度尺 + 纪念海报入口） -->
-      <div id="hero-event-card" class="bento-hero r-hero p-5 sm:p-7 space-y-5"></div>
+      <div id="hero-event-card" class="bento-hero r-hero p-5 sm:p-6 space-y-4"></div>
 
       <!-- 2. 4 列可下钻 KPI 指标卡（带 > 指示符，点击滑出底部抽屉） -->
-      <div id="kpi-drawer-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
+      <div id="kpi-drawer-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
 
       <!-- 分类胶囊筛选 + 节日开关 + 关键词快搜 + 排序（统一 36px 光学基线） -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
@@ -1313,12 +1305,12 @@ img, video { max-width: 100%; height: auto; }
     </section>
 
     <!-- ==================== TAB 2: 班表（上班日程） ==================== -->
-    <section id="tab-schedule" class="tab-panel hidden space-y-6">
-      <div id="ws-root" class="space-y-6"></div>
+    <section id="tab-schedule" class="tab-panel hidden space-y-4">
+      <div id="ws-root" class="space-y-4"></div>
     </section>
 
     <!-- ==================== TAB 3: 月历 ==================== -->
-    <section id="tab-calendar" class="tab-panel hidden space-y-5">
+    <section id="tab-calendar" class="tab-panel hidden space-y-4">
       <div class="bento-card r-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2">
@@ -1354,8 +1346,8 @@ img, video { max-width: 100%; height: auto; }
     </section>
 
     <!-- ==================== TAB 4: 时间轴与里程碑 ==================== -->
-    <section id="tab-timeline" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+    <section id="tab-timeline" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-3.5 sm:gap-4">
         <div class="bento-card r-kpi p-4 sm:p-5">
           <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#78716C] dark:text-[#B5ACA2]">Total</p>
           <p id="stat-total" class="font-editorial tl-big-num font-semibold tabular-nums mt-1 text-[#1C1917] dark:text-[#F5F0E8] truncate">0</p>
@@ -1383,8 +1375,8 @@ img, video { max-width: 100%; height: auto; }
     </section>
 
     <!-- ==================== TAB 5: 设置（iCloud 备份 + 刷新缓存） ==================== -->
-    <section id="tab-settings" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+    <section id="tab-settings" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <!-- iCloud 备份与本地存储 -->
         <div class="bento-card r-card h-full flex flex-col p-5 sm:p-6 gap-4">
           <div class="flex items-center justify-between">
@@ -1512,7 +1504,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="ws-batch-bar" class="ws-batch-bar hidden" role="region" aria-label="批量改班操作栏"></div>
 
   <!-- ==================== 别出心裁：美术馆级「时光纪念海报」生成弹窗 ==================== -->
-  <div id="poster-modal" role="dialog" aria-modal="true" aria-label="时光纪念海报" class="hidden fixed inset-0 z-50 bg-[#13110F]/60 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="poster-modal" role="dialog" aria-modal="true" aria-label="时光纪念海报" class="hidden fixed inset-0 z-50 bg-[#13110F]/60 flex items-center justify-center p-4">
     <div class="modal-enter editorial-modal r-hero w-full max-w-sm overflow-hidden">
       <div class="px-5 py-3.5 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
         <div>
@@ -1537,7 +1529,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== KPI 下钻底部抽屉 ==================== -->
-  <div id="drilldown-drawer" role="dialog" aria-modal="true" aria-label="明细抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="drilldown-drawer" role="dialog" aria-modal="true" aria-label="明细抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
         <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
@@ -1554,7 +1546,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== iOS 底部抽屉：新增 / 编辑日子 ==================== -->
-  <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑日子" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑日子" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
         <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
@@ -1622,7 +1614,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== 班表：单日详情与调整抽屉 ==================== -->
-  <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
         <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
@@ -1641,7 +1633,7 @@ img, video { max-width: 100%; height: auto; }
   <!-- ==================== 工资：全屏二级页 ==================== -->
   <div id="salary-page" role="dialog" aria-modal="true" aria-label="工资估算" class="hidden sal-page">
     <header class="sticky top-0 z-10 bento-header">
-      <div class="max-w-2xl mx-auto px-3.5 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="max-w-2xl mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-2">
         <button id="sal-back-btn" type="button" class="sal-back-btn" aria-label="返回班表">
           <span style="font-size:20px;line-height:1">‹</span>
           <span>班表</span>
@@ -1659,7 +1651,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== 工资：通用底部编辑/明细抽屉 ==================== -->
-  <div id="sal-sheet" role="dialog" aria-modal="true" aria-label="工资抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="sal-sheet" role="dialog" aria-modal="true" aria-label="工资抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="sal-sheet-panel sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sal-sheet-head sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
         <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
@@ -1676,7 +1668,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== 工资：保存生效范围选择弹窗 ==================== -->
-  <div id="sal-scope-modal" role="dialog" aria-modal="true" aria-label="选择生效范围" class="hidden fixed inset-0 z-50 bg-[#13110F]/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="sal-scope-modal" role="dialog" aria-modal="true" aria-label="选择生效范围" class="hidden fixed inset-0 z-50 bg-[#13110F]/50 flex items-center justify-center p-4">
     <div class="modal-enter editorial-modal r-card w-full max-w-xs p-5 space-y-3.5">
       <div class="space-y-1">
         <h3 class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">选择参数生效范围</h3>
@@ -1691,7 +1683,7 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- 确认弹窗 -->
-  <div id="confirm-modal" role="dialog" aria-modal="true" aria-label="操作确认" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-label="操作确认" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-center justify-center p-4">
     <div class="modal-enter editorial-modal r-card w-full max-w-xs p-5 space-y-4">
       <p id="confirm-msg" class="text-sm font-semibold text-[#1C1917] dark:text-[#F5F0E8]"></p>
       <div class="flex justify-end gap-2">
@@ -1705,7 +1697,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v33'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v34'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -5263,7 +5255,7 @@ img, video { max-width: 100%; height: auto; }
               <span class="flex items-center gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
             </div>
             <div>
-              <p class="font-editorial text-4xl sm:text-[44px] leading-none font-semibold tabular-nums tracking-[-0.03em] text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(res.grossCents)}</p>
+              <p class="font-editorial text-4xl sm:text-[46px] leading-none font-semibold tabular-nums tracking-[-0.03em] text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(res.grossCents)}</p>
               <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-2 tabular-nums">底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项</p>
             </div>
             <div class="sal-att-grid pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
