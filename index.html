@@ -158,7 +158,7 @@ img, video { max-width: 100%; height: auto; }
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-    .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+    .theme-switching *:not(.ios-switch), .theme-switching *:not(.ios-switch)::before, .theme-switching *:not(.ios-switch)::after {
       transition: none !important;
     }
     :root {
@@ -1577,10 +1577,137 @@ img, video { max-width: 100%; height: auto; }
       white-space: nowrap;
     }
 
+    /* ==================== v46 工资数字滚动 / 纪念日卡共享展开 / 苹果款主题开关 ==================== */
+    .sal-roll-num {
+      display: inline-block;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sal-roll-num.sal-rolling {
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .ev-modal-backdrop {
+      opacity: 1;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ev-modal-backdrop.ev-backdrop-pre,
+    .ev-modal-backdrop.ev-backdrop-closing {
+      opacity: 0;
+    }
+    .ev-modal-panel {
+      transform-origin: center center;
+      transform: translate3d(0, 0, 0) scale(1, 1);
+      opacity: 1;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .ev-modal-panel.ev-panel-pre {
+      transform: translate3d(var(--ev-dx, 0px), var(--ev-dy, 32px), 0) scale(var(--ev-sx, 0.94), var(--ev-sy, 0.94));
+      opacity: 0;
+      transition: none;
+    }
+    .ev-modal-panel.ev-panel-closing {
+      transform: translate3d(var(--ev-dx, 0px), var(--ev-dy, 32px), 0) scale(var(--ev-sx, 0.94), var(--ev-sy, 0.94));
+      opacity: 0;
+      transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), opacity 0.18s ease;
+    }
+    .ev-shared-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+    }
+    .ev-shared-hero.hidden { display: none; }
+    .ev-shared-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transform-origin: left center;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .ev-shared-days {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transform-origin: right center;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .ev-shared-pre {
+      transform: translate3d(var(--sh-dx, 0px), var(--sh-dy, 10px), 0) scale(var(--sh-s, 0.92));
+      opacity: 0.35;
+      transition: none;
+    }
+
+    /* Apple 系统款主题拨动开关（仅动画 transform 与 opacity，无 transition: all） */
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 52px;
+      height: 32px;
+      padding: 2px;
+      border: 0;
+      border-radius: 9999px;
+      background-image: linear-gradient(180deg, rgba(120, 120, 128, 0.22) 0%, rgba(120, 120, 128, 0.34) 100%);
+      box-shadow: inset 0 1px 2px rgba(24, 22, 21, 0.08);
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-switch::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-image: linear-gradient(135deg, #D96B43 0%, #B94A25 100%);
+      opacity: 0;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .dark .ios-switch::before {
+      background-image: linear-gradient(135deg, #F08A62 0%, #C8552E 100%);
+    }
+    .ios-switch::after {
+      content: '';
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.20), 0 0.5px 1px rgba(0, 0, 0, 0.10);
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.3s cubic-bezier(0.34, 1.38, 0.52, 1);
+      pointer-events: none;
+    }
+    .ios-switch.is-on::before { opacity: 1; }
+    .ios-switch.is-on::after { transform: translate3d(20px, 0, 0) scale(1); }
+    .ios-switch:active { transform: scale(0.96); }
+    .ios-switch:active::after { transform: translate3d(0, 0, 0) scale(1.08, 0.94); }
+    .ios-switch.is-on:active::after { transform: translate3d(20px, 0, 0) scale(1.08, 0.94); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       .ws-drawer-panel.ws-panel-pre,
       .ws-drawer-panel.ws-panel-closing,
+      .ev-modal-panel.ev-panel-pre,
+      .ev-modal-panel.ev-panel-closing,
+      .ev-shared-pre,
+      .sal-roll-num.sal-rolling,
       .toast-island,
       .toast-island.toast-island-out { transform: none !important; }
     }
@@ -1812,6 +1939,14 @@ img, video { max-width: 100%; height: auto; }
 
     <!-- ==================== TAB 5: 设置（iCloud 备份 + 刷新缓存） ==================== -->
     <section id="tab-settings" class="tab-panel hidden space-y-4">
+      <div class="bento-card r-card px-5 py-4 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">外观 · 深色模式</h3>
+          <p id="settings-theme-desc" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5">当前为浅色外观</p>
+        </div>
+        <button id="settings-theme-switch" type="button" role="switch" aria-checked="false" aria-label="切换深色模式" class="ios-switch"></button>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <!-- iCloud 备份与本地存储 -->
         <div class="bento-card r-card h-full flex flex-col p-5 sm:p-6 gap-4">
@@ -1982,8 +2117,8 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== iOS 底部抽屉：新增 / 编辑日子 ==================== -->
-  <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑日子" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+  <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑日子" class="ev-modal-backdrop hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="event-modal-panel" class="ev-modal-panel editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
         <span class="sheet-grabber"></span>
       </div>
@@ -1994,6 +2129,10 @@ img, video { max-width: 100%; height: auto; }
 
       <form id="event-form" class="px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-6 space-y-4 max-h-[84vh] overflow-y-auto">
         <input id="f-id" type="hidden" />
+        <div id="ev-shared-hero" class="ev-shared-hero hidden" aria-hidden="true">
+          <span id="ev-shared-title" class="ev-shared-title"></span>
+          <span id="ev-shared-days" class="ev-shared-days"></span>
+        </div>
 
         <div class="editorial-segment grid grid-cols-3 gap-1 p-1 rounded-full">
           <button type="button" data-fmode="countdown" class="f-mode-btn py-2 rounded-full text-xs font-semibold transition cursor-pointer">倒数日</button>
@@ -2133,7 +2272,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="toast-island-host" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v45'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v46'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -2796,6 +2935,13 @@ img, video { max-width: 100%; height: auto; }
       if (meta) meta.setAttribute('content', dark ? '#000000' : '#F5F2EC');
       const iosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (iosBar) iosBar.setAttribute('content', dark ? 'black-translucent' : 'default');
+      const sw = document.getElementById('settings-theme-switch');
+      if (sw) {
+        sw.classList.toggle('is-on', dark);
+        sw.setAttribute('aria-checked', dark ? 'true' : 'false');
+      }
+      const swDesc = document.getElementById('settings-theme-desc');
+      if (swDesc) swDesc.textContent = dark ? '当前为深色外观' : '当前为浅色外观';
       if (persist) {
         try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
         requestAnimationFrame(() => root.classList.remove('theme-switching'));
@@ -3140,7 +3286,7 @@ img, video { max-width: 100%; height: auto; }
             </div>
 
             <div class="my-3.5 min-w-0">
-              <p class="text-[15px] sm:text-base font-semibold tracking-[-0.015em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
+              <p class="ev-card-title text-[15px] sm:text-base font-semibold tracking-[-0.015em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
               <p class="text-[11px] text-[#8A8178] dark:text-[#9E958C] truncate mt-0.5">${escapeHtml(subLine)}</p>
               <div class="flex items-baseline gap-1.5 mt-3">
                 <span class="font-editorial ev-card-num tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
@@ -3262,10 +3408,10 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>`;
 
-        document.getElementById('hero-main-trigger').addEventListener('click', () => openModal(ev.id));
-        document.getElementById('hero-calendar-block').addEventListener('click', () => openModal(ev.id));
+        document.getElementById('hero-main-trigger').addEventListener('click', e => openModal(ev.id, null, e.currentTarget));
+        document.getElementById('hero-calendar-block').addEventListener('click', e => openModal(ev.id, null, e.currentTarget));
         document.getElementById('hero-poster-btn').addEventListener('click', () => openPosterModal(ev.id));
-        if (nextUp) document.getElementById('hero-sub-next').addEventListener('click', () => openModal(nextUp.ev.id));
+        if (nextUp) document.getElementById('hero-sub-next').addEventListener('click', e => openModal(nextUp.ev.id, null, e.currentTarget));
       }
 
       // 2. 4 列可下钻 KPI 指标卡
@@ -3694,16 +3840,52 @@ img, video { max-width: 100%; height: auto; }
       }
     }
 
-    function openModal(editId = null, presetDate = null) {
+    let _evModalCloseTimer = null;
+    let _evModalRaf = 0;
+    let _evModalOriginEl = null;
+    let _evModalOriginId = '';
+
+    function computeModalFlipVars(panel, triggerEl) {
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      if (triggerEl && triggerEl.isConnected && typeof triggerEl.getBoundingClientRect === 'function') {
+        const src = triggerEl.getBoundingClientRect();
+        const dst = panel.getBoundingClientRect();
+        if (src.width > 0 && src.height > 0 && dst.width > 0 && dst.height > 0) {
+          const dx = Math.round((src.left + src.width / 2) - (dst.left + dst.width / 2));
+          const dy = Math.round((src.top + src.height / 2) - (dst.top + dst.height / 2));
+          const sx = Math.max(0.35, Math.min(1.04, src.width / dst.width));
+          const sy = Math.max(0.28, Math.min(1.04, src.height / dst.height));
+          panel.style.setProperty('--ev-dx', `${dx}px`);
+          panel.style.setProperty('--ev-dy', `${dy}px`);
+          panel.style.setProperty('--ev-sx', sx.toFixed(3));
+          panel.style.setProperty('--ev-sy', sy.toFixed(3));
+          return true;
+        }
+      }
+      panel.style.setProperty('--ev-dx', '0px');
+      panel.style.setProperty('--ev-dy', `${Math.min(48, Math.round(vh * 0.06))}px`);
+      panel.style.setProperty('--ev-sx', '0.94');
+      panel.style.setProperty('--ev-sy', '0.94');
+      return false;
+    }
+
+    function openModal(editId = null, presetDate = null, triggerEl = null) {
       if (editId && String(editId).startsWith('builtin_') && !events.some(x => x.id === editId)) {
         openHolidayDetail(editId);
         return;
       }
       const delBtn = document.getElementById('f-delete-btn');
       const posterBtn = document.getElementById('f-poster-btn');
+      const sharedHero = document.getElementById('ev-shared-hero');
+      const sharedTitle = document.getElementById('ev-shared-title');
+      const sharedDays = document.getElementById('ev-shared-days');
+      let editingEv = null;
+
       if (editId) {
         const ev = events.find(x => x.id === editId);
         if (!ev) return;
+        editingEv = ev;
         document.getElementById('modal-title').textContent = '编辑日子';
         document.getElementById('f-id').value = ev.id;
         document.getElementById('f-title').value = ev.title;
@@ -3715,6 +3897,14 @@ img, video { max-width: 100%; height: auto; }
         ui.formColor = getAccent(ev.color).id;
         delBtn.classList.remove('hidden');
         posterBtn.classList.remove('hidden');
+        if (sharedHero && sharedTitle && sharedDays) {
+          const st = computeEventStatus(ev);
+          const acc = getAccent(ev.color);
+          sharedTitle.textContent = ev.title;
+          sharedDays.className = `ev-shared-days ${acc.num}`;
+          sharedDays.textContent = st.days === 0 && st.badge === '就是今天' ? '今天' : `${st.badge} ${st.days}${st.unit}`;
+          sharedHero.classList.remove('hidden');
+        }
       } else {
         document.getElementById('modal-title').textContent = '记一个日子';
         document.getElementById('f-id').value = '';
@@ -3727,13 +3917,98 @@ img, video { max-width: 100%; height: auto; }
         ui.formColor = 'terracotta';
         delBtn.classList.add('hidden');
         posterBtn.classList.add('hidden');
+        if (sharedHero) sharedHero.classList.add('hidden');
       }
       syncFormControls();
-      document.getElementById('event-modal').classList.remove('hidden');
+
+      const modal = document.getElementById('event-modal');
+      const panel = document.getElementById('event-modal-panel');
+      if (_evModalCloseTimer) { clearTimeout(_evModalCloseTimer); _evModalCloseTimer = null; }
+      if (_evModalRaf) { cancelAnimationFrame(_evModalRaf); _evModalRaf = 0; }
+
+      _evModalOriginEl = triggerEl || null;
+      _evModalOriginId = editingEv ? editingEv.id : '';
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      modal.classList.remove('hidden', 'ev-backdrop-closing');
+      panel.classList.remove('ev-panel-closing');
+
+      if (reduced) {
+        modal.classList.remove('ev-backdrop-pre');
+        panel.classList.remove('ev-panel-pre');
+        if (sharedTitle) sharedTitle.classList.remove('ev-shared-pre');
+        if (sharedDays) sharedDays.classList.remove('ev-shared-pre');
+      } else {
+        const hasSrc = computeModalFlipVars(panel, triggerEl);
+        if (hasSrc && editingEv && sharedTitle && sharedDays) {
+          const srcTitle = triggerEl.querySelector('.ev-card-title') || triggerEl.querySelector('h2');
+          const srcDays = triggerEl.querySelector('.ev-card-num') || triggerEl.querySelector('.hero-cal-num');
+          if (srcTitle) {
+            const stR = srcTitle.getBoundingClientRect();
+            const dtR = sharedTitle.getBoundingClientRect();
+            sharedTitle.style.setProperty('--sh-dx', `${Math.round(stR.left - dtR.left)}px`);
+            sharedTitle.style.setProperty('--sh-dy', `${Math.round(stR.top - dtR.top)}px`);
+            sharedTitle.style.setProperty('--sh-s', '0.92');
+            sharedTitle.classList.add('ev-shared-pre');
+          }
+          if (srcDays) {
+            const sdR = srcDays.getBoundingClientRect();
+            const ddR = sharedDays.getBoundingClientRect();
+            sharedDays.style.setProperty('--sh-dx', `${Math.round(sdR.right - ddR.right)}px`);
+            sharedDays.style.setProperty('--sh-dy', `${Math.round(sdR.top - ddR.top)}px`);
+            sharedDays.style.setProperty('--sh-s', '1.14');
+            sharedDays.classList.add('ev-shared-pre');
+          }
+        }
+        modal.classList.add('ev-backdrop-pre');
+        panel.classList.add('ev-panel-pre');
+        void panel.offsetWidth;
+        _evModalRaf = requestAnimationFrame(() => {
+          modal.classList.remove('ev-backdrop-pre');
+          panel.classList.remove('ev-panel-pre');
+          if (sharedTitle) sharedTitle.classList.remove('ev-shared-pre');
+          if (sharedDays) sharedDays.classList.remove('ev-shared-pre');
+          _evModalRaf = 0;
+        });
+      }
       syncBodyScrollLock();
     }
 
-    function closeModal() { document.getElementById('event-modal').classList.add('hidden'); syncBodyScrollLock(); }
+    function closeModal() {
+      const modal = document.getElementById('event-modal');
+      const panel = document.getElementById('event-modal-panel');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (_evModalCloseTimer) { clearTimeout(_evModalCloseTimer); _evModalCloseTimer = null; }
+      if (_evModalRaf) { cancelAnimationFrame(_evModalRaf); _evModalRaf = 0; }
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !panel) {
+        modal.classList.add('hidden');
+        modal.classList.remove('ev-backdrop-pre', 'ev-backdrop-closing');
+        if (panel) panel.classList.remove('ev-panel-pre', 'ev-panel-closing');
+        _evModalOriginEl = null;
+        _evModalOriginId = '';
+        syncBodyScrollLock();
+        return;
+      }
+      let backEl = (_evModalOriginEl && _evModalOriginEl.isConnected) ? _evModalOriginEl : null;
+      if (!backEl && _evModalOriginId) {
+        backEl = document.querySelector(`#events-grid [data-open-id="${CSS.escape ? CSS.escape(_evModalOriginId) : _evModalOriginId}"]`);
+      }
+      computeModalFlipVars(panel, backEl);
+      modal.classList.remove('ev-backdrop-pre');
+      panel.classList.remove('ev-panel-pre');
+      modal.classList.add('ev-backdrop-closing');
+      panel.classList.add('ev-panel-closing');
+      _evModalCloseTimer = setTimeout(() => {
+        _evModalCloseTimer = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('ev-backdrop-closing');
+        panel.classList.remove('ev-panel-closing');
+        _evModalOriginEl = null;
+        _evModalOriginId = '';
+        syncBodyScrollLock();
+      }, 220);
+    }
 
     // ==================== 页签切换（同页短路 + 去回流 + 瞬时回顶） ====================
     function switchTab(tab, force = false) {
@@ -6133,9 +6408,85 @@ img, video { max-width: 100%; height: auto; }
           : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7s-8.5-4.2-9.5-7Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.75"/></svg>';
       }
 
+      const rollState = {
+        rafId: 0,
+        prevVals: null
+      };
+
+      function cancelRollAnim() {
+        if (rollState.rafId) {
+          cancelAnimationFrame(rollState.rafId);
+          rollState.rafId = 0;
+        }
+      }
+
+      function fmtRollVal(cents, signed) {
+        if (ensureState().hideAmounts) return '****';
+        const n = Math.round(cents || 0);
+        if (signed && n > 0) return `+${formatCentsRaw(n)}`;
+        return formatCentsRaw(n);
+      }
+
+      function applyRollTransitions(container, nextVals, signedMap) {
+        cancelRollAnim();
+        if (ensureState().hideAmounts) {
+          // 隐藏金额状态绝不滚动、绝不保留明文缓存
+          rollState.prevVals = null;
+          return;
+        }
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const prev = rollState.prevVals;
+        rollState.prevVals = { ...nextVals };
+        if (!prev || reduced) return;
+
+        const targets = [];
+        Object.keys(nextVals).forEach(key => {
+          const from = prev[key];
+          const to = nextVals[key];
+          if (typeof from !== 'number' || typeof to !== 'number' || from === to) return;
+          const el = container.querySelector(`[data-sal-roll="${key}"]`);
+          if (!el) return;
+          targets.push({ el, from, to, signed: Boolean(signedMap[key]) });
+        });
+        if (!targets.length) return;
+
+        targets.forEach(t => {
+          t.el.textContent = fmtRollVal(t.from, t.signed);
+          t.el.classList.add('sal-rolling');
+        });
+
+        const DURATION_MS = 480;
+        const startTs = performance.now();
+        function step(now) {
+          if (ensureState().hideAmounts) {
+            rollState.rafId = 0;
+            rollState.prevVals = null;
+            targets.forEach(t => {
+              t.el.textContent = '****';
+              t.el.classList.remove('sal-rolling');
+            });
+            return;
+          }
+          const rawT = Math.min(1, Math.max(0, (now - startTs) / DURATION_MS));
+          const eased = 1 - Math.pow(1 - rawT, 3.2);
+          targets.forEach(t => {
+            const cur = rawT >= 1 ? t.to : Math.round(t.from + (t.to - t.from) * eased);
+            t.el.textContent = fmtRollVal(cur, t.signed);
+          });
+          if (rawT < 1) {
+            rollState.rafId = requestAnimationFrame(step);
+          } else {
+            rollState.rafId = 0;
+            targets.forEach(t => t.el.classList.remove('sal-rolling'));
+          }
+        }
+        rollState.rafId = requestAnimationFrame(step);
+      }
+
       function renderPage() {
         const body = document.getElementById('sal-page-body');
         if (!body) return;
+        cancelRollAnim();
         renderEyeIcon();
         const res = computeMonth(salUi.month);
         const cfg = res.cfg;
@@ -6153,13 +6504,15 @@ img, video { max-width: 100%; height: auto; }
           : `底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项`;
         const taxHeroBadge = ts.enabled ? '预计到手（税后）' : '预计应发（估算）';
         const taxHeroAmt = taxRes ? taxRes.netPayCents : res.grossCents;
+        const taxValCents = (taxRes && taxRes.monthTaxCents > 0) ? -taxRes.monthTaxCents : 0;
+        const dedValCents = res.deductionsTotalCents > 0 ? -res.deductionsTotalCents : 0;
         const taxRowSub = ts.enabled
           ? (taxRes && taxRes.beforeBaseline
             ? `起算月前不计（${taxRes.startMonth}月起）`
             : `累计计算 · ${taxRes && taxRes.appliedRatePct > 0 ? `${taxRes.appliedRatePct}%档` : '未达起征线'}`)
           : '未开启';
         const taxRowVal = ts.enabled
-          ? `<span class="sal-val ${taxRes && taxRes.monthTaxCents > 0 ? 'sal-neg' : ''}">${taxRes && taxRes.monthTaxCents > 0 ? fmtMoney(-taxRes.monthTaxCents) : fmtMoney(0)}</span>`
+          ? `<span data-sal-roll="tax" class="sal-roll-num sal-val ${taxRes && taxRes.monthTaxCents > 0 ? 'sal-neg' : ''}">${fmtMoney(taxValCents)}</span>`
           : `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">去开启</span>`;
 
         body.innerHTML = `
@@ -6188,7 +6541,7 @@ img, video { max-width: 100%; height: auto; }
               <span class="flex items-center justify-center flex-wrap gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
             </div>
             <div>
-              <p class="font-editorial sal-hero-amount tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(taxHeroAmt)}</p>
+              <p data-sal-roll="hero" class="sal-roll-num font-editorial sal-hero-amount tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(taxHeroAmt)}</p>
               <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-2 tabular-nums">${taxHeroSub}</p>
             </div>
             <div class="sal-att-grid pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
@@ -6217,11 +6570,11 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-group">
               <div class="ws-row">
                 <span class="ws-row-label">底薪<span class="ws-row-sub">加班折算基准 · 日薪 ${ensureState().hideAmounts ? '****' : `¥${(res.dayRateCentsExact / 100).toFixed(2)}`}</span></span>
-                <span class="sal-val">${fmtMoney(cfg.baseSalaryCents)}</span>
+                <span data-sal-roll="base" class="sal-roll-num sal-val">${fmtMoney(cfg.baseSalaryCents)}</span>
               </div>
               <button type="button" class="sal-row-btn" data-sal-sheet="overtime">
                 <span class="ws-row-label">加班费<span class="ws-row-sub">${formatHours(res.ot15Hours + res.ot2Hours + res.ot3Hours)} · 1.5 / 2 / 3 倍分项</span></span>
-                <span class="flex items-center"><span class="sal-val sal-pos">${fmtMoney(res.overtimeTotalCents, true)}</span><span class="sal-chev">›</span></span>
+                <span class="flex items-center"><span data-sal-roll="overtime" class="sal-roll-num sal-val sal-pos">${fmtMoney(res.overtimeTotalCents, true)}</span><span class="sal-chev">›</span></span>
               </button>
             </div>
           </div>
@@ -6231,7 +6584,7 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-group">
               <button type="button" class="sal-row-btn" data-sal-sheet="allowances">
                 <span class="ws-row-label">固定津贴与绩效<span class="ws-row-sub">${res.allowanceDetail.length} 项${hasZeroedFullAtt ? ' · 全勤已归零' : ''}</span></span>
-                <span class="flex items-center"><span class="sal-val">${fmtMoney(res.allowanceTotalCents)}</span><span class="sal-chev">›</span></span>
+                <span class="flex items-center"><span data-sal-roll="allowances" class="sal-roll-num sal-val">${fmtMoney(res.allowanceTotalCents)}</span><span class="sal-chev">›</span></span>
               </button>
             </div>
           </div>
@@ -6241,11 +6594,11 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-group">
               <div class="ws-row">
                 <span class="ws-row-label">夜班补贴<span class="ws-row-sub">含夜班/夜早 ${res.nightDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.nightAllowanceCents)}</span></span>
-                <span class="sal-val">${fmtMoney(res.nightSubCents)}</span>
+                <span data-sal-roll="nightSub" class="sal-roll-num sal-val">${fmtMoney(res.nightSubCents)}</span>
               </div>
               <div class="ws-row">
                 <span class="ws-row-label">上班补贴<span class="ws-row-sub">${res.workDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.workAllowanceCents)}</span></span>
-                <span class="sal-val">${fmtMoney(res.workSubCents)}</span>
+                <span data-sal-roll="workSub" class="sal-roll-num sal-val">${fmtMoney(res.workSubCents)}</span>
               </div>
             </div>
           </div>
@@ -6256,7 +6609,7 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-group">
               <div class="ws-row">
                 <span class="ws-row-label">自定假扣款<span class="ws-row-sub">${res.leaveDays} 天 × 基数÷${cfg.paidDaysPerMonth}${res.fullAttDisqualified ? ' · ≥2天全勤归零' : ' · ≤1天保留全勤'}</span></span>
-                <span class="sal-val sal-neg">${fmtMoney(-res.leaveDeductionCents)}</span>
+                <span data-sal-roll="leaveDed" class="sal-roll-num sal-val sal-neg">${fmtMoney(-res.leaveDeductionCents)}</span>
               </div>
             </div>
           </div>` : ''}
@@ -6266,7 +6619,7 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-group">
               <button type="button" class="sal-row-btn" data-sal-sheet="deductions">
                 <span class="ws-row-label">手动扣除项<span class="ws-row-sub">${res.deductionDetail.map(d => escapeHtml(d.name)).join(' / ') || '暂未设置'}</span></span>
-                <span class="flex items-center"><span class="sal-val ${res.deductionsTotalCents > 0 ? 'sal-neg' : ''}">${res.deductionsTotalCents > 0 ? fmtMoney(-res.deductionsTotalCents) : fmtMoney(0)}</span><span class="sal-chev">›</span></span>
+                <span class="flex items-center"><span data-sal-roll="deductions" class="sal-roll-num sal-val ${res.deductionsTotalCents > 0 ? 'sal-neg' : ''}">${fmtMoney(dedValCents)}</span><span class="sal-chev">›</span></span>
               </button>
               <button type="button" class="sal-row-btn" data-sal-sheet="tax">
                 <span class="ws-row-label">个人所得税<span class="ws-row-sub">${escapeHtml(taxRowSub)}</span></span>
@@ -6284,6 +6637,19 @@ img, video { max-width: 100%; height: auto; }
 
           <p class="text-center font-mono text-[10.5px] text-[#968D83] leading-relaxed px-2">${ts.enabled ? '预计到手与个税为估算，以公司工资条与个税 App 为准。' : '预计应发为估算，以公司工资条为准（月度一次性舍入，逐日展示或有 ±0.01–0.05 元尾差）。'}</p>
         `;
+
+        const rollVals = {
+          hero: Math.round(taxHeroAmt || 0),
+          base: Math.round(cfg.baseSalaryCents || 0),
+          overtime: Math.round(res.overtimeTotalCents || 0),
+          allowances: Math.round(res.allowanceTotalCents || 0),
+          nightSub: Math.round(res.nightSubCents || 0),
+          workSub: Math.round(res.workSubCents || 0),
+          leaveDed: res.leaveDays > 0 ? -Math.round(res.leaveDeductionCents || 0) : 0,
+          deductions: Math.round(dedValCents || 0),
+          tax: Math.round(taxValCents || 0)
+        };
+        applyRollTransitions(body, rollVals, { overtime: true });
       }
 
       function renderSheet() {
@@ -6842,6 +7208,8 @@ img, video { max-width: 100%; height: auto; }
       }
 
       function clear() {
+        cancelRollAnim();
+        rollState.prevVals = null;
         state = null;
         salUi.open = false;
         salUi.sheet = null;
@@ -6859,6 +7227,8 @@ img, video { max-width: 100%; height: auto; }
       }
 
       function open(initialMonth) {
+        cancelRollAnim();
+        rollState.prevVals = null;
         salUi.open = true;
         if (initialMonth && isValidMonth(initialMonth)) salUi.month = initialMonth;
         renderPage();
@@ -6867,6 +7237,8 @@ img, video { max-width: 100%; height: auto; }
       }
 
       function close() {
+        cancelRollAnim();
+        rollState.prevVals = null;
         closeScopeModal();
         closeSheet();
         salUi.open = false;
@@ -7216,6 +7588,10 @@ img, video { max-width: 100%; height: auto; }
 
       document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true));
+      const settingsThemeSw = document.getElementById('settings-theme-switch');
+      if (settingsThemeSw) {
+        settingsThemeSw.addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true));
+      }
       document.getElementById('open-add-btn').addEventListener('click', () => openModal());
       document.getElementById('close-modal-btn').addEventListener('click', closeModal);
       document.getElementById('f-cancel-btn').addEventListener('click', closeModal);
@@ -7299,7 +7675,7 @@ img, video { max-width: 100%; height: auto; }
       ['events-grid', 'archived-body', 'milestone-body', 'cal-day-list', 'timeline-list'].forEach(id => {
         document.getElementById(id).addEventListener('click', e => {
           const el = e.target.closest('[data-open-id]');
-          if (el) openModal(el.dataset.openId);
+          if (el) openModal(el.dataset.openId, null, el);
         });
       });
       document.getElementById('cal-grid').addEventListener('click', e => {

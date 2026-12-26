@@ -3,7 +3,8 @@
 改本项目前必读。维护者：第二个 Muse 号（专职 PWA），用户称呼「老大」。
 
 （实测税务数字已脱敏）
-- 公开仓 YRSS-coder/PWA-DAY、缓存 v45（README 缓存版本已同步为 v45），GitHub Pages 部署，待验收推送（2026-12-23）。
+- 公开仓 YRSS-coder/PWA-DAY、缓存 v46（README 缓存版本已同步为 v46），GitHub Pages 部署，待验收推送（2026-12-23）。
+- v46 三项动效改动（无毛玻璃）：纯 `transform`/`opacity`、零 `transition:all`、无宽/高/位移属性动画、尊重 `prefers-reduced-motion`——（1）工资数字滚动：切换月份/参数变化时 Hero 预计到手及主要金额数字 480ms 缓出递增/递减过渡，可中断不排队，隐藏金额状态绝不滚动、绝不露明文或保留明文缓存；（2）纪念日卡共享展开：主页点击纪念日卡通过轻量 FLIP（`transform`/`opacity`）连续展开为详情/编辑面板并附共享标题与天数过渡，关闭沿原路收回，可中断不排队，折叠 6 张、进度条、深浅色不受影响；（3）主题开关苹果款：设置页新增 Apple 原生「外观 · 深色模式」分组与 `.ios-switch` 开关（圆钮 `transform` 弹性滑动、渐变轨道 `::before` `opacity` 过渡、点按反馈），保持 `days_glass_v1_theme` 与既有主题切换逻辑不变。
 - v45 三项动效质感改动（无毛玻璃）：纯 `transform`/`opacity`、零 `transition:all`、无宽/高/位移属性动画、尊重 `prefers-reduced-motion`——（1）班表单日面板方向揭幕：按被点格子在屏幕的坐标与上下半区计算滑入方向与缩放原点，关闭沿原路退回，可中断连点不排队；（2）倒计时进度条：主页纪念日卡底部新增 3px 细轨道（`scaleX` 渲染），支持每年循环周期进度、一次性未来事件今年起点线性估算、已过事件满格低饱和灰及正数纪念里程碑进度，折叠 6 张逻辑不变；（3）保存成功通知岛：升级 `#toast-box` 为顶部居中流体胶囊通知岛，单实例可中断不排队、自动弹性滑入收回，保留现有 `showToast` 调用点并防御性掩码 `¥` 金额不泄露。
 - v44 全审问题修复（无毛玻璃）：按 `audit-v43.md` 完成 P2×6 与 P3 可修项修复——工资参数预览跟随脱敏开关隐藏（`#sal-cfg-preview` 与 `updateSettingsPreview`）、津贴编辑行增加「全勤」胶囊开关切换 `isFullAttendance`、调休异常横幅显示前 1–2 个具体日期、导入前快照在无工资数据时存 `null` 且下载含工资应急快照增加敏感提醒、`computeMonth` 支持传入共享 `ctx` 索引避免累计预扣循环重复构建、批量改班点选改为局部更新格子与批量栏（取消时无损恢复微标）；清理死代码 `resolveAutoEarlyKind`、空毛玻璃 CSS 残留（`--tw-backdrop-*`/`.backdrop-blur-*`/`.transition` 中 `backdrop-filter`）、`manifest.json` 主题色同步 `#F5F2EC` 与文案空格、开屏 `.splash-overlay` 同步 `#F5F2EC`/`#000000`、修正 `pendingSave` 注释、`parseMoneyInput` 支持剔除千分位逗号、清除数据流程避免重复渲染存储条；保留 P3-6 旧字段兼容与法定节假日注释不动。
 - v43 清除全部数据按钮（无毛玻璃）：设置页 `#clear-all-btn` 由「清除全部纪念日」改为「清除全部数据」，确认弹窗明确将清除纪念日、班表、工资（含个税设置）及全部本地设置与副本、不可恢复、建议先备份；确认后清除全部 `days_glass` 前缀 `localStorage` key（含主数据、班表、工资、各自损坏副本、导入前快照、备份时间、折叠状态、节日开关、主题）及 `sessionStorage` 开屏已播标记（不触碰 Service Worker 缓存），并兜底扫描清理残留 `days_glass` 前缀 key；暴露 `WorkSchedule.clear()` / `Salary.clear()` 重置内存状态与 UI，重新渲染恢复初始状态且不报错。
