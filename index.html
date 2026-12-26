@@ -1700,7 +1700,7 @@ img, video { max-width: 100%; height: auto; }
     .ios-switch:active::after { transform: translate3d(0, 0, 0) scale(1.08, 0.94); }
     .ios-switch.is-on:active::after { transform: translate3d(20px, 0, 0) scale(1.08, 0.94); }
 
-    /* ==================== v47 时间轴弧形焦点画廊 + 主页堆叠换卡（纯 transform/opacity，实色边框，无毛玻璃） ==================== */
+    /* ==================== v47 时间轴节日画廊 + 主页堆叠换卡（纯 transform/opacity，实色边框，无毛玻璃） ==================== */
     .tl-arc-wrap {
       display: flex;
       flex-direction: column;
@@ -2164,10 +2164,10 @@ img, video { max-width: 100%; height: auto; }
         </div>
       </div>
 
-      <!-- 时间轴弧形焦点画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
-      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="时间轴弧形焦点画廊">
+      <!-- 时间轴节日画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
+      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="节日画廊">
         <div class="tl-arc-head">
-          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">弧形焦点画廊</h2>
+          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">节日画廊</h2>
           <span id="tl-arc-counter" class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">1 / 1</span>
         </div>
         <div id="tl-arc-stage" class="tl-arc-stage"></div>
@@ -2530,7 +2530,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="toast-island-host" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v47'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v48'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -4001,7 +4001,7 @@ img, video { max-width: 100%; height: auto; }
       renderCalendarDayList();
     }
 
-    // ==================== v47 时间轴弧形焦点画廊（原生零依赖、纯 transform/opacity） ====================
+    // ==================== v47 时间轴节日画廊（原生零依赖、纯 transform/opacity） ====================
     const _tlArc = {
       items: [],
       pos: 0,
@@ -5565,10 +5565,10 @@ img, video { max-width: 100%; height: auto; }
         if (!isConfigured()) {
           if (!wsUi.draft) initDraft();
           root.innerHTML = `
-            <!-- 时间轴弧形焦点画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
-      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="时间轴弧形焦点画廊">
+            <!-- 时间轴节日画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
+      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="节日画廊">
         <div class="tl-arc-head">
-          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">弧形焦点画廊</h2>
+          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">节日画廊</h2>
           <span id="tl-arc-counter" class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">1 / 1</span>
         </div>
         <div id="tl-arc-stage" class="tl-arc-stage"></div>
