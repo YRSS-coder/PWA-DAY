@@ -241,7 +241,7 @@ img, video { max-width: 100%; height: auto; }
     .r-sheet { border-radius: var(--r-hero) var(--r-hero) 0 0; }
     @media (min-width: 640px) { .r-sheet { border-radius: var(--r-hero); } }
     @supports (corner-shape: squircle) {
-      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input { corner-shape: squircle; }
+      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
     }
 
     /* 滚动区卡片：零 backdrop-filter，半透明渐变 + 顶部高光边，消除滚动与按压重绘 */
@@ -749,6 +749,148 @@ img, video { max-width: 100%; height: auto; }
     .dark .ws-chev-btn { background: rgba(255,255,255,.08); }
     .ws-today-btn { border: 0; background: transparent; color: var(--accent-terra); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 2px; white-space: nowrap; flex-shrink: 0; }
 
+    /* ==================== 工资（Salary）全屏二级页与抽屉 ==================== */
+    .sal-page {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(200, 85, 46, 0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.05) 0%, transparent 60%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+    }
+    .sal-page.hidden { display: none; }
+    .dark .sal-page {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(224, 113, 72, 0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.06) 0%, transparent 60%);
+    }
+    .sal-page-inner {
+      width: 100%;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 18px 14px calc(2.5rem + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) { .sal-page-inner { padding: 24px 20px 48px; gap: 20px; } }
+    .sal-back-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 34px; padding: 0 10px 0 6px;
+      border-radius: 9999px; border: 0;
+      background: var(--bg-recessed); color: var(--accent-terra);
+      font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .dark .sal-back-btn { background: rgba(255,255,255,.08); }
+    .sal-icon-btn {
+      width: 34px; height: 34px; border-radius: 9999px; border: 0;
+      background: var(--bg-recessed); color: var(--ink-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .dark .sal-icon-btn { background: rgba(255,255,255,.08); }
+    .sal-entry-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent-terra-soft); color: var(--accent-terra);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-family: "New York", Georgia, serif; font-size: 18px; font-weight: 700;
+    }
+    .sal-section-title {
+      font-size: 12px; font-weight: 600; color: var(--ink-secondary);
+      padding: 0 12px; letter-spacing: 0.02em;
+    }
+    .sal-row-btn {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; min-height: 58px;
+      color: var(--ink-primary); transition: background-color 0.12s ease;
+    }
+    .sal-row-btn:active { background-color: rgba(120,113,108,0.10); }
+    .sal-row-btn + .sal-row-btn, .sal-row-btn + .ws-row, .ws-row + .sal-row-btn {
+      border-top: 0.5px solid var(--border-hairline);
+      margin-left: 16px; padding-left: 0; width: calc(100% - 16px);
+    }
+    .sal-val { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sal-chev { color: var(--ink-muted); font-size: 16px; line-height: 1; margin-left: 4px; flex-shrink: 0; }
+    .sal-neg { color: #B91C1C; }
+    .dark .sal-neg { color: #FCA5A5; }
+    .sal-pos { color: #3F6149; }
+    .dark .sal-pos { color: #86B394; }
+    .sal-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 9999px;
+      font-size: 10px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+    }
+    .sal-badge-stat { background: rgba(200,85,46,0.12); color: #B8421E; }
+    .dark .sal-badge-stat { background: rgba(224,113,72,0.22); color: #F0916D; }
+    .sal-badge-wknd { background: rgba(184,129,42,0.14); color: #9E6B1E; }
+    .dark .sal-badge-wknd { background: rgba(226,176,94,0.20); color: #ECC072; }
+    .sal-badge-work { background: rgba(70,95,117,0.12); color: #3F566B; }
+    .dark .sal-badge-work { background: rgba(122,155,184,0.20); color: #A4C1DA; }
+    .sal-badge-zero { background: rgba(185,28,28,0.10); color: #B91C1C; }
+    .dark .sal-badge-zero { background: rgba(248,113,113,0.16); color: #FCA5A5; }
+    .sal-num-input {
+      width: 112px; border: 0; background: rgba(120,113,108,0.14);
+      color: var(--ink-primary); font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px; font-weight: 600; text-align: right;
+      padding: 8px 10px; border-radius: 10px; font-variant-numeric: tabular-nums;
+    }
+    .dark .sal-num-input { background: rgba(255,255,255,0.10); }
+    .sal-name-input {
+      flex: 1 1 auto; min-width: 0; border: 0; background: rgba(120,113,108,0.12);
+      color: var(--ink-primary); font-size: 14.5px; font-weight: 500;
+      padding: 8px 10px; border-radius: 10px;
+    }
+    .dark .sal-name-input { background: rgba(255,255,255,0.09); }
+    .sal-del-btn {
+      width: 28px; height: 28px; border-radius: 9999px; border: 0; flex-shrink: 0;
+      background: rgba(185,28,28,0.10); color: #B91C1C; font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .dark .sal-del-btn { background: rgba(248,113,113,0.16); color: #FCA5A5; }
+    .sal-day-row {
+      border-radius: 16px; background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline); overflow: hidden;
+    }
+    .dark .sal-day-row { background: rgba(255,255,255,0.04); }
+    .sal-day-head {
+      width: 100%; border: 0; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 13px; text-align: left; color: var(--ink-primary);
+    }
+    .sal-day-formula {
+      padding: 0 13px 11px; font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; line-height: 1.55; color: var(--ink-secondary);
+      border-top: 0.5px dashed var(--border-hairline); padding-top: 8px;
+    }
+    .sal-preview {
+      border-radius: 16px; padding: 11px 14px;
+      background: var(--accent-terra-soft); color: var(--ink-primary);
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; line-height: 1.6; font-variant-numeric: tabular-nums;
+    }
+    .sal-att-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .sal-att-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 10px 4px; border-radius: 16px;
+    }
+    .sal-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .sal-filter-btn {
+      border: 1px solid var(--border-hairline); background: var(--bg-recessed);
+      color: var(--ink-secondary); padding: 6px 12px; border-radius: 9999px;
+      font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .sal-filter-btn.sal-on {
+      background: #1C1917; color: #F6F2EA; border-color: #1C1917;
+    }
+    .dark .sal-filter-btn.sal-on {
+      background: #F5F0E8; color: #13110F; border-color: #F5F0E8;
+    }
+
     .app-icon-img {
       width: 100%;
       height: 100%;
@@ -1063,14 +1205,15 @@ img, video { max-width: 100%; height: auto; }
           </div>
 
           <div class="space-y-2.5 mt-auto pt-1">
-            <button id="icloud-backup-btn" type="button" class="btn-primary w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">备份到 iCloud 云盘</button>
+            <button id="icloud-backup-btn" type="button" class="btn-primary w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">备份到 iCloud 云盘（不含工资）</button>
             <div class="ws-form-2col">
               <label class="btn-terra py-2.5 px-3 rounded-full text-center text-xs font-semibold cursor-pointer">
                 <input id="import-json-input" type="file" accept=".json" class="hidden" />
                 从 iCloud 恢复
               </label>
-              <button id="export-json-btn" type="button" class="btn-paper py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">下载 JSON 文件</button>
+              <button id="export-json-btn" type="button" class="btn-paper py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">下载 JSON（不含工资）</button>
             </div>
+            <button id="full-backup-salary-btn" type="button" class="btn-paper w-full py-2 px-3 rounded-full text-[11px] font-medium cursor-pointer">含工资完整备份（敏感）</button>
           </div>
         </div>
 
@@ -1286,6 +1429,58 @@ img, video { max-width: 100%; height: auto; }
         <button id="ws-drawer-close" type="button" aria-label="关闭单日面板" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer">✕</button>
       </div>
       <div id="ws-drawer-body" class="px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-3.5 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 工资：全屏二级页 ==================== -->
+  <div id="salary-page" role="dialog" aria-modal="true" aria-label="工资估算" class="hidden sal-page">
+    <header class="sticky top-0 z-10 bento-header">
+      <div class="max-w-2xl mx-auto px-3.5 sm:px-5 h-14 flex items-center justify-between gap-2">
+        <button id="sal-back-btn" type="button" class="sal-back-btn" aria-label="返回班表">
+          <span style="font-size:20px;line-height:1">‹</span>
+          <span>班表</span>
+        </button>
+        <h2 class="font-editorial text-[17px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">工资估算</h2>
+        <div class="flex items-center gap-1.5">
+          <button id="sal-eye-btn" type="button" class="sal-icon-btn" aria-label="隐藏或显示金额" title="隐藏/显示金额"></button>
+          <button id="sal-gear-btn" type="button" class="sal-icon-btn" aria-label="工资参数设置" title="工资设置">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.8v2.1M12 18.1v2.1M4.9 7.9l1.8 1M17.3 15.1l1.8 1M4.9 16.1l1.8-1M17.3 8.9l1.8-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div id="sal-page-body" class="sal-page-inner"></div>
+  </div>
+
+  <!-- ==================== 工资：通用底部编辑/明细抽屉 ==================== -->
+  <div id="sal-sheet" role="dialog" aria-modal="true" aria-label="工资抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+      </div>
+      <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="sal-sheet-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8] truncate">工资详情</h3>
+          <p id="sal-sheet-sub" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5 truncate"></p>
+        </div>
+        <button id="sal-sheet-close" type="button" aria-label="关闭抽屉" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="sal-sheet-body" class="px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-3.5 max-h-[78vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 工资：保存生效范围选择弹窗 ==================== -->
+  <div id="sal-scope-modal" role="dialog" aria-modal="true" aria-label="选择生效范围" class="hidden fixed inset-0 z-50 bg-[#13110F]/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-enter editorial-modal r-card w-full max-w-xs p-5 space-y-3.5">
+      <div class="space-y-1">
+        <h3 class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">选择参数生效范围</h3>
+        <p id="sal-scope-desc" class="text-xs text-[#6B635B] dark:text-[#B5ACA2] leading-relaxed">前面月份永不改动。</p>
+      </div>
+      <div class="space-y-2">
+        <button id="sal-scope-only" type="button" class="ws-save-btn" style="height:46px;font-size:14.5px">仅本月</button>
+        <button id="sal-scope-from" type="button" class="btn-terra w-full py-2.5 px-3 rounded-2xl text-sm font-semibold cursor-pointer">本月及以后月份</button>
+        <button id="sal-scope-cancel" type="button" class="btn-paper w-full py-2 px-3 rounded-full text-xs font-medium cursor-pointer">取消</button>
+      </div>
     </div>
   </div>
 
@@ -1870,7 +2065,7 @@ img, video { max-width: 100%; height: auto; }
     }
 
     function syncBodyScrollLock() {
-      const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal', 'ws-day-drawer'];
+      const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal', 'ws-day-drawer', 'salary-page', 'sal-sheet', 'sal-scope-modal'];
       const anyOpen = modalIds.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -2531,14 +2726,18 @@ img, video { max-width: 100%; height: auto; }
         bytes = JSON.stringify(events).length;
       }
       const wsBytes = (typeof WorkSchedule !== 'undefined' && WorkSchedule.getRawBytes) ? WorkSchedule.getRawBytes() : 0;
-      const totalBytes = bytes + wsBytes;
+      const salBytes = (typeof Salary !== 'undefined' && Salary.getRawBytes) ? Salary.getRawBytes() : 0;
+      const totalBytes = bytes + wsBytes + salBytes;
       const kb = (totalBytes / 1024).toFixed(2);
       const maxBytes = 5 * 1024 * 1024;
       const pct = Math.min(100, Math.max(2, (totalBytes / maxBytes) * 100));
       textEl.textContent = `${kb} KB / 5 MB`;
       barEl.style.width = `${pct.toFixed(2)}%`;
-      const wsLabel = wsBytes > 0 ? ` · 含班表 ${(wsBytes / 1024).toFixed(2)} KB` : '';
-      countEl.textContent = `已保存 ${events.length} 条Personal ShiftCal${wsLabel}`;
+      const extraParts = [];
+      if (wsBytes > 0) extraParts.push(`班表 ${(wsBytes / 1024).toFixed(2)} KB`);
+      if (salBytes > 0) extraParts.push(`工资 ${(salBytes / 1024).toFixed(2)} KB`);
+      const extraLabel = extraParts.length ? ` · 含${extraParts.join('、')}` : '';
+      countEl.textContent = `已保存 ${events.length} 条Personal ShiftCal${extraLabel}`;
       if (tsEl) {
         let lastTs = '';
         try { lastTs = localStorage.getItem(BACKUP_TS_KEY) || ''; } catch (e) {}
@@ -2555,6 +2754,8 @@ img, video { max-width: 100%; height: auto; }
         if (preImport) return { label: '导入前快照', key: PRE_IMPORT_SNAPSHOT_KEY, data: preImport, fname: `DaysGlass_pre_import_snapshot_${todayYmd()}.json` };
         const schedCorrupt = localStorage.getItem('days_glass_v1_schedule_corrupt');
         if (schedCorrupt) return { label: '班表损坏原始副本', key: 'days_glass_v1_schedule_corrupt', data: schedCorrupt, fname: `DaysGlass_schedule_corrupt_${todayYmd()}.json` };
+        const salCorrupt = localStorage.getItem('days_glass_v1_salary_corrupt');
+        if (salCorrupt) return { label: '工资损坏原始副本', key: 'days_glass_v1_salary_corrupt', data: salCorrupt, fname: `DaysGlass_salary_corrupt_${todayYmd()}.json` };
       } catch (e) {}
       return null;
     }
@@ -2567,9 +2768,13 @@ img, video { max-width: 100%; height: auto; }
       if (snap) btn.textContent = `下载本地应急快照（${snap.label}）`;
     }
 
-    function buildBackupPayload() {
+    function buildBackupPayload(includeSalary = false) {
       const workSchedule = (typeof WorkSchedule !== 'undefined' && WorkSchedule.exportData) ? WorkSchedule.exportData() : null;
-      return JSON.stringify({ app: 'Days Glass', version: 2, exportedAt: new Date().toISOString(), events, workSchedule }, null, 2);
+      const payload = { app: 'Days Glass', version: 3, exportedAt: new Date().toISOString(), events, workSchedule };
+      if (includeSalary && typeof Salary !== 'undefined' && Salary.exportData) {
+        payload.salary = Salary.exportData();
+      }
+      return JSON.stringify(payload, null, 2);
     }
 
     function downloadBlob(blob, filename) {
@@ -2583,19 +2788,25 @@ img, video { max-width: 100%; height: auto; }
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    async function triggerICloudBackup() {
-      const payload = buildBackupPayload();
-      const fname = `DaysGlass_iCloud_Backup_${todayYmd()}.json`;
+    async function triggerICloudBackup(includeSalary = false) {
+      const payload = buildBackupPayload(includeSalary);
+      const fname = includeSalary
+        ? `DaysGlass_FullBackup_WithSalary_${todayYmd()}.json`
+        : `DaysGlass_iCloud_Backup_${todayYmd()}.json`;
       const blob = new Blob([payload], { type: 'application/json' });
       const nowLabel = `${todayYmd()} ${new Date().toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' })}`;
 
       try {
         const file = new File([blob], fname, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'Days Glass iCloud 备份', text: '请选择「存储到文件」并保存到 iCloud 云盘' });
-          try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（系统分享）`); } catch (e) {}
+          await navigator.share({
+            files: [file],
+            title: includeSalary ? 'Days Glass 完整备份（含工资）' : 'Days Glass iCloud 备份',
+            text: includeSalary ? '敏感提醒：此备份含明文工资数据，请妥善保存' : '请选择「存储到文件」并保存到 iCloud 云盘'
+          });
+          try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（系统分享${includeSalary ? '·含工资' : ''}）`); } catch (e) {}
           renderStorageMeter();
-          showToast('已调起 iCloud 存储面板');
+          showToast(includeSalary ? '已调起分享（含工资敏感备份）' : '已调起 iCloud 存储面板');
           return;
         }
       } catch (err) {
@@ -2603,9 +2814,9 @@ img, video { max-width: 100%; height: auto; }
       }
 
       downloadBlob(blob, fname);
-      try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（本地下载）`); } catch (e) {}
+      try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（本地下载${includeSalary ? '·含工资' : ''}）`); } catch (e) {}
       renderStorageMeter();
-      showToast('已下载备份文件，请手动存至 iCloud 云盘');
+      showToast(includeSalary ? '已下载完整备份（含工资，请妥善保管）' : '已下载备份文件，请手动存至 iCloud 云盘');
     }
 
     async function refreshAppCache() {
@@ -2658,7 +2869,7 @@ img, video { max-width: 100%; height: auto; }
 
         if ('caches' in window) {
           const keys = await caches.keys();
-          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v27';
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v28';
           const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
@@ -3353,7 +3564,17 @@ img, video { max-width: 100%; height: auto; }
                 <p class="text-[13px] text-[#6B635B] dark:text-[#B5ACA2]">已预填：按月轮换 · 本月夜班 · 08:30 / 20:30</p>
               </div>
               ${buildSettingsFormHtml(true)}
-            </div>`;
+            </div>
+            <button type="button" data-sal-open="1" class="bento-card r-card w-full p-5 sm:p-6 flex items-center justify-between gap-3 text-left active:scale-[0.99] cursor-pointer">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="sal-entry-icon">¥</span>
+                <div class="min-w-0">
+                  <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">工资估算</h3>
+                  <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate mt-0.5">启用班表后自动按月算薪 · 可先预览配置</p>
+                </div>
+              </div>
+              <span class="text-[#968D83] text-xl leading-none shrink-0">›</span>
+            </button>`;
           return;
         }
 
@@ -3450,7 +3671,18 @@ img, video { max-width: 100%; height: auto; }
               <button type="button" data-ws-toggle-settings="1" class="btn-paper px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">${wsUi.settingsOpen ? '收起 ⌃' : '调整 ⌄'}</button>
             </div>
             ${wsUi.settingsOpen ? `<div class="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08]">${buildSettingsFormHtml(false)}</div>` : ''}
-          </div>`;
+          </div>
+
+          <button type="button" data-sal-open="1" class="bento-card r-card w-full p-5 sm:p-6 flex items-center justify-between gap-3 text-left active:scale-[0.99] cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="sal-entry-icon">¥</span>
+              <div class="min-w-0">
+                <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">工资估算</h3>
+                <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate mt-0.5">按班表自动算预计应发 · 逐日明细可核对</p>
+              </div>
+            </div>
+            <span class="text-[#968D83] text-xl leading-none shrink-0">›</span>
+          </button>`;
       }
 
       function getEventsOnDate(ymd) {
@@ -3571,6 +3803,11 @@ img, video { max-width: 100%; height: auto; }
           root.addEventListener('click', e => {
             const cell = e.target.closest('[data-ymd]');
             if (cell) { openDayDrawer(cell.dataset.ymd); return; }
+
+            if (e.target.closest('[data-sal-open]')) {
+              if (typeof Salary !== 'undefined' && Salary.open) Salary.open(wsUi.month);
+              return;
+            }
 
             const nav = e.target.closest('[data-ws-nav]');
             if (nav) {
@@ -3708,6 +3945,1126 @@ img, video { max-width: 100%; height: auto; }
       };
     })();
 
+    // ==================== 工资（Salary）隔离算薪引擎与界面 ====================
+    const Salary = (function () {
+      const KEY = 'days_glass_v1_salary';
+      const CORRUPT_KEY = 'days_glass_v1_salary_corrupt';
+      const MONTH_RE = /^\d{4}-\d{2}$/;
+      const MONEY_RE = /^\d+(\.\d{1,2})?$/;
+      const MAX_CENTS = 999999999; // 9,999,999.99
+
+      // 全年13天法定真节假日（3倍工资）清单：待官方核对
+      // 2026 参考国办发明电〔2025〕7号；2027 参考国办发明电〔2026〕10号及公历4/5清明
+      const STATUTORY_3X_2026_2027 = [
+        // 2026（13天）
+        '2026-01-01',
+        '2026-02-16', '2026-02-17', '2026-02-18', '2026-02-19',
+        '2026-04-05',
+        '2026-05-01', '2026-05-02',
+        '2026-06-19',
+        '2026-09-25',
+        '2026-10-01', '2026-10-02', '2026-10-03',
+        // 2027（13天）
+        '2027-01-01',
+        '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08',
+        '2027-04-05',
+        '2027-05-01', '2027-05-02',
+        '2027-06-09',
+        '2027-09-15',
+        '2027-10-01', '2027-10-02', '2027-10-03'
+      ];
+      const STATUTORY_3X_SET = new Set(STATUTORY_3X_2026_2027);
+      let _restRangeSet = null;
+      let _workdaySet = null;
+
+      function ensureDayAttrSets() {
+        if (_restRangeSet && _workdaySet) return;
+        _restRangeSet = new Set();
+        _workdaySet = new Set();
+        if (typeof STATUTORY_REST_RANGES !== 'undefined' && Array.isArray(STATUTORY_REST_RANGES)) {
+          STATUTORY_REST_RANGES.forEach(r => {
+            const endMs = parseYmd(r.end);
+            for (let ms = parseYmd(r.start); ms <= endMs; ms += 86400000) {
+              _restRangeSet.add(formatUtcYmd(ms));
+            }
+          });
+        }
+        if (typeof STATUTORY_WORKDAYS !== 'undefined' && Array.isArray(STATUTORY_WORKDAYS)) {
+          STATUTORY_WORKDAYS.forEach(w => _workdaySet.add(w.date));
+        }
+      }
+
+      // 倍率判定按开始日属性：法定3倍 > 调休补班(平日1.5倍) > 调休休息/周末(2倍) > 平日(1.5倍)
+      function getDayAttr(ymd) {
+        ensureDayAttrSets();
+        if (STATUTORY_3X_SET.has(ymd)) return 'statutory';
+        if (_workdaySet.has(ymd)) return 'weekday';
+        if (_restRangeSet.has(ymd)) return 'weekend';
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+        return (dow === 0 || dow === 6) ? 'weekend' : 'weekday';
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function isValidMonth(s) {
+        if (typeof s !== 'string' || !MONTH_RE.test(s)) return false;
+        const m = Number(s.slice(5, 7));
+        return m >= 1 && m <= 12;
+      }
+
+      function createDefaultConfig(effectiveFrom = '2026-01') {
+        return {
+          effectiveFrom,
+          baseSalaryCents: 266000,
+          paidDaysPerMonth: 21.75,
+          standardDailyHours: 8,
+          weekdayOtHours: { day: 3, night: 3, early: 0 },
+          fullDayHours: { day: 12, night: 12, early: 9 },
+          multipliers: { weekday: 1.5, weekend: 2, statutory: 3 },
+          nightAllowanceCents: 1500,
+          workAllowanceCents: 1000,
+          leaveBaseCents: 600000,
+          fullAttendanceLeaveThreshold: 2,
+          allowances: [
+            { id: 'alw_skill', name: '技能津贴', amountCents: 124000, isFullAttendance: false },
+            { id: 'alw_pos', name: '职位补贴', amountCents: 40000, isFullAttendance: false },
+            { id: 'alw_post_perf', name: '岗位绩效', amountCents: 100000, isFullAttendance: false },
+            { id: 'alw_work_perf', name: '工作绩效', amountCents: 50000, isFullAttendance: false },
+            { id: 'alw_edu', name: '学历补贴', amountCents: 20000, isFullAttendance: false },
+            { id: 'alw_full_att', name: '全勤', amountCents: 30000, isFullAttendance: true },
+            { id: 'alw_tenure', name: '工龄奖', amountCents: 20000, isFullAttendance: false }
+          ],
+          deductions: [
+            { id: 'ded_hf', name: '公积金', amountCents: null },
+            { id: 'ded_ss', name: '社保', amountCents: null },
+            { id: 'ded_med', name: '医保', amountCents: null }
+          ]
+        };
+      }
+
+      function createDefaultState() {
+        return {
+          schemaVersion: 1,
+          updatedAt: new Date().toISOString(),
+          hideAmounts: true,
+          profiles: [createDefaultConfig('2026-01')],
+          monthOverrides: {}
+        };
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function clampCents(val, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0) return fallback;
+        return Math.min(MAX_CENTS, Math.round(n));
+      }
+
+      function sanitizeConfig(raw, defaultEff = '2026-01') {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        const def = createDefaultConfig(defaultEff);
+        const eff = isValidMonth(raw.effectiveFrom) ? raw.effectiveFrom : defaultEff;
+        const wOt = raw.weekdayOtHours && typeof raw.weekdayOtHours === 'object' ? raw.weekdayOtHours : {};
+        const fHrs = raw.fullDayHours && typeof raw.fullDayHours === 'object' ? raw.fullDayHours : {};
+        const mult = raw.multipliers && typeof raw.multipliers === 'object' ? raw.multipliers : {};
+
+        let allowances = def.allowances;
+        if (Array.isArray(raw.allowances)) {
+          allowances = raw.allowances.slice(0, 50).reduce((out, item) => {
+            if (!item || typeof item !== 'object') return out;
+            const name = String(item.name ?? '').trim().slice(0, 30);
+            if (!name) return out;
+            const id = typeof item.id === 'string' && SAFE_ID_RE.test(item.id) ? item.id : `alw_${uid()}`;
+            out.push({
+              id,
+              name,
+              amountCents: clampCents(item.amountCents, 0),
+              isFullAttendance: Boolean(item.isFullAttendance)
+            });
+            return out;
+          }, []);
+        }
+
+        let deductions = def.deductions;
+        if (Array.isArray(raw.deductions)) {
+          deductions = raw.deductions.slice(0, 50).reduce((out, item) => {
+            if (!item || typeof item !== 'object') return out;
+            const name = String(item.name ?? '').trim().slice(0, 30);
+            if (!name) return out;
+            const id = typeof item.id === 'string' && SAFE_ID_RE.test(item.id) ? item.id : `ded_${uid()}`;
+            const amt = (item.amountCents === null || item.amountCents === undefined || item.amountCents === '')
+              ? null
+              : clampCents(item.amountCents, 0);
+            out.push({ id, name, amountCents: amt });
+            return out;
+          }, []);
+        }
+
+        return {
+          effectiveFrom: eff,
+          baseSalaryCents: clampCents(raw.baseSalaryCents, def.baseSalaryCents),
+          paidDaysPerMonth: clampNum(raw.paidDaysPerMonth, 1, 31, def.paidDaysPerMonth),
+          standardDailyHours: clampNum(raw.standardDailyHours, 1, 24, def.standardDailyHours),
+          weekdayOtHours: {
+            day: clampNum(wOt.day, 0, 24, def.weekdayOtHours.day),
+            night: clampNum(wOt.night, 0, 24, def.weekdayOtHours.night),
+            early: clampNum(wOt.early, 0, 24, def.weekdayOtHours.early)
+          },
+          fullDayHours: {
+            day: clampNum(fHrs.day, 0, 24, def.fullDayHours.day),
+            night: clampNum(fHrs.night, 0, 24, def.fullDayHours.night),
+            early: clampNum(fHrs.early, 0, 24, def.fullDayHours.early)
+          },
+          multipliers: {
+            weekday: clampNum(mult.weekday, 0, 10, def.multipliers.weekday),
+            weekend: clampNum(mult.weekend, 0, 10, def.multipliers.weekend),
+            statutory: clampNum(mult.statutory, 0, 10, def.multipliers.statutory)
+          },
+          nightAllowanceCents: clampCents(raw.nightAllowanceCents, def.nightAllowanceCents),
+          workAllowanceCents: clampCents(raw.workAllowanceCents, def.workAllowanceCents),
+          leaveBaseCents: clampCents(raw.leaveBaseCents, def.leaveBaseCents),
+          fullAttendanceLeaveThreshold: Math.round(clampNum(raw.fullAttendanceLeaveThreshold, 1, 31, def.fullAttendanceLeaveThreshold)),
+          allowances,
+          deductions
+        };
+      }
+
+      function validateAndNormalize(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        if (raw.schemaVersion !== 1) return null;
+        if (!Array.isArray(raw.profiles) || raw.profiles.length === 0) return null;
+
+        const profiles = [];
+        for (let i = 0; i < Math.min(raw.profiles.length, 120); i++) {
+          const p = sanitizeConfig(raw.profiles[i], '2026-01');
+          if (p) profiles.push(p);
+        }
+        if (!profiles.length) return null;
+        profiles.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+
+        // Deduplicate effectiveFrom keeping last
+        const deduped = [];
+        profiles.forEach(p => {
+          const idx = deduped.findIndex(x => x.effectiveFrom === p.effectiveFrom);
+          if (idx >= 0) deduped[idx] = p;
+          else deduped.push(p);
+        });
+
+        const monthOverrides = {};
+        if (raw.monthOverrides && typeof raw.monthOverrides === 'object' && !Array.isArray(raw.monthOverrides)) {
+          Object.keys(raw.monthOverrides).slice(0, 240).forEach(ym => {
+            if (!isValidMonth(ym)) return;
+            const c = sanitizeConfig(raw.monthOverrides[ym], ym);
+            if (c) monthOverrides[ym] = c;
+          });
+        }
+
+        return {
+          schemaVersion: 1,
+          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 64) : new Date().toISOString(),
+          hideAmounts: raw.hideAmounts === undefined ? true : Boolean(raw.hideAmounts),
+          profiles: deduped,
+          monthOverrides
+        };
+      }
+
+      let state = null;
+      const salUi = {
+        open: false,
+        month: todayYmd().slice(0, 7),
+        sheet: null, // null | 'overtime' | 'allowances' | 'deductions' | 'daily' | 'settings'
+        dailyFilter: 'all', // 'all' | 'ot' | 'leave'
+        expandedDay: null,
+        draftItems: null,
+        pendingSave: null // { nextCfg, sourceLabel }
+      };
+
+      function ensureState() {
+        if (!state) state = createDefaultState();
+        return state;
+      }
+
+      function load() {
+        let raw = null;
+        try { raw = localStorage.getItem(KEY); } catch (e) { state = null; return; }
+        if (raw === null) { state = null; return; }
+        try {
+          const parsed = JSON.parse(raw);
+          const clean = validateAndNormalize(parsed);
+          if (!clean) throw new Error('invalid salary schema');
+          state = clean;
+        } catch (e) {
+          try { localStorage.setItem(CORRUPT_KEY, raw); } catch (err) {}
+          state = null;
+          setTimeout(() => showToast('工资数据格式异常，已保留损坏副本并使用默认参数（不影响班表/纪念日）', 'err'), 500);
+        }
+      }
+
+      function save() {
+        const s = ensureState();
+        s.updatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(KEY, JSON.stringify(s));
+        } catch (e) {
+          showToast('工资配置保存失败：本地存储空间不足或受限', 'err');
+        }
+        if (ui.tab === 'settings') renderStorageMeter();
+      }
+
+      function getConfigForMonth(ym) {
+        const s = ensureState();
+        if (s.monthOverrides[ym]) {
+          return { config: s.monthOverrides[ym], scope: 'only', effectiveFrom: ym };
+        }
+        let hit = null;
+        for (let i = 0; i < s.profiles.length; i++) {
+          if (s.profiles[i].effectiveFrom <= ym) hit = s.profiles[i];
+          else break;
+        }
+        if (hit) return { config: hit, scope: 'from', effectiveFrom: hit.effectiveFrom };
+        return { config: s.profiles[0] || createDefaultConfig('2026-01'), scope: 'base', effectiveFrom: s.profiles[0]?.effectiveFrom || '2026-01' };
+      }
+
+      function applyConfigWithScope(ym, nextCfg, scope) {
+        const s = ensureState();
+        const cloned = deepClone(nextCfg);
+        if (scope === 'only') {
+          cloned.effectiveFrom = ym;
+          s.monthOverrides[ym] = cloned;
+        } else {
+          delete s.monthOverrides[ym];
+          cloned.effectiveFrom = ym;
+          const idx = s.profiles.findIndex(p => p.effectiveFrom === ym);
+          if (idx >= 0) s.profiles[idx] = cloned;
+          else s.profiles.push(cloned);
+          s.profiles.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+        }
+        save();
+      }
+
+      // 金额解析：整数分，严禁浮点乘 100 失真
+      function parseMoneyInput(str, allowEmpty = false) {
+        const t = String(str ?? '').trim();
+        if (t === '') return allowEmpty ? { ok: true, cents: null } : { ok: false, err: '请输入金额' };
+        if (!MONEY_RE.test(t)) return { ok: false, err: '金额须为非负数，最多两位小数' };
+        const [intPart, decPart = ''] = t.split('.');
+        const cents = Number(intPart) * 100 + Number((decPart + '00').slice(0, 2));
+        if (!Number.isFinite(cents) || cents < 0 || cents > MAX_CENTS) return { ok: false, err: '金额超出合理范围' };
+        return { ok: true, cents };
+      }
+
+      function centsToInput(cents) {
+        if (cents === null || cents === undefined) return '';
+        const abs = Math.abs(Math.round(cents));
+        return (abs / 100).toFixed(2).replace(/\.00$/, '');
+      }
+
+      function formatCentsRaw(cents) {
+        const n = Math.round(cents || 0);
+        const sign = n < 0 ? '-' : '';
+        const abs = Math.abs(n);
+        const yuan = Math.floor(abs / 100);
+        const fen = String(abs % 100).padStart(2, '0');
+        return `${sign}¥${yuan.toLocaleString('en-US')}.${fen}`;
+      }
+
+      function fmtMoney(cents, signed = false) {
+        if (ensureState().hideAmounts) return '****';
+        const n = Math.round(cents || 0);
+        if (signed && n > 0) return `+${formatCentsRaw(n)}`;
+        return formatCentsRaw(n);
+      }
+
+      function monthLabel(ym) {
+        const [y, m] = ym.split('-').map(Number);
+        return `${y} 年 ${m} 月`;
+      }
+
+      function shiftMonth(ym, delta) {
+        const [y, m] = ym.split('-').map(Number);
+        let ny = y, nm = m + delta;
+        if (nm < 1) { nm = 12; ny -= 1; }
+        if (nm > 12) { nm = 1; ny += 1; }
+        return `${ny}-${String(nm).padStart(2, '0')}`;
+      }
+
+      function formatHours(h) {
+        const r = Math.round(h * 100) / 100;
+        return Number.isInteger(r) ? `${r}h` : `${r}h`;
+      }
+
+      // 纯函数算薪引擎（整数分计算，月度一次性舍入）
+      function computeMonth(ym) {
+        const { config: cfg, scope, effectiveFrom } = getConfigForMonth(ym);
+        const [y, m] = ym.split('-').map(Number);
+        const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const paidDays = cfg.paidDaysPerMonth || 21.75;
+        const stdHours = cfg.standardDailyHours || 8;
+        const dayRateCentsExact = cfg.baseSalaryCents / paidDays;
+        const hourRateCentsExact = cfg.baseSalaryCents / (paidDays * stdHours);
+        const leaveDayRateExact = cfg.leaveBaseCents / paidDays;
+
+        const shiftCounts = { day: 0, early: 0, night: 0, off: 0, holiday: 0 };
+        let workDays = 0;
+        let nightDays = 0;
+        let leaveDays = 0;
+        let ot15Hours = 0, ot15Days = 0;
+        let ot2Hours = 0, ot2Days = 0;
+        let ot3Hours = 0, ot3Days = 0;
+        const dailyRows = [];
+        const wsConfigured = WorkSchedule.isConfigured();
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = WorkSchedule.resolveDay(ymd);
+          const sId = wsConfigured ? info.shiftId : 'off';
+          if (shiftCounts[sId] !== undefined) shiftCounts[sId]++;
+          const attr = getDayAttr(ymd);
+          const dow = weekdayOf(ymd);
+
+          let otHours = 0, mult = 0, dayOtCents = 0, daySubCents = 0, dayLeaveCents = 0;
+          let formula = '';
+          let tag = '';
+          let tagCls = '';
+
+          if (sId === 'day' || sId === 'early' || sId === 'night') {
+            workDays++;
+            if (sId === 'night') nightDays++;
+            if (attr === 'statutory') {
+              otHours = cfg.fullDayHours[sId] || 0;
+              mult = cfg.multipliers.statutory;
+              ot3Hours += otHours;
+              ot3Days++;
+              tag = '法定3倍';
+              tagCls = 'sal-badge-stat';
+            } else if (attr === 'weekend') {
+              otHours = cfg.fullDayHours[sId] || 0;
+              mult = cfg.multipliers.weekend;
+              ot2Hours += otHours;
+              ot2Days++;
+              tag = '周末2倍';
+              tagCls = 'sal-badge-wknd';
+            } else {
+              otHours = cfg.weekdayOtHours[sId] || 0;
+              mult = cfg.multipliers.weekday;
+              ot15Hours += otHours;
+              if (otHours > 0) ot15Days++;
+              tag = '平日';
+              tagCls = 'sal-badge-work';
+            }
+            dayOtCents = Math.round(hourRateCentsExact * otHours * mult);
+            daySubCents = cfg.workAllowanceCents + (sId === 'night' ? cfg.nightAllowanceCents : 0);
+
+            const parts = [];
+            if (otHours > 0) {
+              const hrDisp = (hourRateCentsExact / 100).toFixed(2);
+              const shiftNote = sId === 'night' && attr === 'weekday' ? '（次日05:30-08:30归开始日）' : '';
+              parts.push(`加班 ${formatHours(otHours)}${shiftNote} × 时薪¥${hrDisp} × ${mult}倍 = ${formatCentsRaw(dayOtCents)}`);
+            } else {
+              parts.push('加班 0h');
+            }
+            if (cfg.workAllowanceCents > 0) parts.push(`上班补贴 ${formatCentsRaw(cfg.workAllowanceCents)}`);
+            if (sId === 'night' && cfg.nightAllowanceCents > 0) parts.push(`夜班补贴 ${formatCentsRaw(cfg.nightAllowanceCents)}`);
+            formula = parts.join('；');
+          } else if (sId === 'holiday') {
+            leaveDays++;
+            dayLeaveCents = Math.round(leaveDayRateExact);
+            const baseDisp = (cfg.leaveBaseCents / 100).toFixed(2);
+            const unitDisp = (leaveDayRateExact / 100).toFixed(2);
+            formula = `自定假扣款：基数¥${baseDisp} ÷ ${paidDays} = -¥${unitDisp}（当日补贴不发）`;
+            tag = '请假';
+            tagCls = 'sal-badge-zero';
+          } else {
+            formula = wsConfigured ? '休息日，无加班及补贴' : '班表未配置，暂按休息计';
+          }
+
+          const shiftShort = sId === 'day' ? '白' : sId === 'early' ? '早' : sId === 'night' ? '夜' : sId === 'holiday' ? '假' : '休';
+          const deltaCents = dayOtCents + daySubCents - dayLeaveCents;
+          dailyRows.push({
+            ymd,
+            dayNum: d,
+            dow,
+            shiftId: sId,
+            shiftShort,
+            attr,
+            tag,
+            tagCls,
+            otHours,
+            mult,
+            dayOtCents,
+            daySubCents,
+            dayLeaveCents,
+            deltaCents,
+            formula,
+            note: info.note || ''
+          });
+        }
+
+        // 月度一次性舍入
+        const ot15Cents = Math.round(hourRateCentsExact * ot15Hours * cfg.multipliers.weekday);
+        const ot2Cents = Math.round(hourRateCentsExact * ot2Hours * cfg.multipliers.weekend);
+        const ot3Cents = Math.round(hourRateCentsExact * ot3Hours * cfg.multipliers.statutory);
+        const overtimeTotalCents = ot15Cents + ot2Cents + ot3Cents;
+
+        const threshold = cfg.fullAttendanceLeaveThreshold || 2;
+        const fullAttDisqualified = leaveDays >= threshold;
+        let allowanceTotalCents = 0;
+        const allowanceDetail = cfg.allowances.map(item => {
+          const zeroed = Boolean(item.isFullAttendance && fullAttDisqualified);
+          const effectiveCents = zeroed ? 0 : (item.amountCents || 0);
+          allowanceTotalCents += effectiveCents;
+          return { ...item, zeroed, effectiveCents };
+        });
+
+        const workSubCents = workDays * cfg.workAllowanceCents;
+        const nightSubCents = nightDays * cfg.nightAllowanceCents;
+        const subsidyTotalCents = workSubCents + nightSubCents;
+
+        const leaveDeductionCents = Math.round(leaveDayRateExact * leaveDays);
+
+        let deductionsTotalCents = 0;
+        const deductionDetail = cfg.deductions.map(item => {
+          const effectiveCents = item.amountCents === null || item.amountCents === undefined ? 0 : item.amountCents;
+          deductionsTotalCents += effectiveCents;
+          return { ...item, effectiveCents };
+        });
+
+        const grossCents = cfg.baseSalaryCents + overtimeTotalCents + allowanceTotalCents + subsidyTotalCents - leaveDeductionCents - deductionsTotalCents;
+
+        return {
+          ym,
+          cfg,
+          scope,
+          effectiveFrom,
+          wsConfigured,
+          dayRateCentsExact,
+          hourRateCentsExact,
+          leaveDayRateExact,
+          shiftCounts,
+          workDays,
+          nightDays,
+          leaveDays,
+          ot15Hours, ot15Days, ot15Cents,
+          ot2Hours, ot2Days, ot2Cents,
+          ot3Hours, ot3Days, ot3Cents,
+          overtimeTotalCents,
+          fullAttDisqualified,
+          allowanceDetail,
+          allowanceTotalCents,
+          workSubCents,
+          nightSubCents,
+          subsidyTotalCents,
+          leaveDeductionCents,
+          deductionDetail,
+          deductionsTotalCents,
+          grossCents,
+          dailyRows
+        };
+      }
+
+      function renderEyeIcon() {
+        const btn = document.getElementById('sal-eye-btn');
+        if (!btn) return;
+        const hidden = ensureState().hideAmounts;
+        btn.innerHTML = hidden
+          ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.2 9.5 7-.4 1.1-1.3 2.5-2.6 3.7M6.3 6.3C4.4 7.7 3.1 9.8 2.5 12c1 2.8 4.5 7 9.5 7 1.4 0 2.7-.3 3.9-.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7s-8.5-4.2-9.5-7Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.75"/></svg>';
+      }
+
+      function renderPage() {
+        const body = document.getElementById('sal-page-body');
+        if (!body) return;
+        renderEyeIcon();
+        const res = computeMonth(salUi.month);
+        const cfg = res.cfg;
+        const scopeTag = res.scope === 'only'
+          ? `仅本月配置`
+          : `生效自 ${res.effectiveFrom}`;
+        const hasZeroedFullAtt = res.allowanceDetail.some(x => x.zeroed);
+        const leaveNote = res.leaveDays > 0
+          ? `<span class="sal-badge sal-badge-zero">自定假 ${res.leaveDays} 天</span>`
+          : '';
+
+        body.innerHTML = `
+          <div class="ws-nav-row px-1">
+            <h3 class="ws-nav-title font-editorial text-2xl sm:text-[28px] font-semibold tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${monthLabel(salUi.month)}</h3>
+            <span class="flex items-center gap-2">
+              <button type="button" data-sal-nav="today" class="ws-today-btn">本月</button>
+              <button type="button" data-sal-nav="prev" class="ws-chev-btn" aria-label="上个月">‹</button>
+              <button type="button" data-sal-nav="next" class="ws-chev-btn" aria-label="下个月">›</button>
+            </span>
+          </div>
+
+          ${!res.wsConfigured ? `<div class="sal-preview">提示：当前班表尚未配置，出勤天数暂按 0 计。返回班表启用排班后会自动实时算薪。</div>` : ''}
+
+          <div class="bento-hero r-hero p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
+                预计应发（估算）
+              </span>
+              <span class="flex items-center gap-1.5">${leaveNote}<span class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${escapeHtml(scopeTag)}</span></span>
+            </div>
+            <div>
+              <p class="font-editorial text-4xl sm:text-[44px] leading-none font-semibold tabular-nums tracking-[-0.03em] text-[#1C1917] dark:text-[#F5F0E8]">${fmtMoney(res.grossCents)}</p>
+              <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-2 tabular-nums">底薪 + 加班 + 津贴绩效 + 补贴${res.leaveDays > 0 ? ' − 请假扣款' : ''} − 扣除项</p>
+            </div>
+            <div class="sal-att-grid pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+              <div class="bento-inset sal-att-tile">
+                <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">白班</span>
+                <span class="font-editorial text-xl font-semibold tabular-nums text-[#7A4E0B] dark:text-[#F3CE85]">${res.shiftCounts.day}</span>
+              </div>
+              <div class="bento-inset sal-att-tile">
+                <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">夜班</span>
+                <span class="font-editorial text-xl font-semibold tabular-nums text-[#2C3E55] dark:text-[#96B8D4]">${res.shiftCounts.night}</span>
+              </div>
+              <div class="bento-inset sal-att-tile">
+                <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">早班</span>
+                <span class="font-editorial text-xl font-semibold tabular-nums text-[#1D4E6B] dark:text-[#A8D2EE]">${res.shiftCounts.early}</span>
+              </div>
+              <div class="bento-inset sal-att-tile">
+                <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">休</span>
+                <span class="font-editorial text-xl font-semibold tabular-nums text-[#2E523A] dark:text-[#A9D2B5]">${res.shiftCounts.off}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="sal-section-title">底薪与加班</p>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">底薪<span class="ws-row-sub">加班折算基准 · 日薪 ${ensureState().hideAmounts ? '****' : `¥${(res.dayRateCentsExact / 100).toFixed(2)}`}</span></span>
+                <span class="sal-val">${fmtMoney(cfg.baseSalaryCents)}</span>
+              </div>
+              <button type="button" class="sal-row-btn" data-sal-sheet="overtime">
+                <span class="ws-row-label">加班费<span class="ws-row-sub">${formatHours(res.ot15Hours + res.ot2Hours + res.ot3Hours)} · 1.5 / 2 / 3 倍分项</span></span>
+                <span class="flex items-center"><span class="sal-val sal-pos">${fmtMoney(res.overtimeTotalCents, true)}</span><span class="sal-chev">›</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="sal-section-title">津贴与绩效</p>
+            <div class="ws-group">
+              <button type="button" class="sal-row-btn" data-sal-sheet="allowances">
+                <span class="ws-row-label">固定津贴与绩效<span class="ws-row-sub">${res.allowanceDetail.length} 项${hasZeroedFullAtt ? ' · 全勤已归零' : ''}</span></span>
+                <span class="flex items-center"><span class="sal-val">${fmtMoney(res.allowanceTotalCents)}</span><span class="sal-chev">›</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="sal-section-title">出勤补贴${res.leaveDays > 0 ? '（请假日不发）' : ''}</p>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">夜班补贴<span class="ws-row-sub">${res.nightDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.nightAllowanceCents)}</span></span>
+                <span class="sal-val">${fmtMoney(res.nightSubCents)}</span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">上班补贴<span class="ws-row-sub">${res.workDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.workAllowanceCents)}</span></span>
+                <span class="sal-val">${fmtMoney(res.workSubCents)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${res.leaveDays > 0 ? `
+          <div class="space-y-1.5">
+            <p class="sal-section-title">请假扣款</p>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">自定假扣款<span class="ws-row-sub">${res.leaveDays} 天 × 基数÷${cfg.paidDaysPerMonth}${res.fullAttDisqualified ? ' · ≥2天全勤归零' : ' · ≤1天保留全勤'}</span></span>
+                <span class="sal-val sal-neg">${fmtMoney(-res.leaveDeductionCents)}</span>
+              </div>
+            </div>
+          </div>` : ''}
+
+          <div class="space-y-1.5">
+            <p class="sal-section-title">扣除项</p>
+            <div class="ws-group">
+              <button type="button" class="sal-row-btn" data-sal-sheet="deductions">
+                <span class="ws-row-label">手动扣除项<span class="ws-row-sub">${res.deductionDetail.map(d => escapeHtml(d.name)).join(' / ') || '暂未设置'}</span></span>
+                <span class="flex items-center"><span class="sal-val ${res.deductionsTotalCents > 0 ? 'sal-neg' : ''}">${res.deductionsTotalCents > 0 ? fmtMoney(-res.deductionsTotalCents) : fmtMoney(0)}</span><span class="sal-chev">›</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-group">
+            <button type="button" class="sal-row-btn" data-sal-sheet="daily">
+              <span class="ws-row-label">逐日明细与公式<span class="ws-row-sub">共 ${res.dailyRows.length} 天 · 点击查看当日算法</span></span>
+              <span class="sal-chev">›</span>
+            </button>
+          </div>
+
+          <p class="text-center font-mono text-[10.5px] text-[#968D83] leading-relaxed px-2">预计应发为估算，以公司工资条为准（月度一次性舍入，逐日展示或有 ±0.01–0.05 元尾差）。</p>
+        `;
+      }
+
+      function renderSheet() {
+        const sheetEl = document.getElementById('sal-sheet');
+        const titleEl = document.getElementById('sal-sheet-title');
+        const subEl = document.getElementById('sal-sheet-sub');
+        const bodyEl = document.getElementById('sal-sheet-body');
+        if (!sheetEl || !salUi.sheet) return;
+        const res = computeMonth(salUi.month);
+        const cfg = res.cfg;
+        const hide = ensureState().hideAmounts;
+
+        if (salUi.sheet === 'overtime') {
+          titleEl.textContent = '加班费明细';
+          subEl.textContent = `${monthLabel(salUi.month)} · 时薪 ${hide ? '****' : `¥${(res.hourRateCentsExact / 100).toFixed(2)}`}`;
+          bodyEl.innerHTML = `
+            <div class="sal-preview">
+              计算基准：底薪 ${hide ? '****' : formatCentsRaw(cfg.baseSalaryCents)} ÷ ${cfg.paidDaysPerMonth} ÷ ${cfg.standardDailyHours}h = ${hide ? '****' : `¥${(res.hourRateCentsExact / 100).toFixed(4)}/h`}
+            </div>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">平日延时 ${cfg.multipliers.weekday} 倍<span class="ws-row-sub">${res.ot15Days} 天 · 共 ${formatHours(res.ot15Hours)}</span></span>
+                <span class="sal-val">${fmtMoney(res.ot15Cents)}</span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">周末整天 ${cfg.multipliers.weekend} 倍<span class="ws-row-sub">${res.ot2Days} 天 · 共 ${formatHours(res.ot2Hours)}</span></span>
+                <span class="sal-val">${fmtMoney(res.ot2Cents)}</span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">法定节假日 ${cfg.multipliers.statutory} 倍<span class="ws-row-sub">${res.ot3Days} 天 · 共 ${formatHours(res.ot3Hours)}</span></span>
+                <span class="sal-val">${fmtMoney(res.ot3Cents)}</span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label font-semibold">合计（月度一次性舍入）</span>
+                <span class="sal-val sal-pos">${fmtMoney(res.overtimeTotalCents, true)}</span>
+              </div>
+            </div>
+            <p class="font-mono text-[10.5px] text-[#968D83] leading-relaxed px-1">
+              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h / 夜${cfg.fullDayHours.night}h / 早${cfg.fullDayHours.early}h），优先级：法定 &gt; 周末 &gt; 平日。调休休息日按周末，补班日按平日。
+            </p>`;
+        } else if (salUi.sheet === 'allowances') {
+          if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.allowances);
+          titleEl.textContent = '津贴与绩效';
+          subEl.textContent = `${monthLabel(salUi.month)} · 可增删改名改额`;
+          const rowsHtml = salUi.draftItems.map((it, idx) => {
+            const zeroed = Boolean(it.isFullAttendance && res.fullAttDisqualified);
+            return `
+              <div class="flex items-center gap-2">
+                <input type="text" data-sal-item-name="${idx}" value="${escapeHtml(it.name)}" maxlength="30" placeholder="名称" class="sal-name-input" />
+                ${zeroed ? '<span class="sal-badge sal-badge-zero shrink-0">归零</span>' : ''}
+                <input type="text" inputmode="decimal" data-sal-item-amt="${idx}" value="${escapeHtml(centsToInput(it.amountCents))}" placeholder="0" class="sal-num-input" style="width:94px" />
+                <button type="button" data-sal-item-del="${idx}" class="sal-del-btn" aria-label="删除此项">×</button>
+              </div>`;
+          }).join('');
+          bodyEl.innerHTML = `
+            ${res.fullAttDisqualified ? `<div class="sal-preview">本月请假 ${res.leaveDays} 天（≥${cfg.fullAttendanceLeaveThreshold} 天），标有「全勤」规则的项目在计算时自动归零。</div>` : ''}
+            <div class="space-y-2.5">${rowsHtml || '<p class="text-xs text-[#968D83] text-center py-4">暂无项目，点下方新增</p>'}</div>
+            <button type="button" data-sal-item-add="allowance" class="btn-paper w-full py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">+ 新增津贴 / 绩效项</button>
+            <button type="button" data-sal-save-items="allowances" class="ws-save-btn">保存更改</button>`;
+        } else if (salUi.sheet === 'deductions') {
+          if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.deductions);
+          titleEl.textContent = '扣除项';
+          subEl.textContent = `${monthLabel(salUi.month)} · 留空按 0 计`;
+          const rowsHtml = salUi.draftItems.map((it, idx) => `
+            <div class="flex items-center gap-2">
+              <input type="text" data-sal-item-name="${idx}" value="${escapeHtml(it.name)}" maxlength="30" placeholder="名称" class="sal-name-input" />
+              <input type="text" inputmode="decimal" data-sal-item-amt="${idx}" value="${it.amountCents === null ? '' : escapeHtml(centsToInput(it.amountCents))}" placeholder="空=0" class="sal-num-input" style="width:94px" />
+              <button type="button" data-sal-item-del="${idx}" class="sal-del-btn" aria-label="删除此项">×</button>
+            </div>`).join('');
+          bodyEl.innerHTML = `
+            <div class="space-y-2.5">${rowsHtml || '<p class="text-xs text-[#968D83] text-center py-4">暂无扣除项，点下方新增</p>'}</div>
+            <button type="button" data-sal-item-add="deduction" class="btn-paper w-full py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">+ 新增扣除项</button>
+            <button type="button" data-sal-save-items="deductions" class="ws-save-btn">保存更改</button>`;
+        } else if (salUi.sheet === 'daily') {
+          titleEl.textContent = '逐日明细';
+          subEl.textContent = `${monthLabel(salUi.month)} · 点击某天展开公式`;
+          const rows = res.dailyRows.filter(r => {
+            if (salUi.dailyFilter === 'ot') return r.otHours > 0;
+            if (salUi.dailyFilter === 'leave') return r.shiftId === 'holiday';
+            return true;
+          });
+          const listHtml = rows.length ? rows.map(r => {
+            const expanded = salUi.expandedDay === r.ymd;
+            const pillCls = r.shiftId === 'day' ? 'ws-pill-day' : r.shiftId === 'early' ? 'ws-pill-early' : r.shiftId === 'night' ? 'ws-pill-night' : r.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
+            const deltaCls = r.deltaCents > 0 ? 'sal-pos' : r.deltaCents < 0 ? 'sal-neg' : 'text-[#968D83]';
+            return `
+              <div class="sal-day-row">
+                <button type="button" class="sal-day-head" data-sal-day="${r.ymd}">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono text-xs font-semibold tabular-nums shrink-0">${String(r.dayNum).padStart(2, '0')} ${r.dow}</span>
+                    <span class="ws-pill ${pillCls}" style="min-width:26px;height:20px;font-size:11px;padding:0 6px">${r.shiftShort}</span>
+                    ${r.tag ? `<span class="sal-badge ${r.tagCls}">${r.tag}</span>` : ''}
+                  </span>
+                  <span class="sal-val text-xs ${deltaCls}">${r.deltaCents === 0 ? '—' : fmtMoney(r.deltaCents, true)}</span>
+                </button>
+                ${expanded ? `<div class="sal-day-formula">${escapeHtml(r.formula)}${r.note ? `<br/>备注：${escapeHtml(r.note)}` : ''}</div>` : ''}
+              </div>`;
+          }).join('') : '<p class="text-xs text-[#968D83] text-center py-8">当前筛选下没有记录</p>';
+
+          bodyEl.innerHTML = `
+            <div class="sal-filter-bar no-scrollbar">
+              <button type="button" data-sal-dfilter="all" class="sal-filter-btn ${salUi.dailyFilter === 'all' ? 'sal-on' : ''}">全部</button>
+              <button type="button" data-sal-dfilter="ot" class="sal-filter-btn ${salUi.dailyFilter === 'ot' ? 'sal-on' : ''}">有加班</button>
+              <button type="button" data-sal-dfilter="leave" class="sal-filter-btn ${salUi.dailyFilter === 'leave' ? 'sal-on' : ''}">有请假</button>
+            </div>
+            <div class="space-y-2">${listHtml}</div>
+            <p class="font-mono text-[10px] text-[#968D83] text-center pt-1">逐日为展示级四舍五入，月度汇总一次性舍入。</p>`;
+        } else if (salUi.sheet === 'settings') {
+          titleEl.textContent = '工资参数设置';
+          subEl.textContent = `${monthLabel(salUi.month)} · 保存时可选生效范围`;
+          const dayRate = (cfg.baseSalaryCents / cfg.paidDaysPerMonth / 100).toFixed(2);
+          const hrRate = (cfg.baseSalaryCents / cfg.paidDaysPerMonth / cfg.standardDailyHours / 100).toFixed(2);
+          const lvRate = (cfg.leaveBaseCents / cfg.paidDaysPerMonth / 100).toFixed(2);
+          bodyEl.innerHTML = `
+            <div id="sal-cfg-preview" class="sal-preview">
+              实时折算：日薪 ¥${dayRate} · 时薪 ¥${hrRate} · 请假单价 ¥${lvRate}/天
+            </div>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">底薪（元）<span class="ws-row-sub">加班折算基准</span></span>
+                <input id="sal-in-base" type="text" inputmode="decimal" value="${centsToInput(cfg.baseSalaryCents)}" class="sal-num-input" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">请假扣款基数（元）<span class="ws-row-sub">÷ 月计薪天数</span></span>
+                <input id="sal-in-leave-base" type="text" inputmode="decimal" value="${centsToInput(cfg.leaveBaseCents)}" class="sal-num-input" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">夜班补贴（元/天）</span>
+                <input id="sal-in-night-sub" type="text" inputmode="decimal" value="${centsToInput(cfg.nightAllowanceCents)}" class="sal-num-input" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">上班补贴（元/天）</span>
+                <input id="sal-in-work-sub" type="text" inputmode="decimal" value="${centsToInput(cfg.workAllowanceCents)}" class="sal-num-input" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">全勤归零门槛（天）<span class="ws-row-sub">请假 ≥ 此数归零</span></span>
+                <input id="sal-in-full-th" type="number" min="1" max="31" step="1" value="${cfg.fullAttendanceLeaveThreshold}" class="sal-num-input" style="width:80px" />
+              </div>
+            </div>
+
+            <p class="sal-section-title">倍率与工时口径</p>
+            <div class="ws-group">
+              <div class="ws-row">
+                <span class="ws-row-label">月计薪天数</span>
+                <input id="sal-in-paid-days" type="number" min="1" max="31" step="0.01" value="${cfg.paidDaysPerMonth}" class="sal-num-input" style="width:88px" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">日标准工时（h）</span>
+                <input id="sal-in-std-h" type="number" min="1" max="24" step="0.5" value="${cfg.standardDailyHours}" class="sal-num-input" style="width:80px" />
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">倍率（平/周/法）</span>
+                <span class="ws-row-ctl">
+                  <input id="sal-in-m-wd" type="number" min="0" max="10" step="0.1" value="${cfg.multipliers.weekday}" class="sal-num-input" style="width:58px;padding:7px 4px;text-align:center" aria-label="平日倍率" />
+                  <input id="sal-in-m-wk" type="number" min="0" max="10" step="0.1" value="${cfg.multipliers.weekend}" class="sal-num-input" style="width:58px;padding:7px 4px;text-align:center" aria-label="周末倍率" />
+                  <input id="sal-in-m-st" type="number" min="0" max="10" step="0.1" value="${cfg.multipliers.statutory}" class="sal-num-input" style="width:58px;padding:7px 4px;text-align:center" aria-label="法定倍率" />
+                </span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">平日加班h（白/夜/早）</span>
+                <span class="ws-row-ctl">
+                  <input id="sal-in-ot-d" type="number" min="0" max="24" step="0.5" value="${cfg.weekdayOtHours.day}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="白班平日加班小时" />
+                  <input id="sal-in-ot-n" type="number" min="0" max="24" step="0.5" value="${cfg.weekdayOtHours.night}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="夜班平日加班小时" />
+                  <input id="sal-in-ot-e" type="number" min="0" max="24" step="0.5" value="${cfg.weekdayOtHours.early}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="早班平日加班小时" />
+                </span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">整天时长h（白/夜/早）<span class="ws-row-sub">周末2倍/法定3倍</span></span>
+                <span class="ws-row-ctl">
+                  <input id="sal-in-fd-d" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.day}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="白班整天小时" />
+                  <input id="sal-in-fd-n" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.night}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="夜班整天小时" />
+                  <input id="sal-in-fd-e" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.early}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="早班整天小时" />
+                </span>
+              </div>
+            </div>
+
+            <button type="button" data-sal-save-settings="1" class="ws-save-btn">保存设置</button>
+            <button type="button" data-sal-reset="1" class="ws-reset-btn">恢复工资默认参数</button>`;
+        }
+
+        sheetEl.classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+
+      function closeSheet() {
+        salUi.sheet = null;
+        salUi.draftItems = null;
+        document.getElementById('sal-sheet').classList.add('hidden');
+        syncBodyScrollLock();
+      }
+
+      function openScopeModal(nextCfg) {
+        salUi.pendingSave = nextCfg;
+        const ml = monthLabel(salUi.month);
+        document.getElementById('sal-scope-desc').textContent = `请选择本次修改对 ${ml} 的生效范围，前面月份永不改动。`;
+        document.getElementById('sal-scope-only').textContent = `仅 ${ml}`;
+        document.getElementById('sal-scope-from').textContent = `${ml} 及以后月份`;
+        document.getElementById('sal-scope-modal').classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+
+      function closeScopeModal() {
+        salUi.pendingSave = null;
+        document.getElementById('sal-scope-modal').classList.add('hidden');
+        syncBodyScrollLock();
+      }
+
+      function syncDraftItemsFromDom() {
+        if (!salUi.draftItems) return;
+        const body = document.getElementById('sal-sheet-body');
+        if (!body) return;
+        body.querySelectorAll('[data-sal-item-name]').forEach(el => {
+          const i = Number(el.dataset.salItemName);
+          if (salUi.draftItems[i]) salUi.draftItems[i].name = el.value;
+        });
+      }
+
+      function collectItemsAndSave(kind) {
+        const body = document.getElementById('sal-sheet-body');
+        const allowEmpty = kind === 'deductions';
+        const nextItems = [];
+        for (let i = 0; i < (salUi.draftItems || []).length; i++) {
+          const nameEl = body.querySelector(`[data-sal-item-name="${i}"]`);
+          const amtEl = body.querySelector(`[data-sal-item-amt="${i}"]`);
+          const name = (nameEl ? nameEl.value : salUi.draftItems[i].name || '').trim().slice(0, 30);
+          if (!name) { showToast(`第 ${i + 1} 项名称不能为空`, 'err'); return; }
+          const parsed = parseMoneyInput(amtEl ? amtEl.value : '', allowEmpty);
+          if (!parsed.ok) { showToast(`「${name}」${parsed.err}`, 'err'); return; }
+          const rec = { id: salUi.draftItems[i].id || `${kind === 'allowances' ? 'alw' : 'ded'}_${uid()}`, name, amountCents: parsed.cents };
+          if (kind === 'allowances') rec.isFullAttendance = Boolean(salUi.draftItems[i].isFullAttendance);
+          nextItems.push(rec);
+        }
+        const curCfg = deepClone(getConfigForMonth(salUi.month).config);
+        curCfg[kind] = nextItems;
+        openScopeModal(curCfg);
+      }
+
+      function updateSettingsPreview() {
+        const el = document.getElementById('sal-cfg-preview');
+        if (!el) return;
+        const b = parseMoneyInput(document.getElementById('sal-in-base')?.value, false);
+        const lb = parseMoneyInput(document.getElementById('sal-in-leave-base')?.value, false);
+        const pd = Number(document.getElementById('sal-in-paid-days')?.value) || 21.75;
+        const sh = Number(document.getElementById('sal-in-std-h')?.value) || 8;
+        if (!b.ok || !lb.ok || pd <= 0 || sh <= 0) {
+          el.textContent = '请输入有效的非负金额与正数工时';
+          return;
+        }
+        el.textContent = `实时折算：日薪 ¥${(b.cents / pd / 100).toFixed(2)} · 时薪 ¥${(b.cents / pd / sh / 100).toFixed(2)} · 请假单价 ¥${(lb.cents / pd / 100).toFixed(2)}/天`;
+      }
+
+      function collectSettingsAndSave() {
+        const base = parseMoneyInput(document.getElementById('sal-in-base').value, false);
+        if (!base.ok) { showToast(`底薪：${base.err}`, 'err'); return; }
+        const leaveBase = parseMoneyInput(document.getElementById('sal-in-leave-base').value, false);
+        if (!leaveBase.ok) { showToast(`请假扣款基数：${leaveBase.err}`, 'err'); return; }
+        const nightSub = parseMoneyInput(document.getElementById('sal-in-night-sub').value, false);
+        if (!nightSub.ok) { showToast(`夜班补贴：${nightSub.err}`, 'err'); return; }
+        const workSub = parseMoneyInput(document.getElementById('sal-in-work-sub').value, false);
+        if (!workSub.ok) { showToast(`上班补贴：${workSub.err}`, 'err'); return; }
+
+        const cur = deepClone(getConfigForMonth(salUi.month).config);
+        cur.baseSalaryCents = base.cents;
+        cur.leaveBaseCents = leaveBase.cents;
+        cur.nightAllowanceCents = nightSub.cents;
+        cur.workAllowanceCents = workSub.cents;
+        cur.fullAttendanceLeaveThreshold = Math.round(clampNum(document.getElementById('sal-in-full-th').value, 1, 31, 2));
+        cur.paidDaysPerMonth = clampNum(document.getElementById('sal-in-paid-days').value, 1, 31, 21.75);
+        cur.standardDailyHours = clampNum(document.getElementById('sal-in-std-h').value, 1, 24, 8);
+        cur.multipliers = {
+          weekday: clampNum(document.getElementById('sal-in-m-wd').value, 0, 10, 1.5),
+          weekend: clampNum(document.getElementById('sal-in-m-wk').value, 0, 10, 2),
+          statutory: clampNum(document.getElementById('sal-in-m-st').value, 0, 10, 3)
+        };
+        cur.weekdayOtHours = {
+          day: clampNum(document.getElementById('sal-in-ot-d').value, 0, 24, 3),
+          night: clampNum(document.getElementById('sal-in-ot-n').value, 0, 24, 3),
+          early: clampNum(document.getElementById('sal-in-ot-e').value, 0, 24, 0)
+        };
+        cur.fullDayHours = {
+          day: clampNum(document.getElementById('sal-in-fd-d').value, 0, 24, 12),
+          night: clampNum(document.getElementById('sal-in-fd-n').value, 0, 24, 12),
+          early: clampNum(document.getElementById('sal-in-fd-e').value, 0, 24, 9)
+        };
+        openScopeModal(cur);
+      }
+
+      function open(initialMonth) {
+        salUi.open = true;
+        if (initialMonth && isValidMonth(initialMonth)) salUi.month = initialMonth;
+        renderPage();
+        document.getElementById('salary-page').classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+
+      function close() {
+        closeScopeModal();
+        closeSheet();
+        salUi.open = false;
+        document.getElementById('salary-page').classList.add('hidden');
+        syncBodyScrollLock();
+      }
+
+      function bindEvents() {
+        document.getElementById('sal-back-btn').addEventListener('click', close);
+        document.getElementById('sal-eye-btn').addEventListener('click', () => {
+          const s = ensureState();
+          s.hideAmounts = !s.hideAmounts;
+          save();
+          renderPage();
+          if (salUi.sheet) renderSheet();
+        });
+        document.getElementById('sal-gear-btn').addEventListener('click', () => {
+          salUi.sheet = 'settings';
+          renderSheet();
+        });
+
+        document.getElementById('sal-page-body').addEventListener('click', e => {
+          const nav = e.target.closest('[data-sal-nav]');
+          if (nav) {
+            if (nav.dataset.salNav === 'prev') salUi.month = shiftMonth(salUi.month, -1);
+            else if (nav.dataset.salNav === 'next') salUi.month = shiftMonth(salUi.month, 1);
+            else salUi.month = todayYmd().slice(0, 7);
+            salUi.expandedDay = null;
+            renderPage();
+            return;
+          }
+          const sh = e.target.closest('[data-sal-sheet]');
+          if (sh) {
+            salUi.sheet = sh.dataset.salSheet;
+            salUi.draftItems = null;
+            renderSheet();
+          }
+        });
+
+        const sheet = document.getElementById('sal-sheet');
+        sheet.addEventListener('click', e => {
+          if (e.target.id === 'sal-sheet' || e.target.id === 'sal-sheet-close') {
+            closeSheet();
+            return;
+          }
+          const dfilter = e.target.closest('[data-sal-dfilter]');
+          if (dfilter) {
+            salUi.dailyFilter = dfilter.dataset.salDfilter;
+            renderSheet();
+            return;
+          }
+          const dayBtn = e.target.closest('[data-sal-day]');
+          if (dayBtn) {
+            salUi.expandedDay = salUi.expandedDay === dayBtn.dataset.salDay ? null : dayBtn.dataset.salDay;
+            renderSheet();
+            return;
+          }
+          const addBtn = e.target.closest('[data-sal-item-add]');
+          if (addBtn) {
+            syncDraftItemsFromDom();
+            const amtEls = sheet.querySelectorAll('[data-sal-item-amt]');
+            amtEls.forEach(el => {
+              const i = Number(el.dataset.salItemAmt);
+              if (salUi.draftItems[i]) {
+                const p = parseMoneyInput(el.value, addBtn.dataset.salItemAdd === 'deduction');
+                if (p.ok) salUi.draftItems[i].amountCents = p.cents;
+              }
+            });
+            if (addBtn.dataset.salItemAdd === 'allowance') {
+              salUi.draftItems.push({ id: `alw_${uid()}`, name: '', amountCents: 0, isFullAttendance: false });
+            } else {
+              salUi.draftItems.push({ id: `ded_${uid()}`, name: '', amountCents: null });
+            }
+            renderSheet();
+            return;
+          }
+          const delBtn = e.target.closest('[data-sal-item-del]');
+          if (delBtn) {
+            syncDraftItemsFromDom();
+            const amtEls = sheet.querySelectorAll('[data-sal-item-amt]');
+            amtEls.forEach(el => {
+              const i = Number(el.dataset.salItemAmt);
+              if (salUi.draftItems[i]) {
+                const p = parseMoneyInput(el.value, salUi.sheet === 'deductions');
+                if (p.ok) salUi.draftItems[i].amountCents = p.cents;
+              }
+            });
+            salUi.draftItems.splice(Number(delBtn.dataset.salItemDel), 1);
+            renderSheet();
+            return;
+          }
+          const saveItemsBtn = e.target.closest('[data-sal-save-items]');
+          if (saveItemsBtn) {
+            collectItemsAndSave(saveItemsBtn.dataset.salSaveItems);
+            return;
+          }
+          if (e.target.closest('[data-sal-save-settings]')) {
+            collectSettingsAndSave();
+            return;
+          }
+          if (e.target.closest('[data-sal-reset]')) {
+            openConfirm('确定恢复工资默认参数吗？仅重置工资配置，不影响班表与纪念日。', () => {
+              state = createDefaultState();
+              save();
+              closeSheet();
+              renderPage();
+              showToast('已恢复工资默认参数');
+            });
+          }
+        });
+
+        sheet.addEventListener('input', e => {
+          if (salUi.sheet === 'settings' && (
+            e.target.id === 'sal-in-base' || e.target.id === 'sal-in-leave-base' ||
+            e.target.id === 'sal-in-paid-days' || e.target.id === 'sal-in-std-h'
+          )) {
+            updateSettingsPreview();
+          }
+        });
+
+        document.getElementById('sal-scope-modal').addEventListener('click', e => {
+          if (e.target.id === 'sal-scope-modal' || e.target.id === 'sal-scope-cancel') {
+            closeScopeModal();
+            return;
+          }
+          if (e.target.id === 'sal-scope-only' || e.target.id === 'sal-scope-from') {
+            const scope = e.target.id === 'sal-scope-only' ? 'only' : 'from';
+            if (salUi.pendingSave) {
+              applyConfigWithScope(salUi.month, salUi.pendingSave, scope);
+            }
+            closeScopeModal();
+            closeSheet();
+            renderPage();
+            showToast(scope === 'only' ? `已保存，仅 ${monthLabel(salUi.month)} 生效` : `已保存，${monthLabel(salUi.month)} 及以后生效`);
+          }
+        });
+      }
+
+      return {
+        KEY,
+        load,
+        open,
+        close,
+        closeSheet,
+        closeScopeModal,
+        renderPage,
+        computeMonth,
+        validateAndNormalize,
+        bindEvents,
+        getRawBytes() {
+          try {
+            const raw = localStorage.getItem(KEY);
+            return raw ? new Blob([raw]).size : 0;
+          } catch (e) { return 0; }
+        },
+        exportData() {
+          return state ? deepClone(state) : createDefaultState();
+        },
+        replaceData(normalized) {
+          state = normalized;
+          save();
+        }
+      };
+    })();
+
     // ==================== 事件绑定与启动 ====================
     function init() {
       // 最优先绑定开屏跳过，避免后续异常阻断用户进入
@@ -3751,6 +5108,8 @@ img, video { max-width: 100%; height: auto; }
       loadData();
       WorkSchedule.load();
       WorkSchedule.bindEvents();
+      Salary.load();
+      Salary.bindEvents();
       renderStorageMeter();
 
       window.addEventListener('storage', e => {
@@ -3761,6 +5120,11 @@ img, video { max-width: 100%; height: auto; }
         } else if (e.key === WorkSchedule.KEY) {
           WorkSchedule.load();
           if (ui.tab === 'schedule') WorkSchedule.render();
+          if (!document.getElementById('salary-page').classList.contains('hidden')) Salary.renderPage();
+          renderStorageMeter();
+        } else if (e.key === Salary.KEY) {
+          Salary.load();
+          if (!document.getElementById('salary-page').classList.contains('hidden')) Salary.renderPage();
           renderStorageMeter();
         }
       });
@@ -3955,7 +5319,12 @@ img, video { max-width: 100%; height: auto; }
       });
       document.getElementById('cal-add-day-btn').addEventListener('click', () => openModal(null, ui.calDay));
 
-      document.getElementById('icloud-backup-btn').addEventListener('click', triggerICloudBackup);
+      document.getElementById('icloud-backup-btn').addEventListener('click', () => triggerICloudBackup(false));
+      document.getElementById('full-backup-salary-btn').addEventListener('click', () => {
+        openConfirm('完整备份将包含你的明文工资参数与扣除项，属敏感数据，请勿随意分享。确认导出吗？', () => {
+          triggerICloudBackup(true);
+        });
+      });
       document.getElementById('refresh-cache-btn').addEventListener('click', refreshAppCache);
       document.getElementById('export-snapshot-btn').addEventListener('click', () => {
         const snap = getEmergencySnapshot();
@@ -3972,9 +5341,9 @@ img, video { max-width: 100%; height: auto; }
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
-        const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
+        const blob = new Blob([buildBackupPayload(false)], { type: 'application/json' });
         downloadBlob(blob, `days_glass_backup_${todayYmd()}.json`);
-        showToast('已下载 JSON 备份');
+        showToast('已下载 JSON 备份（不含工资）');
       });
 
       document.getElementById('import-json-input').addEventListener('change', e => {
@@ -3991,6 +5360,7 @@ img, video { max-width: 100%; height: auto; }
             const parsed = JSON.parse(ev.target.result);
             let arr = null;
             let rawSchedule = undefined;
+            let rawSalary = undefined;
             if (Array.isArray(parsed)) {
               arr = parsed;
             } else if (parsed && typeof parsed === 'object') {
@@ -3999,7 +5369,8 @@ img, video { max-width: 100%; height: auto; }
                 return;
               }
               if (Array.isArray(parsed.events)) arr = parsed.events;
-              if ((parsed.version === 2 || parsed.savedAt) && parsed.workSchedule !== undefined) rawSchedule = parsed.workSchedule;
+              if ((parsed.version === 2 || parsed.version === 3 || parsed.savedAt) && parsed.workSchedule !== undefined) rawSchedule = parsed.workSchedule;
+              if (parsed.salary !== undefined) rawSalary = parsed.salary;
             }
             if (!arr) throw new Error('bad');
             if (arr.length > MAX_IMPORT_ITEMS) {
@@ -4014,20 +5385,35 @@ img, video { max-width: 100%; height: auto; }
               validSchedule = WorkSchedule.validateAndNormalize(rawSchedule);
               if (!validSchedule) scheduleWarn = '（排班域格式非法，已仅保留纪念日恢复）';
             }
+            let validSalary = null;
+            let salaryWarn = '';
+            if (rawSalary !== undefined && rawSalary !== null) {
+              validSalary = Salary.validateAndNormalize(rawSalary);
+              if (!validSalary) salaryWarn = '（工资域格式非法，已保留本机现有工资）';
+            }
             const dropped = arr.length - clean.length;
             const note = dropped > 0 ? `（已过滤 ${dropped} 条无效记录）` : '';
-            const wsNote = validSchedule ? '，同时恢复班表数据' : (scheduleWarn || '（备份无班表数据：将保留本机现有班表）');
-            openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note}${wsNote} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
+            const wsNote = validSchedule ? '，同时恢复班表数据' : (scheduleWarn || '（无班表数据：保留本机班表）');
+            const salNote = validSalary ? '，⚠️ 且包含工资数据将一并覆盖恢复！' : (salaryWarn || '（无工资数据：保留本机工资）');
+            openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note}${wsNote}${salNote} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
               try {
-                localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), events, workSchedule: WorkSchedule.exportData() }));
+                localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({
+                  savedAt: new Date().toISOString(),
+                  events,
+                  workSchedule: WorkSchedule.exportData(),
+                  salary: Salary.exportData()
+                }));
               } catch (err) {}
               events = clean;
               saveData();
               if (validSchedule) WorkSchedule.replaceData(validSchedule);
+              if (validSalary) Salary.replaceData(validSalary);
               renderActive();
-              if (scheduleWarn) showToast(`已恢复 ${events.length} 条纪念日；排班域格式非法已跳过`, 'err');
-              else if (validSchedule) showToast(`已恢复 ${events.length} 条纪念日及班表数据`);
-              else showToast(`已恢复 ${events.length} 条纪念日，本机班表已保留`);
+              if (scheduleWarn || salaryWarn) showToast(`已恢复纪念日${scheduleWarn}${salaryWarn}`, 'err');
+              else if (validSchedule && validSalary) showToast(`已恢复 ${events.length} 条纪念日、班表及工资数据`);
+              else if (validSchedule) showToast(`已恢复 ${events.length} 条纪念日及班表（本机工资已保留）`);
+              else if (validSalary) showToast(`已恢复 ${events.length} 条纪念日及工资（本机班表已保留）`);
+              else showToast(`已恢复 ${events.length} 条纪念日，本机班表与工资已保留`);
             });
           } catch (err) { showToast('备份文件格式无效', 'err'); }
         };
@@ -4044,6 +5430,9 @@ img, video { max-width: 100%; height: auto; }
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirm();
+        else if (!document.getElementById('sal-scope-modal').classList.contains('hidden')) Salary.closeScopeModal();
+        else if (!document.getElementById('sal-sheet').classList.contains('hidden')) Salary.closeSheet();
+        else if (!document.getElementById('salary-page').classList.contains('hidden')) Salary.close();
         else if (!document.getElementById('ws-day-drawer').classList.contains('hidden')) WorkSchedule.closeDayDrawer();
         else if (!document.getElementById('poster-modal').classList.contains('hidden')) closePosterModal();
         else if (!document.getElementById('drilldown-drawer').classList.contains('hidden')) closeDrilldown();
