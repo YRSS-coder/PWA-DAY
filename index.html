@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Days Glass" />
   <meta name="theme-color" content="#F5F2EC" />
   <style id="anti-fouc-bg">
@@ -26,8 +26,6 @@
         document.documentElement.classList.toggle('light', !isDark);
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', isDark ? '#000000' : '#F5F2EC');
-        var b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-        if (b) b.setAttribute('content', isDark ? 'black-translucent' : 'default');
       } catch (e) {}
     })();
   </script>
@@ -215,6 +213,7 @@ img, video { max-width: 100%; height: auto; }
 
     /* Apple 原生实色顶栏：零毛玻璃、零 will-change，细底边分隔 */
     .bento-header {
+      padding-top: env(safe-area-inset-top, 0px);
       background-color: #F5F2EC;
       border-bottom: 1px solid var(--border-hairline);
     }
@@ -473,12 +472,6 @@ img, video { max-width: 100%; height: auto; }
     html.overlay-open .app-scroll {
       overflow-y: hidden !important;
       overscroll-behavior: none;
-    }
-    body.scroll-locked {
-      position: fixed;
-      left: 0;
-      right: 0;
-      width: 100%;
     }
     /* Dock 跟滚修复：锁定 html/body 视口高度，主内容放入独立滚动容器 #app-scroll */
     html, body {
@@ -1368,13 +1361,11 @@ img, video { max-width: 100%; height: auto; }
     @keyframes tabFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes sheetIn { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .tab-enter { animation: tabFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
     .sheet-enter { animation: sheetIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .modal-enter { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
-    .toast-enter { animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
     @media (min-width: 640px) { .sheet-enter { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); } }
-    @media (max-width: 767px) { .app-scroll { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); } }
+    @media (max-width: 767px) { .app-scroll { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); } input, select, textarea { font-size: 16px !important; } }
     @media (min-width: 768px) { .app-scroll { padding-bottom: 3rem; } }
     body.overflow-x-hidden { overflow-x: clip; }
     .mobile-dock-safe { position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
@@ -2040,7 +2031,7 @@ img, video { max-width: 100%; height: auto; }
         <div id="cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full"></div>
         <div class="flex items-center gap-2 ml-auto sm:ml-0">
           <button id="toggle-holidays-btn" type="button" class="btn-paper h-9 px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer">节日: 开</button>
-          <input id="search-input" type="search" placeholder="搜日子..." class="editorial-input h-9 w-32 sm:w-40 px-3.5 rounded-full text-xs" />
+          <input id="search-input" type="search" aria-label="搜索纪念日" placeholder="搜日子..." class="editorial-input h-9 w-32 sm:w-40 px-3.5 rounded-full text-xs" />
           <select id="sort-select" class="editorial-input h-9 px-3.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">
             <option value="soon">按临近优先</option>
             <option value="pinned">置顶优先</option>
@@ -2221,7 +2212,7 @@ img, video { max-width: 100%; height: auto; }
               <span id="storage-usage-text" class="font-mono font-semibold tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">0 KB / 5 MB</span>
             </div>
             <div class="w-full h-2 rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
-              <div id="storage-usage-bar" class="h-full rounded-full bg-[#C8552E] dark:bg-[#E07148] transition-all duration-300" style="width: 2%;"></div>
+              <div id="storage-usage-bar" class="h-full w-full rounded-full bg-[#C8552E] dark:bg-[#E07148]" style="transform: scaleX(0.02); transform-origin: left center; transition: transform 0.3s ease;"></div>
             </div>
             <p id="storage-count-text" class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">已保存 0 条记录</p>
             <p id="last-backup-text" class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">上次 iCloud 备份：尚未备份</p>
@@ -2281,7 +2272,7 @@ img, video { max-width: 100%; height: auto; }
     <div class="relative grid grid-cols-5 items-center">
       <div id="mobile-nav-lens" class="dock-pill-5"></div>
 
-      <button data-tab="cards" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+      <button data-tab="cards" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
           <rect x="3.5" y="4.5" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
           <rect x="13.3" y="4.5" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
@@ -2291,7 +2282,7 @@ img, video { max-width: 100%; height: auto; }
         <span class="leading-none">卡片</span>
       </button>
 
-      <button data-tab="schedule" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+      <button data-tab="schedule" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
           <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.75"/>
           <path d="M3.5 9.5h17M9.2 9.5v10M14.8 9.5v10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
@@ -2301,7 +2292,7 @@ img, video { max-width: 100%; height: auto; }
         <span class="leading-none">班表</span>
       </button>
 
-      <button data-tab="calendar" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+      <button data-tab="calendar" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
           <rect x="3.5" y="5.5" width="17" height="15" rx="3.5" stroke="currentColor" stroke-width="1.75"/>
           <path d="M8 3.5V6.8M16 3.5V6.8M3.8 10H20.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
@@ -2311,7 +2302,7 @@ img, video { max-width: 100%; height: auto; }
         <span class="leading-none">月历</span>
       </button>
 
-      <button data-tab="timeline" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+      <button data-tab="timeline" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.75"/>
           <path d="M12 7.5V12l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2319,7 +2310,7 @@ img, video { max-width: 100%; height: auto; }
         <span class="leading-none">时间</span>
       </button>
 
-      <button data-tab="settings" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+      <button data-tab="settings" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/>
           <path d="M12 3.8v2.1M12 18.1v2.1M4.9 7.9l1.8 1M17.3 15.1l1.8 1M4.9 16.1l1.8-1M17.3 8.9l1.8-1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
@@ -2400,9 +2391,9 @@ img, video { max-width: 100%; height: auto; }
 
         <!-- 一体化聚焦大输入卡 -->
         <div class="unified-input-card r-inset p-3.5 space-y-2.5">
-          <input id="f-title" type="text" required maxlength="60" placeholder="输入纪念日名称（如：妈妈生日、春节放假）" class="w-full bg-transparent text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8] placeholder-[#968D83] focus:outline-none" />
+          <input id="f-title" type="text" required maxlength="60" aria-label="纪念日名称" placeholder="输入纪念日名称（如：妈妈生日、春节放假）" class="w-full bg-transparent text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8] placeholder-[#968D83] focus:outline-none" />
           <div class="h-px bg-black/[0.07] dark:bg-white/[0.09]"></div>
-          <input id="f-note" type="text" maxlength="120" placeholder="添加一句话备注或心愿（可选）..." class="w-full bg-transparent text-xs text-[#6B635B] dark:text-[#B5ACA2] placeholder-[#968D83] focus:outline-none" />
+          <input id="f-note" type="text" maxlength="120" aria-label="纪念日备注" placeholder="添加一句话备注或心愿（可选）..." class="w-full bg-transparent text-xs text-[#6B635B] dark:text-[#B5ACA2] placeholder-[#968D83] focus:outline-none" />
         </div>
 
         <!-- 日期输入 + 快捷日期胶囊 -->
@@ -2530,7 +2521,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="toast-island-host" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v48'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v49'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -2684,10 +2675,11 @@ img, video { max-width: 100%; height: auto; }
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
-    let _lunarFmt = null;
-    try {
-      _lunarFmt = new Intl.DateTimeFormat('en-u-ca-chinese', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' });
-    } catch (e) {}
+    const LUNAR_FESTIVAL_DATES = {
+      2026: [['lb','2026-01-26'],['xn','2026-02-10'],['cx','2026-02-16'],['yx','2026-03-03'],['ltt','2026-03-20'],['qx','2026-08-19'],['zy','2026-08-27'],['cy','2026-10-18']],
+      2027: [['lb','2027-01-15'],['xn','2027-01-30'],['cx','2027-02-06'],['yx','2027-02-21'],['ltt','2027-03-09'],['qx','2027-08-08'],['zy','2027-08-16'],['cy','2027-10-08']],
+      2028: [['lb','2028-01-04'],['xn','2028-01-19'],['cx','2028-01-25'],['yx','2028-02-09'],['ltt','2028-02-26'],['qx','2028-08-26'],['zy','2028-09-03'],['cy','2028-10-26']]
+    };
 
     function buildBuiltinHolidays() {
       const list = [];
@@ -2745,52 +2737,42 @@ img, video { max-width: 100%; height: auto; }
       });
 
       const years = [2026, 2027, 2028];
-      if (_lunarFmt) {
-        years.forEach(y => {
-          const endMs = Date.UTC(y, 11, 31);
-          for (let ms = Date.UTC(y, 0, 1); ms <= endMs; ms += 86400000) {
-            const parts = _lunarFmt.formatToParts(new Date(ms));
-            const mVal = parts.find(p => p.type === 'month')?.value || '';
-            const dVal = parts.find(p => p.type === 'day')?.value || '';
-            if (!/^\d+$/.test(mVal) || !/^\d+$/.test(dVal)) continue; // 跳过闰月
-            const lm = Number(mVal);
-            const ld = Number(dVal);
-            const ymd = formatUtcYmd(ms);
-            if (lm === 1 && ld === 1) {
-              const eveYmd = addDaysYmd(ymd, -1);
-              list.push({
-                id: `builtin_lunar_${y}_cx`,
-                title: '除夕',
-                date: eveYmd,
-                mode: 'countdown',
-                category: '节日',
-                color: 'terracotta',
-                note: '农历岁末除夕夜 · 阖家团圆',
-                subType: '传统节日',
-                holidayTag: '俗',
-                pinned: false,
-                readonly: true
-              });
-            }
-            const hit = LUNAR_FESTIVAL_DEFS.find(f => f.month === lm && f.day === ld);
-            if (hit) {
-              list.push({
-                id: `builtin_lunar_${y}_${hit.key}`,
-                title: hit.title,
-                date: ymd,
-                mode: 'countdown',
-                category: '节日',
-                color: 'ochre',
-                note: hit.note,
-                subType: '传统节日',
-                holidayTag: '俗',
-                pinned: false,
-                readonly: true
-              });
-            }
+      years.forEach(y => {
+        (LUNAR_FESTIVAL_DATES[y] || []).forEach(([key, ymd]) => {
+          if (key === 'cx') {
+            list.push({
+              id: `builtin_lunar_${y}_cx`,
+              title: '除夕',
+              date: ymd,
+              mode: 'countdown',
+              category: '节日',
+              color: 'terracotta',
+              note: '农历岁末除夕夜 · 阖家团圆',
+              subType: '传统节日',
+              holidayTag: '俗',
+              pinned: false,
+              readonly: true
+            });
+            return;
+          }
+          const hit = LUNAR_FESTIVAL_DEFS.find(f => f.key === key);
+          if (hit) {
+            list.push({
+              id: `builtin_lunar_${y}_${hit.key}`,
+              title: hit.title,
+              date: ymd,
+              mode: 'countdown',
+              category: '节日',
+              color: 'ochre',
+              note: hit.note,
+              subType: '传统节日',
+              holidayTag: '俗',
+              pinned: false,
+              readonly: true
+            });
           }
         });
-      }
+      });
 
       years.forEach(y => {
         if (WINTER_SOLSTICE_MAP[y]) {
@@ -3133,6 +3115,7 @@ img, video { max-width: 100%; height: auto; }
 
     let _scrollLockActive = false;
     let _lockedScrollY = 0;
+    let _preOverlayFocus = null;
 
     function syncDockVisibility(anyOverlayOpen) {
       const dock = document.getElementById('mobile-dock');
@@ -3152,16 +3135,27 @@ img, video { max-width: 100%; height: auto; }
       if (anyOpen && !_scrollLockActive) {
         _lockedScrollY = scroller ? scroller.scrollTop : (window.scrollY || window.pageYOffset || 0);
         _scrollLockActive = true;
+        _preOverlayFocus = document.activeElement;
         document.documentElement.classList.add('overlay-open');
         document.body.classList.add('overlay-open');
+        if (scroller) scroller.inert = true;
+        const openEl = modalIds.map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
+        const focusable = openEl && openEl.querySelector('button, input, select, textarea, [tabindex="0"]');
+        if (focusable && !openEl.contains(document.activeElement)) {
+          try { focusable.focus({ preventScroll: true }); } catch (e) {}
+        }
       } else if (!anyOpen && _scrollLockActive) {
         _scrollLockActive = false;
         const restoreY = _lockedScrollY;
         document.documentElement.classList.remove('overlay-open');
-        document.body.classList.remove('overlay-open', 'scroll-locked');
+        document.body.classList.remove('overlay-open');
         document.body.style.top = '';
-        if (scroller) scroller.scrollTop = restoreY;
+        if (scroller) { scroller.inert = false; scroller.scrollTop = restoreY; }
         else window.scrollTo(0, restoreY);
+        if (_preOverlayFocus && document.contains(_preOverlayFocus) && _preOverlayFocus.focus) {
+          try { _preOverlayFocus.focus({ preventScroll: true }); } catch (e) {}
+        }
+        _preOverlayFocus = null;
       }
     }
 
@@ -3191,8 +3185,6 @@ img, video { max-width: 100%; height: auto; }
         : '<svg class="w-4 h-4 text-[#1C1917]" viewBox="0 0 24 24" fill="none"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5A7.5 7.5 0 1 0 19.5 14.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#000000' : '#F5F2EC');
-      const iosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-      if (iosBar) iosBar.setAttribute('content', dark ? 'black-translucent' : 'default');
       const sw = document.getElementById('settings-theme-switch');
       if (sw) {
         sw.classList.toggle('is-on', dark);
@@ -3497,6 +3489,7 @@ img, video { max-width: 100%; height: auto; }
 
     // ==================== v47 主页堆叠换卡状态与渲染（5张右上错开，可中断） ====================
     let _stackOrderIds = [];
+    let _stackBaseKey = '';
     let _stackItemMap = new Map();
     let _stackExitTimer = null;
     let _stackRotating = false;
@@ -3523,6 +3516,7 @@ img, video { max-width: 100%; height: auto; }
         card.style.transform = stackSlotTransform(slot);
         card.style.opacity = slot === 0 ? '1' : String(Math.max(0.56, 1 - slot * 0.11).toFixed(2));
         card.setAttribute('aria-hidden', slot === 0 ? 'false' : 'true');
+        card.tabIndex = slot === 0 ? 0 : -1;
       });
       if (counter) {
         const frontId = _stackOrderIds[0];
@@ -3589,7 +3583,7 @@ img, video { max-width: 100%; height: auto; }
       }, 190);
     }
 
-    function renderEventStack(list, isFiltering) {
+    function renderEventStack(list) {
       const wrap = document.getElementById('events-stack-wrap');
       const deck = document.getElementById('events-stack-deck');
       if (!wrap || !deck) return;
@@ -3603,14 +3597,17 @@ img, video { max-width: 100%; height: auto; }
         wrap.classList.add('hidden');
         deck.innerHTML = '';
         _stackOrderIds = [];
+        _stackBaseKey = '';
         _stackItemMap = new Map();
         return;
       }
       const top5 = list.slice(0, 5);
       const nextIds = top5.map(x => x.ev.id);
-      const sameSet = nextIds.length === _stackOrderIds.length && nextIds.every(id => _stackOrderIds.includes(id));
+      const baseKey = nextIds.join(',');
+      const sameBase = baseKey === _stackBaseKey && _stackOrderIds.length === nextIds.length;
+      _stackBaseKey = baseKey;
       _stackItemMap = new Map(top5.map((x, idx) => [x.ev.id, { ev: x.ev, st: x.st, origIdx: idx }]));
-      _stackOrderIds = sameSet ? _stackOrderIds.slice() : nextIds;
+      _stackOrderIds = sameBase ? _stackOrderIds.slice() : nextIds;
       wrap.classList.remove('hidden');
 
       deck.innerHTML = _stackOrderIds.map((id, slot) => {
@@ -3624,7 +3621,7 @@ img, video { max-width: 100%; height: auto; }
           ? `<div class="ev-progress-track" style="margin-top:8px" aria-hidden="true"><span class="ev-progress-fill${prog.state === 'past' ? ' ev-prog-past' : ''}" style="--ev-prog-c:${acc.hex};--ev-prog-cd:${acc.darkHex};transform:scaleX(${(prog.pct / 100).toFixed(4)})"></span></div>`
           : '';
         return `
-          <div data-stack-id="${escapeHtml(ev.id)}" data-slot="${slot}" class="ev-stack-card" style="--ev-stk-c:${acc.hex};--ev-stk-cd:${acc.darkHex};z-index:${20 - slot};transform:${stackSlotTransform(slot)};opacity:${slot === 0 ? 1 : Math.max(0.56, 1 - slot * 0.11).toFixed(2)}" aria-hidden="${slot === 0 ? 'false' : 'true'}">
+          <div data-stack-id="${escapeHtml(ev.id)}" data-slot="${slot}" role="button" tabindex="${slot === 0 ? '0' : '-1'}" aria-label="${escapeHtml(ev.title)}" class="ev-stack-card" style="--ev-stk-c:${acc.hex};--ev-stk-cd:${acc.darkHex};z-index:${20 - slot};transform:${stackSlotTransform(slot)};opacity:${slot === 0 ? 1 : Math.max(0.56, 1 - slot * 0.11).toFixed(2)}" aria-hidden="${slot === 0 ? 'false' : 'true'}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
@@ -3669,7 +3666,7 @@ img, video { max-width: 100%; height: auto; }
       else if (ui.sort === 'date') list.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
       else list.sort((a, b) => a.st.sortKey - b.st.sortKey);
 
-      renderEventStack(list, isFiltering);
+      renderEventStack(list);
 
       const grid = document.getElementById('events-grid');
       if (list.length === 0) {
@@ -3692,7 +3689,7 @@ img, video { max-width: 100%; height: auto; }
           ? `<div class="ev-progress-track" aria-hidden="true"><span class="ev-progress-fill${prog.state === 'past' ? ' ev-prog-past' : ''}" style="--ev-prog-c:${acc.hex};--ev-prog-cd:${acc.darkHex};transform:scaleX(${(prog.pct / 100).toFixed(4)})"></span></div>`
           : '';
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card ev-card-box h-full flex flex-col justify-between hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
+          <div data-open-id="${escapeHtml(ev.id)}" role="button" tabindex="0" class="bento-card r-card ev-card-box h-full flex flex-col justify-between hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
             <div class="flex items-center justify-between gap-2">
               <span class="ev-card-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
@@ -3882,7 +3879,7 @@ img, video { max-width: 100%; height: auto; }
         archBody.innerHTML = `<p class="text-xs text-[#968D83] py-2">目前没有已过期的倒数日，所有期待都在前方。</p>`;
       } else {
         archBody.innerHTML = pastItems.map(({ ev, st }) => `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
+          <div data-open-id="${escapeHtml(ev.id)}" role="button" tabindex="0" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
             <span class="text-xs font-medium truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</span>
             <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] shrink-0">已过 ${st.days} 天</span>
           </div>`).join('');
@@ -3897,7 +3894,7 @@ img, video { max-width: 100%; height: auto; }
         mileBody.innerHTML = `<p class="text-xs text-[#968D83] py-2">记录一条「正数纪念」或「每年循环」后，雷达会自动算出第 100 天、520 天与周年日期。</p>`;
       } else {
         mileBody.innerHTML = radarList.map(m => `
-          <div data-open-id="${escapeHtml(m.ev.id)}" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
+          <div data-open-id="${escapeHtml(m.ev.id)}" role="button" tabindex="0" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
             <div class="min-w-0">
               <p class="text-xs font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(m.ev.title)} · ${escapeHtml(m.label)}</p>
               <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${m.date} · ${weekdayOf(m.date)}</p>
@@ -3921,7 +3918,7 @@ img, video { max-width: 100%; height: auto; }
         const cat = getCat(ev.category);
         const acc = getAccent(ev.color);
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+          <div data-open-id="${escapeHtml(ev.id)}" role="button" tabindex="0" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
               <div class="min-w-0">
@@ -4016,6 +4013,7 @@ img, video { max-width: 100%; height: auto; }
       lastX: 0,
       lastT: 0,
       vel: 0,
+      downCard: null,
       stepX: 162,
       bound: false
     };
@@ -4135,6 +4133,7 @@ img, video { max-width: 100%; height: auto; }
         _tlArc.startX = e.clientX;
         _tlArc.startPos = _tlArc.pos;
         _tlArc.movedPx = 0;
+        _tlArc.downCard = e.target && e.target.closest ? e.target.closest('.tl-arc-card') : null;
         _tlArc.lastX = e.clientX;
         _tlArc.lastT = performance.now();
         _tlArc.vel = 0;
@@ -4172,7 +4171,7 @@ img, video { max-width: 100%; height: auto; }
         _tlArc.pointerId = null;
 
         if (_tlArc.movedPx < 8) {
-          const card = e.target && e.target.closest ? e.target.closest('.tl-arc-card') : null;
+          const card = _tlArc.downCard;
           if (card) {
             const ci = Number(card.dataset.arcIdx);
             if (ci === _tlArc.activeIdx) {
@@ -4192,9 +4191,18 @@ img, video { max-width: 100%; height: auto; }
       stage.addEventListener('pointercancel', endDrag);
 
       stage.addEventListener('click', e => {
+        const card = e.target.closest('.tl-arc-card');
+        if (!card) return;
         if (_tlArc.items.length === 1) {
-          const card = e.target.closest('.tl-arc-card');
-          if (card) openModal(_tlArc.items[0].ev.id, null, card);
+          openModal(_tlArc.items[0].ev.id, null, card);
+        } else if (e.detail === 0) {
+          const ci = Number(card.dataset.arcIdx);
+          if (ci === _tlArc.activeIdx) {
+            const entry = _tlArc.items[ci];
+            if (entry) openModal(entry.ev.id, null, card);
+          } else {
+            tlArcAnimateTo(ci);
+          }
         }
       });
 
@@ -4236,7 +4244,7 @@ img, video { max-width: 100%; height: auto; }
         const cat = getCat(ev.category);
         const modeTag = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
         return `
-          <div data-arc-idx="${i}" class="tl-arc-card${i === clampedIdx ? ' is-center' : ''}" style="--tl-arc-c:${acc.hex};--tl-arc-cd:${acc.darkHex}">
+          <div data-arc-idx="${i}" role="button" tabindex="0" aria-label="${escapeHtml(ev.title)}" class="tl-arc-card${i === clampedIdx ? ' is-center' : ''}" style="--tl-arc-c:${acc.hex};--tl-arc-cd:${acc.darkHex}">
             <div class="flex items-center justify-between gap-1.5">
               <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
@@ -4258,7 +4266,7 @@ img, video { max-width: 100%; height: auto; }
       }).join('');
 
       const dotLimit = Math.min(visibleList.length, 12);
-      if (visibleList.length <= 1) {
+      if (visibleList.length <= 1 || visibleList.length > 12) {
         dotsEl.innerHTML = '';
       } else {
         dotsEl.innerHTML = Array.from({ length: dotLimit }, (_, i) =>
@@ -4295,7 +4303,7 @@ img, video { max-width: 100%; height: auto; }
         const cat = getCat(ev.category);
         const revealCls = animateReveal && idx >= TIMELINE_FOLD_LIMIT ? ' fold-reveal' : '';
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer${revealCls}">
+          <div data-open-id="${escapeHtml(ev.id)}" role="button" tabindex="0" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer${revealCls}">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${acc.dot} shrink-0"></span>
               <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
@@ -4343,7 +4351,7 @@ img, video { max-width: 100%; height: auto; }
       const maxBytes = 5 * 1024 * 1024;
       const pct = Math.min(100, Math.max(2, (totalBytes / maxBytes) * 100));
       textEl.textContent = `${kb} KB / 5 MB`;
-      barEl.style.width = `${pct.toFixed(2)}%`;
+      barEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
       const extraParts = [];
       if (wsBytes > 0) extraParts.push(`班表 ${(wsBytes / 1024).toFixed(2)} KB`);
       if (salBytes > 0) extraParts.push(`工资 ${(salBytes / 1024).toFixed(2)} KB`);
@@ -4769,9 +4777,11 @@ img, video { max-width: 100%; height: auto; }
       if (!ov) return;
       let seen = false;
       try { seen = sessionStorage.getItem(SPLASH_SESSION_KEY) === '1'; } catch (e) {}
-      if (seen) {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (seen || reducedMotion) {
         ov.classList.add('hidden', 'splash-hidden');
         ov.style.display = 'none';
+        try { sessionStorage.setItem(SPLASH_SESSION_KEY, '1'); } catch (e) {}
         return;
       }
       ov.style.display = '';
@@ -4942,10 +4952,12 @@ img, video { max-width: 100%; height: auto; }
 
       function isNormalWeekday(ymd) {
         if (!isValidYmd(ymd)) return false;
+        const st = getStatutory(ymd);
+        if (st && st.tag === '班') return true;
+        if (st && st.tag === '休') return false;
         const [y, m, d] = ymd.split('-').map(Number);
         const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-        if (dow === 0 || dow === 6) return false;
-        return !getStatutory(ymd);
+        return dow !== 0 && dow !== 6;
       }
 
       function formatFullDate(ymd) {
@@ -4967,9 +4979,10 @@ img, video { max-width: 100%; height: auto; }
 
       function isWeekendOrStatutoryRest(ymd) {
         if (!isValidYmd(ymd)) return false;
-        if (isWeekendDay(ymd)) return true;
         const st = getStatutory(ymd);
-        return Boolean(st && st.tag === '休');
+        if (st && st.tag === '班') return false;
+        if (st && st.tag === '休') return true;
+        return isWeekendDay(ymd);
       }
 
       function findNearestWeekendWorkday(fromYmd) {
@@ -4989,6 +5002,9 @@ img, video { max-width: 100%; height: auto; }
         }
         if (compOffFrom === targetYmd) {
           return { ok: false, reason: '调休日期不能选择当天' };
+        }
+        if (!isNormalWeekday(targetYmd)) {
+          return { ok: false, reason: '调休休息日须为平日或法定补班日' };
         }
         if (!isWeekendOrStatutoryRest(compOffFrom)) {
           return { ok: false, reason: `${formatFullDate(compOffFrom)}（${weekdayOf(compOffFrom)}）不是周六/周日或法定休息日` };
@@ -5565,20 +5581,6 @@ img, video { max-width: 100%; height: auto; }
         if (!isConfigured()) {
           if (!wsUi.draft) initDraft();
           root.innerHTML = `
-            <!-- 时间轴节日画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
-      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="节日画廊">
-        <div class="tl-arc-head">
-          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">节日画廊</h2>
-          <span id="tl-arc-counter" class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">1 / 1</span>
-        </div>
-        <div id="tl-arc-stage" class="tl-arc-stage"></div>
-        <div class="tl-arc-meta">
-          <p id="tl-arc-title" class="tl-arc-meta-title"></p>
-          <p id="tl-arc-sub" class="tl-arc-meta-sub"></p>
-          <div id="tl-arc-dots" class="tl-arc-dots" role="tablist" aria-label="画廊焦点指示"></div>
-        </div>
-      </div>
-
       <div class="bento-card r-card p-5 sm:p-6 space-y-4">
               <div class="space-y-1">
                 <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-[#1C1917] dark:text-[#F5F0E8]">上班班表</h2>
@@ -6669,6 +6671,7 @@ img, video { max-width: 100%; height: auto; }
           const clean = validateAndNormalize(parsed);
           if (!clean) throw new Error('invalid salary schema');
           state = clean;
+          state.hideAmounts = true;
           if (clean._migratedV30) save();
         } catch (e) {
           try { localStorage.setItem(CORRUPT_KEY, raw); } catch (err) {}
@@ -7230,6 +7233,7 @@ img, video { max-width: 100%; height: auto; }
           </div>
 
           ${!res.wsConfigured ? `<div class="sal-preview">提示：当前班表尚未配置，出勤天数暂按 0 计。返回班表启用排班后会自动实时算薪。</div>` : ''}
+          ${!['2026', '2027'].includes(salUi.month.slice(0, 4)) ? `<div class="sal-warn-banner" role="alert">提示：${salUi.month.slice(0, 4)} 年法定节假日数据尚未覆盖，法定假日加班费暂按普通平日/周末估算。</div>` : ''}
           ${res.invalidCompOffs.length > 0 ? (() => {
             const badDates = res.invalidCompOffs.slice(0, 2).map(x => x.ymd).join('、');
             const badMore = res.invalidCompOffs.length > 2 ? ' 等' : '';
@@ -7847,7 +7851,8 @@ img, video { max-width: 100%; height: auto; }
           if (!p.ok) { showToast(`其他税前扣除：${p.err}`, 'err'); return; }
           td.monthlySpecialAdd.otherPreTax = clampYuan((p.cents || 0) / 100, 100000);
         }
-        let nextBaseline = null;
+        const existingBaseline = getTaxSettings().baseline || null;
+        let nextBaseline = (existingBaseline && existingBaseline.year !== td.baselineYear) ? existingBaseline : null;
         const cumEl = document.getElementById('sal-tax-cum-base');
         const smEl = document.getElementById('sal-tax-start-month');
         const cumRaw = cumEl ? cumEl.value.trim() : String(td.baselineCumInput || '').trim();
@@ -7931,6 +7936,7 @@ img, video { max-width: 100%; height: auto; }
       }
 
       function open(initialMonth) {
+        ensureState().hideAmounts = true;
         cancelRollAnim();
         rollState.prevVals = null;
         salUi.open = true;
@@ -7941,6 +7947,7 @@ img, video { max-width: 100%; height: auto; }
       }
 
       function close() {
+        ensureState().hideAmounts = true;
         cancelRollAnim();
         rollState.prevVals = null;
         closeScopeModal();
@@ -7955,7 +7962,6 @@ img, video { max-width: 100%; height: auto; }
         document.getElementById('sal-eye-btn').addEventListener('click', () => {
           const s = ensureState();
           s.hideAmounts = !s.hideAmounts;
-          save();
           renderPage();
           if (salUi.sheet) renderSheet();
         });
@@ -8215,7 +8221,12 @@ img, video { max-width: 100%; height: auto; }
           } catch (e) { return 0; }
         },
         exportData() {
-          return state ? deepClone(state) : null;
+          let persisted = false;
+          try { persisted = localStorage.getItem(KEY) !== null; } catch (e) {}
+          if (!persisted || !state) return null;
+          const out = deepClone(state);
+          out.hideAmounts = true;
+          return out;
         },
         replaceData(normalized) {
           state = normalized;
@@ -8523,10 +8534,10 @@ img, video { max-width: 100%; height: auto; }
       document.getElementById('export-snapshot-btn').addEventListener('click', () => {
         const snap = getEmergencySnapshot();
         if (!snap) { showToast('当前没有可导出的应急快照', 'err'); return; }
-        let hasSalary = false;
+        let hasSalary = snap.key === 'days_glass_v1_salary_corrupt';
         try {
           const parsed = JSON.parse(snap.data);
-          hasSalary = Boolean(parsed && parsed.salary !== null && parsed.salary !== undefined);
+          hasSalary = snap.key === 'days_glass_v1_salary_corrupt' || Boolean(parsed && parsed.salary !== null && parsed.salary !== undefined);
         } catch (err) {}
         const doDownload = () => {
           downloadBlob(new Blob([snap.data], { type: 'application/json' }), snap.fname);
@@ -8689,6 +8700,14 @@ img, video { max-width: 100%; height: auto; }
       });
 
       document.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest) {
+          const cardEl = e.target.closest('[data-open-id], .ev-stack-card, .tl-arc-card');
+          if (cardEl && !e.target.closest('button, input, select, textarea, a')) {
+            e.preventDefault();
+            cardEl.click();
+            return;
+          }
+        }
         if (e.key !== 'Escape') return;
         if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirm();
         else if (!document.getElementById('sal-scope-modal').classList.contains('hidden')) Salary.closeScopeModal();
