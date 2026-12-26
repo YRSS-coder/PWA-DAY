@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Days Glass" />
+  <meta name="theme-color" content="#F6F2EA" />
+  <style id="anti-fouc-bg">
+    .hidden { display: none !important; }
+    html, body { background-color: #F6F2EA; color: #1C1917; }
+    @media (prefers-color-scheme: dark) {
+      html:not(.light), html:not(.light) body { background-color: #13110F; color: #F5F0E8; }
+    }
+    html.dark, html.dark body { background-color: #13110F; color: #F5F0E8; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('days_glass_v1_theme');
+        var isDark = t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.classList.toggle('light', !isDark);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', isDark ? '#13110F' : '#F6F2EA');
+        var b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (b) b.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="manifest" href="./manifest.json" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAC0ALQDASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAAAAECCAMGBwQFCf/EAE0QAAIBAgEFCwYJCQcFAAAAAAABAgMEEQUGITFRBwgSExQyQVJhcZEzNnKSsdEWIiNCU1V0gcMVF1SDk5ShouEYJjQ1Q7LCJERFhMH/xAAZAQEBAQEBAQAAAAAAAAAAAAAAAQIDBAX/xAAeEQEAAgIDAQEBAAAAAAAAAAAAARECMQMEIUEFwf/aAAwDAQACEQMRAD8AtaAxo8zoSGkSSxZm4qMFjVkodmtijTCohgibq0VzKTl2yZHj30U6a+4BaNoaNo+Pl1IeAcfLqw9UBaBaB8fLqQ8A4+XVh6oC0BoHyiXVh4C4+XVh6oBo2gHHy6sPVDj5dWHgLBoFo2j4+XVh4Bx8urDwFg0CaDj5dWHgDrL51OP3AITG5QfNeHYxcJY4ansATQiQmBEAADIiUUJazNRwgpVX83V3iA5SVvHBYOq+nqnmbcpNybb7Qbcm23i2ACAMQAOgBYjxAAFiGIDEJsMUQMQYgAAAAAgAAIyXCWD0bGugbADDTruM3SqaJL+KPQpKR4cqQlxHHQ59PT3ojY3SqQTT1ix9ECEZJoCj0RJVnhQpx2tyZB6h13zFsigMYAACZo27Hn9SzEzehdQoxr31zJwtqcubisMW+7FG8Mr3vxX8hm531/8AgWNjT57v2fzk2qmTorHQlaxeBB7v2f8A9Pk790icokyLZuoS3V3u/wC6B0V8nfukSD3f90H9Iyd+5xOUtkWxUDq73wG6H+kZO/c4GOW+A3ROi6yd+5QOUtkJMVA6x/aC3RYrHlOTX/6UDetyzfBVb6/VnnpC3t6Mpwp8spQ4Macpp8GUkvmNxab1xeD0rVWqTGuFVsbynF/RNfdN+8lQW/RijWhWgp05xnGSxTTxTW0mVN3vO7JPIU6GamdNw3k9tQtLqb/w76IyfU/292q1lvXhVpqUWmmsU09ZifFZgBPECAEAAKaUoOL1SWBq2Tq7pXdW3k+ZJpG1Gj5QqcTnLWgul4/xIsNupVcYIDwW9VukniBUbA9EWFfnR9FBLmsK2uPooogIYaAIvUV5348lGhm5i1pdx/wLDMrtvyqVvUpZtOva0K7i7jgurDhcHyeouOxXdyWvFeJFtbV4idGxerJliv1X9SLo2S0fk2xf6r+p0Q21tXiQbW1eInRsk/8ALrL9l/Ui6Vl9X2f7IBtraiDa2obpWf1fZ/siLpWn6BaL9UQRk+1GWzmlTuY9LjD/AHGGVO1/QbT9kY6c7a1nNujRowmknKEMMMHisewoyXNupvhrRJHb97zuyVclVrfNTOi4bscVTtLub8hshJ9TY/m92riqrUZLRWpYemjBcxoc6FampdGE0ZmLWJfo5b1o1IKUZJproZlKqb3Xdj/J9ShmrnVerkjwhZXlSfktlOb6mx9HdqtLQqxnFNNPE5z4rMJjAIWo0DOF8HOiXc/ab+zn2c3nM+5+0iw+7Zz+QiBhs2+IiBVpuUuawrc6PooJc0K2uPoorLGIYEEWV335bwpZtd9x+GWIkV135rwo5td9x+Gax2K51J8CDkk32LW+w+9ZZqZSuLaNavcULao1iqXAcsO94+w+JZVIUb23rVNMKdWM5LsTOqW//UwhUt06sJrGLgsVLuwPm/pdnl4ZxjDy/r7/AOJ0ev2Yyy5fZj5/XLspWlzY3Mre5pqE1pTTxUltT2HkbNs3S61vy60s6bTuLelLlCWnguTxUX2pa9mJqLZ7+vnlnxY5Zx7L5Hc4+Pi58sOObiJDYmxNixOzzBmKvBVIOL1Mm2RbA+Bd5JhKbaS8DzLI8cdRskkmQcEVKfFoZL+MlGpOHbFl9NwPLVXKG5rkBV6sqlenY0oTlJ4ttLDHwSKSxST0Ftt7bJxzIyWsf+1gYzaxh3GnLFEjBQljFGbEwGzn2c/nK+5+06BrOfZz+cz7n7SSsPr2fkIgKz8hECjdJc0VfnR9FBLmhW1x9FFRjAAIEyue/OfyebXfcfhli5Fct+k/ks2e+5/DLjsVybxPTa5TyhaUnStL65oQeuNOq4p+B42xNo6TETsiZjSUpOUm2229b2kWxNibCBsTYmxNgDZFg2JlCYmDEQC1ls97jj8C8lfZYFTOlFtd7j5lZK+ywMZ/GsXaqGiKMyZho81GZGUM5/nP5yvuftN/RoOc/nI+5+0krD6tn5CIDs/IICjcpc0VfnR9FDlzWKvrj6KKiGoBAQJlcN+k/k82e+5/DLHsrdv1H8nmx33P4ZcdiuGImxNibOqG3oE2JsWJA29JHEWImyhtibE2JkDb0CxATAa1ltd7h5lZK+ywKkp6S2+9w8yclfZYGM/jWLtVHmoyox0eajKjKBGg5z+cv3P2m/Gg5zP+8n3P2klYfWs/8PEAs/IRAo3KXNI1+dH0USfNI1+dH0UWUQEAMgTK279Z/EzX77n8Mskytm/Y0U81++5/DLjsVuxFiRxBs6oeImxYixAeIPURDEgeImAsQpiDEAEtZbne4eZGSvssCoy1lut7j5kZJ+ywMZ/Fh2mjzTKYqOmKMyMoDQM5vOX7n7TfzQc5vOV9z9pJWH1rPyEQCz8hECjcXzWRrvTH0UN6iNR4xg+zAqIiYDIIy1Fa9+w/k81++5/DLKMrlv2bS5eS82coQpSdtTr16NSphohOag4p7MeDLDuLGxWTETY2ujBhh2M6IWIsdI8OxiwewAEx4PYww7GFLUgHg9jDBgIAwexhg9jAFrLdb3Ff3HyT9lgVFehOT0JFwt7/AGtazzQyXbXNOVOtTtYKcHri8McH4mM/iw7FR5qMqMNDmozGUBz/ADkeOcsuzH2nQDnGU6qrZwVprb/9ZJah9+zfyEQC0XyEQKjcMdBh4WlwfejIYLtSUeFHQ1pRUZBGK3rRrRxT0rQ1sM2JAjw5dyXY5ZyVcZMynaULy0uI8GrRrQU4TXame4AOEZa3Ccz1XnOzyNRpJvmqU8F/E+Q9w/IGP+U0fGfvLE1aUZ60YJW0Oqh6tq+fmRzf+qKPrT941uI5vdOSKPrT95YB20Oqg5NDqk9W3APzJZvfVFD1p+8X5kc3vqij60/eWA5NB/NQK2hsHpbgK3Es3vqeh4y94vzJZvL/AMRQ8Ze87/yaHVQcmhsRfS3AfzJZu/U9Dxl7xrcTzdx05HoeMved85NF9A+TQ6pPS3Dsm7j+QMn3lO6tsjWsa1N4wlKLlwXtWLaxOnZq5HdhT+NpnLS2bHyaOxGSFJR1IUWyUVhEyEYolKSjFyeCSWlvoKy8mWLqNnk6tWbSfBwj3s5vZSda9lV18KWK7j6meeWeXV1aW0saUenbtfuPFkSjjVWjUZb1DaLOPyCA9NtTwopYAaZbCRqLFEgZUfFv4VqFXjrd4SWtdDHaZatpvi7h8TU7dR9K4p8NaT4OVcmwqp/F0kV9+nUhUWMJxktsXiS04nPbm2v7Zt29xOOG080sqZfo6qzeHa/eS1p0sWBzF5wZwL/U/mYnnJnAv9T+ZiynTsEHBOYLOTODrr1mP4SZwfSL1mLKdNwDA5l8I8v/AEn8zD4R5f669ZiynTcBYHM/hFl/rr1mP4RZf+kXrMWU6WkGBzT4RZf669Zh8IsvfSL1mLKdMwDA5k84MvPQ6v8AMzBWyjli4WE7h4fe/axZTo99lSxs4t1riHCXzYvFmmZwZz1r9StrROFLU9OvvfT3Hw+Ir1fK1Jz7HqPVb2E5NKMcERYh5rejKU+mUpPSzaci2fAisVpMeTMmKDUmsXtNhtKHBSWBYhJllpU/iID1wh8UCs29ggAqlLUeetGLWlAAR826o03jij5Vxb0seaAEV5KltR0/FMUrWj1AAEIq2o9QbtqOPNACB8lo9QXJqPUAAp8mo9RByaj1EABByaj1A5NR6oAFHJqPVGrel1QADLSt6WPNPdbUKfVACwj6VvTiloR7qUVoAAM6AALCP//Z" />
+  <title>Days Glass · 私有纪念日</title>
+  <link rel="stylesheet" href="./tailwind-local.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg-canvas: #F6F2EA;
+      --bg-surface: #FCFBF8;
+      --bg-recessed: #EFEAE0;
+      --ink-primary: #1C1917;
+      --ink-secondary: #6B635B;
+      --ink-muted: #968D83;
+      --border-hairline: rgba(36, 29, 24, 0.09);
+      --border-strong: rgba(36, 29, 24, 0.16);
+      --accent-terra: #C8552E;
+      --accent-terra-soft: rgba(200, 85, 46, 0.10);
+      --r-hero: 28px;
+      --r-card: 24px;
+      --r-kpi: 22px;
+      --r-inset: 16px;
+      --r-tile: 13px;
+      --r-icon: 11px;
+    }
+    .dark {
+      --bg-canvas: #13110F;
+      --bg-surface: #1C1916;
+      --bg-recessed: #26221E;
+      --ink-primary: #F5F0E8;
+      --ink-secondary: #B5ACA2;
+      --ink-muted: #8A8178;
+      --border-hairline: rgba(246, 240, 232, 0.10);
+      --border-strong: rgba(246, 240, 232, 0.20);
+      --accent-terra: #E07148;
+      --accent-terra-soft: rgba(224, 113, 72, 0.16);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(200, 85, 46, 0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.05) 0%, transparent 60%);
+    }
+    .dark body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(224, 113, 72, 0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 90% 105%, rgba(184, 129, 42, 0.06) 0%, transparent 60%);
+    }
+
+    .font-editorial { font-family: "New York", "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input, select, textarea { max-width: 100%; min-width: 0; }
+    input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+    .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.9); }
+    select option { background-color: #FCFBF8; color: #1C1917; }
+    .dark select option { background-color: #1C1916; color: #F5F0E8; }
+
+    /* Swiss Editorial Bento Surface */
+    .bento-header {
+      background: rgba(246, 242, 234, 0.88);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .dark .bento-header { background: rgba(19, 17, 15, 0.86); }
+
+    /* Apple Concentric R-Corners (同心圆角 + 连续超椭圆渐进增强) */
+    .r-hero { border-radius: var(--r-hero); }
+    .r-card { border-radius: var(--r-card); }
+    .r-kpi { border-radius: var(--r-kpi); }
+    .r-inset { border-radius: var(--r-inset); }
+    .r-tile { border-radius: var(--r-tile); }
+    .r-icon { border-radius: var(--r-icon); }
+    .r-sheet { border-radius: var(--r-hero) var(--r-hero) 0 0; }
+    @media (min-width: 640px) { .r-sheet { border-radius: var(--r-hero); } }
+    @supports (corner-shape: squircle) {
+      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet { corner-shape: squircle; }
+    }
+
+    .bento-card {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(28, 22, 18, 0.03), 0 10px 28px -18px rgba(28, 22, 18, 0.12);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .bento-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(28, 22, 18, 0.04), 0 18px 36px -18px rgba(28, 22, 18, 0.16);
+    }
+    .dark .bento-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 30px -16px rgba(0, 0, 0, 0.55);
+    }
+    .dark .bento-card:hover {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 36px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    .bento-hero {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      background: linear-gradient(145deg, #FCFBF8 0%, #F7F2E9 100%);
+      border: 1px solid rgba(36, 29, 24, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 4px rgba(28, 22, 18, 0.03), 0 20px 44px -22px rgba(28, 22, 18, 0.16);
+      transition: border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .bento-hero:hover { border-color: rgba(200, 85, 46, 0.26); }
+    .dark .bento-hero {
+      background: linear-gradient(145deg, #1E1B18 0%, #171412 100%);
+      border: 1px solid rgba(246, 240, 232, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 48px -22px rgba(0, 0, 0, 0.72);
+    }
+
+    .bento-inset {
+      background-color: rgba(239, 234, 224, 0.62);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    }
+    .bento-inset:hover {
+      background-color: rgba(239, 234, 224, 0.95);
+      border-color: var(--border-strong);
+    }
+    .dark .bento-inset {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(246, 240, 232, 0.09);
+    }
+    .dark .bento-inset:hover {
+      background-color: rgba(255, 255, 255, 0.075);
+      border-color: rgba(246, 240, 232, 0.18);
+    }
+
+    /* Braun / Dieter Rams 精密刻度尺 */
+    .precision-ruler {
+      position: relative;
+      height: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .ruler-tick {
+      width: 1px;
+      background-color: rgba(28, 25, 23, 0.20);
+      border-radius: 1px;
+    }
+    .dark .ruler-tick { background-color: rgba(245, 240, 232, 0.22); }
+    .ruler-tick.major { height: 11px; width: 1.5px; background-color: rgba(28, 25, 23, 0.35); }
+    .dark .ruler-tick.major { background-color: rgba(245, 240, 232, 0.38); }
+    .ruler-tick.minor { height: 6px; }
+    .ruler-needle {
+      position: absolute;
+      bottom: 0;
+      width: 2.5px;
+      height: 16px;
+      border-radius: 2px;
+      background-color: var(--accent-terra);
+      box-shadow: 0 0 8px rgba(200, 85, 46, 0.45);
+      transform: translateX(-50%);
+    }
+
+    /* Tactile Editorial Controls */
+    .btn-primary {
+      background-color: #1C1917;
+      color: #F6F2EA;
+      border: 1px solid #1C1917;
+      box-shadow: 0 4px 12px -4px rgba(28, 25, 23, 0.35);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .btn-primary:hover { background-color: #2E2926; }
+    .btn-primary:active { transform: scale(0.96); }
+    .dark .btn-primary {
+      background-color: #E07148;
+      color: #13110F;
+      border-color: #E07148;
+      box-shadow: 0 6px 18px -6px rgba(224, 113, 72, 0.45);
+    }
+    .dark .btn-primary:hover { background-color: #E98059; }
+
+    .btn-terra {
+      background-color: var(--accent-terra-soft);
+      color: var(--accent-terra);
+      border: 1px solid rgba(200, 85, 46, 0.24);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .btn-terra:hover { background-color: rgba(200, 85, 46, 0.16); }
+    .btn-terra:active { transform: scale(0.96); }
+
+    .btn-paper {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 1px 2px rgba(28, 22, 18, 0.04);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-paper:hover { border-color: var(--border-strong); background-color: var(--bg-recessed); }
+    .btn-paper:active { transform: scale(0.96); }
+
+    .btn-danger {
+      background-color: rgba(185, 28, 28, 0.08);
+      color: #B91C1C;
+      border: 1px solid rgba(185, 28, 28, 0.22);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-danger:active { transform: scale(0.96); }
+    .dark .btn-danger {
+      background-color: rgba(248, 113, 113, 0.14);
+      color: #FCA5A5;
+      border-color: rgba(248, 113, 113, 0.28);
+    }
+
+    .editorial-input {
+      background-color: var(--bg-recessed);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .editorial-input::placeholder { color: var(--ink-muted); }
+    .editorial-input:focus {
+      outline: none;
+      background-color: var(--bg-surface);
+      border-color: var(--accent-terra);
+      box-shadow: 0 0 0 3px var(--accent-terra-soft);
+    }
+
+    .unified-input-card {
+      background-color: var(--bg-recessed);
+      border: 1.5px solid var(--border-hairline);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .unified-input-card:focus-within {
+      background-color: var(--bg-surface);
+      border-color: var(--accent-terra);
+      box-shadow: 0 0 0 3px var(--accent-terra-soft);
+    }
+
+    .editorial-segment {
+      background-color: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .editorial-modal {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 28px 64px -16px rgba(20, 16, 12, 0.28);
+    }
+    .dark .editorial-modal { box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.8); }
+
+    /* Mobile Espresso Tactile Dock */
+    .espresso-dock {
+      background-color: rgba(28, 25, 23, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 18px 42px -12px rgba(20, 16, 12, 0.42);
+    }
+    .dark .espresso-dock {
+      background-color: rgba(36, 31, 27, 0.94);
+      border: 1px solid rgba(246, 240, 232, 0.12);
+      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.78);
+    }
+    .dock-pill-4 {
+      position: absolute;
+      top: 5px; bottom: 5px; left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.36s cubic-bezier(0.32, 1.15, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ==================== 手写签名 → 旋转图标开屏动画 ==================== */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
+      background-color: #F6F2EA;
+      background-image: radial-gradient(circle at 50% 45%, rgba(200, 85, 46, 0.06) 0%, transparent 58%);
+      transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dark .splash-overlay {
+      background-color: #13110F;
+      background-image: radial-gradient(circle at 50% 45%, rgba(224, 113, 72, 0.11) 0%, transparent 58%);
+    }
+    .splash-overlay.splash-exit { opacity: 0; transform: scale(1.035); pointer-events: none; }
+
+    .sig-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sig-stroke { fill: none; stroke: #1C1917; stroke-linecap: round; stroke-linejoin: round; }
+    .dark .sig-stroke { stroke: #F5F0E8; }
+    .sig-flourish { fill: none; stroke: #C8552E; stroke-linecap: round; stroke-linejoin: round; }
+    .dark .sig-flourish { stroke: #E07148; }
+
+    @keyframes sigDraw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+    @keyframes sigDotPop { 0% { opacity: 0; transform: scale(0); } 65% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes sigStageOut { 0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); } 100% { opacity: 0; transform: scale(0.88) translateY(-8px); filter: blur(6px); } }
+
+    .icon-reveal-stage { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    @keyframes iconSpinReveal {
+      0% { opacity: 0; transform: rotate(-210deg) scale(0.32); filter: blur(8px); }
+      62% { opacity: 1; transform: rotate(10deg) scale(1.05); filter: blur(0px); }
+      82% { opacity: 1; transform: rotate(-3deg) scale(0.99); }
+      100% { opacity: 1; transform: rotate(0deg) scale(1); filter: blur(0px); }
+    }
+    @keyframes iconHaloExpand { 0% { opacity: 0; transform: scale(0.65) rotate(-45deg); } 35% { opacity: 0.55; } 100% { opacity: 0; transform: scale(1.65) rotate(20deg); } }
+    @keyframes wordmarkRise { 0% { opacity: 0; transform: translateY(12px); letter-spacing: 0.24em; } 100% { opacity: 1; transform: translateY(0); letter-spacing: 0.12em; } }
+
+    .splash-playing .sig-p1 { --len: 290; stroke-dasharray: 290; stroke-dashoffset: 290; animation: sigDraw 0.28s cubic-bezier(0.35, 0, 0.2, 1) 0.05s forwards; }
+    .splash-playing .sig-p2 { --len: 360; stroke-dasharray: 360; stroke-dashoffset: 360; animation: sigDraw 0.34s cubic-bezier(0.35, 0, 0.2, 1) 0.28s forwards; }
+    .splash-playing .sig-p3 { --len: 260; stroke-dasharray: 260; stroke-dashoffset: 260; animation: sigDraw 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards; }
+    .splash-playing .sig-dot { transform-origin: 274px 86px; opacity: 0; animation: sigDotPop 0.2s cubic-bezier(0.22, 1.3, 0.36, 1) 0.72s forwards; }
+    .splash-playing .sig-stage { animation: sigStageOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.80s forwards; }
+    .splash-playing .splash-icon-spin { opacity: 0; animation: iconSpinReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.86s forwards; }
+    .splash-playing .splash-icon-halo { opacity: 0; animation: iconHaloExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.94s forwards; }
+    .splash-playing .splash-wordmark { opacity: 0; animation: wordmarkRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards; }
+
+    @keyframes tabFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .tab-enter { animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sheet-enter { animation: sheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-enter { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .toast-enter { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media (min-width: 640px) { .sheet-enter { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); } }
+    @media (max-width: 767px) { body { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); } }
+    .mobile-dock-safe { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-200 md:pb-12 relative overflow-x-hidden">
+
+  <!-- ==================== 开屏动画：手写签名 → 旋转图标出现 ==================== -->
+  <div id="app-splash" class="splash-overlay cursor-pointer select-none" role="dialog" aria-label="Days Glass 启动动画">
+    <div id="splash-stage" class="relative w-full max-w-sm h-64 flex items-center justify-center">
+      <div class="sig-stage">
+        <svg class="w-72 sm:w-80 h-32 overflow-visible" viewBox="0 0 320 130" fill="none" aria-hidden="true">
+          <path class="sig-stroke sig-p1" stroke-width="3.2"
+            d="M 52 28 C 46 58, 38 86, 32 102 C 30 107, 24 102, 34 86 C 48 64, 60 32, 74 26 C 98 18, 114 36, 108 62 C 102 86, 74 102, 46 98" />
+          <path class="sig-stroke sig-p2" stroke-width="2.9"
+            d="M 114 78 C 122 64, 138 60, 142 70 C 145 78, 134 90, 124 90 C 115 90, 114 80, 124 70 C 134 62, 142 66, 142 76 C 142 86, 146 90, 154 84 C 162 76, 168 64, 170 64 C 168 74, 166 86, 172 88 C 178 90, 188 76, 194 64 C 190 82, 184 106, 174 116 C 166 123, 158 118, 166 106 C 174 94, 198 78, 214 68 C 224 62, 232 60, 228 67 C 224 74, 240 76, 238 85 C 236 93, 220 94, 214 88 C 218 86, 238 82, 256 76" />
+          <path class="sig-flourish sig-p3" stroke-width="2.4"
+            d="M 48 112 C 102 103, 184 96, 266 98" />
+          <circle class="sig-dot" cx="274" cy="86" r="3.8" fill="#C8552E" />
+        </svg>
+        <p class="font-mono text-[10px] tracking-[0.26em] uppercase text-[#968D83] mt-1">Handcrafted Moments</p>
+      </div>
+
+      <div class="icon-reveal-stage">
+        <div class="relative flex items-center justify-center mb-5">
+          <span aria-hidden="true" class="splash-icon-halo absolute w-32 h-32 rounded-[32px] border border-[#C8552E]/45"></span>
+          <div class="splash-icon-spin w-24 h-24 rounded-[26px] overflow-hidden shadow-[0_20px_46px_-14px_rgba(28,22,18,0.28)] ring-1 ring-black/10 dark:ring-white/15 bg-[#F6F2EA]">
+            <img src="./icons/icon.svg" alt="Days Glass 图标" class="app-icon-img" />
+          </div>
+        </div>
+        <div class="splash-wordmark">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F0E8]">Days Glass</h2>
+          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#78716C] dark:text-[#B5ACA2] mt-1.5">EDITION · 私有纪念日</p>
+        </div>
+      </div>
+    </div>
+    <p class="absolute bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] font-mono text-[10px] tracking-[0.16em] uppercase text-[#968D83]/80">轻触任意处立即进入</p>
+  </div>
+
+  <!-- ==================== 顶部极简编辑风导航栏 ==================== -->
+  <header class="sticky top-0 z-30 bento-header">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 r-icon overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 shrink-0 bg-[#F6F2EA]">
+          <img src="./icons/icon.svg" alt="Days Glass" class="app-icon-img" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-editorial text-[17px] sm:text-[19px] font-semibold tracking-[-0.01em] leading-none truncate text-[#1C1917] dark:text-[#F5F0E8]">Days Glass</h1>
+          <p class="hidden sm:flex items-center gap-1.5 font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] leading-none mt-1 tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#4D7358] dark:bg-[#86B394] inline-block"></span>
+            <span id="header-today-label">私有纪念日 · Asia/Shanghai</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 桌面端极简分段导航 -->
+      <nav class="hidden md:flex items-center gap-1 editorial-segment p-1 rounded-full">
+        <button data-tab="cards" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">卡片墙</button>
+        <button data-tab="calendar" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">月历</button>
+        <button data-tab="timeline" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">时间轴</button>
+        <button data-tab="settings" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer">设置</button>
+      </nav>
+
+      <!-- 右侧主题 + 新增 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="theme-toggle-btn" type="button" title="切换深色/浅色主题" aria-label="切换深色或浅色主题" class="btn-paper w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
+          <svg class="w-4 h-4 text-[#1C1917] dark:text-[#E07148]" viewBox="0 0 24 24" fill="none"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5A7.5 7.5 0 1 0 19.5 14.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="open-add-btn" type="button" class="btn-primary px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap cursor-pointer shrink-0">
+          + 添加
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
+
+    <!-- ==================== TAB 1: 卡片墙 ==================== -->
+    <section id="tab-cards" class="tab-panel space-y-5">
+      <!-- 1. 三层嵌套焦点置顶 Bento Hero（含精密年度刻度尺 + 纪念海报入口） -->
+      <div id="hero-event-card" class="bento-hero r-hero p-5 sm:p-7 space-y-5"></div>
+
+      <!-- 2. 4 列可下钻 KPI 指标卡（带 > 指示符，点击滑出底部抽屉） -->
+      <div id="kpi-drawer-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
+
+      <!-- 分类胶囊筛选 + 关键词快搜 + 排序（统一 36px 光学基线） -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+        <div id="cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full"></div>
+        <div class="flex items-center gap-2 ml-auto sm:ml-0">
+          <input id="search-input" type="search" placeholder="搜日子..." class="editorial-input h-9 w-32 sm:w-40 px-3.5 rounded-full text-xs" />
+          <select id="sort-select" class="editorial-input h-9 px-3.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">
+            <option value="soon">按临近优先</option>
+            <option value="pinned">置顶优先</option>
+            <option value="date">按日期顺序</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Swiss Bento 卡片墙 -->
+      <div id="events-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-stretch"></div>
+
+      <!-- 3. 默认收起的折叠区块：已归档/已过日子 + 百日/周年里程碑雷达 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
+        <div class="bento-card r-card p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">已归档 / 已过日子</h3>
+              <p id="archived-summary" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5 tabular-nums"></p>
+            </div>
+            <button id="toggle-archived-btn" type="button" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">展开 ⌄</button>
+          </div>
+          <div id="archived-body" class="hidden mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5"></div>
+        </div>
+
+        <div class="bento-card r-card p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">百日 & 周年里程碑雷达</h3>
+              <p id="milestone-summary" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5 tabular-nums"></p>
+            </div>
+            <button id="toggle-milestone-btn" type="button" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">展开 ⌄</button>
+          </div>
+          <div id="milestone-body" class="hidden mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 月历 ==================== -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-5">
+      <div class="bento-card r-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button id="cal-prev" type="button" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">← 上月</button>
+            <h2 id="cal-title" class="font-editorial text-lg sm:text-xl font-semibold px-1.5 tabular-nums text-[#1C1917] dark:text-[#F5F0E8]"></h2>
+            <button id="cal-next" type="button" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">下月 →</button>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5 text-[11px] text-[#78716C] dark:text-[#B5ACA2]" aria-label="日程密度图例">
+              <span>少</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#EFEAE0] dark:bg-white/10 border border-black/10 dark:border-white/10"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C8552E]/30 dark:bg-[#E07148]/35"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C8552E]/65 dark:bg-[#E07148]/70"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
+              <span>多</span>
+            </div>
+            <button id="cal-today" type="button" class="btn-terra px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">回到今天</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] uppercase">
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <div class="bento-card r-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="cal-day-title" class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">当日私有纪念日</h3>
+          <button id="cal-add-day-btn" type="button" class="btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">+ 记下这一天</button>
+        </div>
+        <div id="cal-day-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 时间轴与里程碑 ==================== -->
+    <section id="tab-timeline" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bento-card r-kpi p-4 sm:p-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#78716C] dark:text-[#B5ACA2]">Total</p>
+          <p id="stat-total" class="font-editorial text-2xl sm:text-3xl font-semibold tabular-nums mt-1 text-[#1C1917] dark:text-[#F5F0E8]">0</p>
+          <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5">全部日子</p>
+        </div>
+        <div class="bento-card r-kpi p-4 sm:p-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#C8552E] dark:text-[#E07148]">Within 30d</p>
+          <p id="stat-soon" class="font-editorial text-2xl sm:text-3xl font-semibold text-[#C8552E] dark:text-[#E07148] tabular-nums mt-1">0</p>
+          <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5">30 天内到来</p>
+        </div>
+        <div class="bento-card r-kpi p-4 sm:p-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#4D7358] dark:text-[#86B394]">Elapsed</p>
+          <p id="stat-elapsed" class="font-editorial text-2xl sm:text-3xl font-semibold text-[#4D7358] dark:text-[#86B394] tabular-nums mt-1">0</p>
+          <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5">已纪念天数</p>
+        </div>
+      </div>
+
+      <div class="bento-card r-card p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
+          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">即将到来 & 里程碑</h2>
+          <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#78716C] dark:text-[#B5ACA2]">Chronological</span>
+        </div>
+        <div id="timeline-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 设置（iCloud 备份 + 刷新缓存） ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <!-- iCloud 备份与本地存储 -->
+        <div class="bento-card r-card h-full flex flex-col p-5 sm:p-6 gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">iCloud 备份与恢复</h3>
+            <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C8552E] dark:text-[#E07148]">iCloud Drive</span>
+          </div>
+          <p class="text-xs text-[#6B635B] dark:text-[#B5ACA2] leading-relaxed">在 iPhone 上点击「备份到 iCloud」可直接呼出系统分享面板并一键「存储到文件 → iCloud 云盘」；恢复时从 iCloud 云盘选取备份文件即可。</p>
+
+          <!-- 本地存储占用进度条 -->
+          <div class="bento-inset r-inset p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[#6B635B] dark:text-[#B5ACA2]">本地存储占用</span>
+              <span id="storage-usage-text" class="font-mono font-semibold tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">0 KB / 5 MB</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
+              <div id="storage-usage-bar" class="h-full rounded-full bg-[#C8552E] dark:bg-[#E07148] transition-all duration-300" style="width: 2%;"></div>
+            </div>
+            <p id="storage-count-text" class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">已保存 0 条记录</p>
+            <p id="last-backup-text" class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">上次 iCloud 备份：尚未备份</p>
+          </div>
+
+          <div class="space-y-2.5 mt-auto pt-1">
+            <button id="icloud-backup-btn" type="button" class="btn-primary w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">备份到 iCloud 云盘</button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="btn-terra py-2.5 px-3 rounded-full text-center text-xs font-semibold cursor-pointer">
+                <input id="import-json-input" type="file" accept=".json" class="hidden" />
+                从 iCloud 恢复
+              </label>
+              <button id="export-json-btn" type="button" class="btn-paper py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">下载 JSON 文件</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 刷新缓存与数据管理 -->
+        <div class="bento-card r-card h-full flex flex-col p-5 sm:p-6 gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">缓存刷新与数据管理</h3>
+            <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#78716C] dark:text-[#B5ACA2]">Maintenance</span>
+          </div>
+          <p class="text-xs text-[#6B635B] dark:text-[#B5ACA2] leading-relaxed">当你更新了 GitHub Pages 版本但手机主屏 PWA 仍停留在旧画面时，点击「刷新应用缓存」即可清理离线静态缓存并拉取最新页面，且<strong>不会丢失</strong>已记录的私有纪念日。</p>
+
+          <div class="bento-inset r-inset p-3.5 space-y-1.5">
+            <p class="text-xs font-semibold text-[#1C1917] dark:text-[#F5F0E8]">数据隔离说明</p>
+            <p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2] leading-relaxed">私有纪念日使用独立存储空间，与 Personal Bill 账本完全隔离；刷新缓存仅清理页面静态资源缓存。</p>
+          </div>
+
+          <div class="space-y-2.5 mt-auto pt-1">
+            <button id="refresh-cache-btn" type="button" class="btn-terra w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">刷新应用缓存（拉取最新版本）</button>
+            <button id="clear-all-btn" type="button" class="btn-danger w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">清除全部数据</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 独立署名页脚卡片 -->
+    <footer class="bento-card r-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
+        <span class="font-editorial text-sm font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F0E8]">Design By YR（HH）</span>
+      </div>
+      <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">Days Glass · 私有纪念日</p>
+    </footer>
+  </main>
+
+  <!-- 移动端底部深焙哑光悬浮胶囊 Dock -->
+  <nav class="md:hidden fixed mobile-dock-safe inset-x-4 max-w-sm mx-auto z-30 espresso-dock rounded-full p-[5px]">
+    <div class="relative grid grid-cols-4 items-center">
+      <div id="mobile-nav-lens" class="dock-pill-4"></div>
+
+      <button data-tab="cards" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+          <rect x="3.5" y="4.5" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <rect x="13.3" y="4.5" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <rect x="3.5" y="13.3" width="7.2" height="6.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <rect x="13.3" y="13.3" width="7.2" height="6.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+        </svg>
+        <span class="leading-none">卡片墙</span>
+      </button>
+
+      <button data-tab="calendar" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+          <rect x="3.5" y="5.5" width="17" height="15" rx="3.5" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M8 3.5V6.8M16 3.5V6.8M3.8 10H20.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          <circle cx="9.5" cy="14.5" r="1.2" fill="currentColor"/>
+          <circle cx="14.5" cy="14.5" r="1.2" fill="currentColor" fill-opacity="0.5"/>
+        </svg>
+        <span class="leading-none">月历</span>
+      </button>
+
+      <button data-tab="timeline" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M12 7.5V12l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="leading-none">时间轴</span>
+      </button>
+
+      <button data-tab="settings" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M12 3.8v2.1M12 18.1v2.1M4.9 7.9l1.8 1M17.3 15.1l1.8 1M4.9 16.1l1.8-1M17.3 8.9l1.8-1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        <span class="leading-none">设置</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 别出心裁：美术馆级「时光纪念海报」生成弹窗 ==================== -->
+  <div id="poster-modal" role="dialog" aria-modal="true" aria-label="时光纪念海报" class="hidden fixed inset-0 z-50 bg-[#13110F]/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-enter editorial-modal r-hero w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5F0E8]">时光纪念海报</h3>
+          <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">1080 × 1350 · 瑞士版画风格</p>
+        </div>
+        <button id="close-poster-btn" type="button" aria-label="关闭海报预览" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 shadow-md bg-[#F6F2EA]">
+          <canvas id="poster-canvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="editorial-segment flex items-center gap-1 p-1 rounded-full">
+            <button type="button" data-poster-style="paper" class="poster-style-btn px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">羊皮纸</button>
+            <button type="button" data-poster-style="obsidian" class="poster-style-btn px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">深焙黑</button>
+          </div>
+          <button id="save-poster-btn" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">保存 / 分享海报</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KPI 下钻底部抽屉 ==================== -->
+  <div id="drilldown-drawer" role="dialog" aria-modal="true" aria-label="明细抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+      </div>
+      <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 id="drawer-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">明细抽屉</h3>
+          <p id="drawer-subtitle" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5"></p>
+        </div>
+        <button id="close-drawer-btn" type="button" aria-label="关闭明细抽屉" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+      <div id="drawer-list" class="px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-2.5 max-h-[70vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== iOS 底部抽屉：新增 / 编辑私有纪念日 ==================== -->
+  <div id="event-modal" role="dialog" aria-modal="true" aria-label="编辑私有纪念日" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+      </div>
+      <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
+        <h3 id="modal-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">记一个私有纪念日</h3>
+        <button id="close-modal-btn" type="button" aria-label="关闭编辑窗口" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <form id="event-form" class="px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-6 space-y-4 max-h-[84vh] overflow-y-auto">
+        <input id="f-id" type="hidden" />
+
+        <div class="editorial-segment grid grid-cols-3 gap-1 p-1 rounded-full">
+          <button type="button" data-fmode="countdown" class="f-mode-btn py-2 rounded-full text-xs font-semibold transition cursor-pointer">倒数日</button>
+          <button type="button" data-fmode="annual" class="f-mode-btn py-2 rounded-full text-xs font-semibold transition cursor-pointer">每年循环</button>
+          <button type="button" data-fmode="countup" class="f-mode-btn py-2 rounded-full text-xs font-semibold transition cursor-pointer">正数纪念</button>
+        </div>
+
+        <!-- 一体化聚焦大输入卡 -->
+        <div class="unified-input-card r-inset p-3.5 space-y-2.5">
+          <input id="f-title" type="text" required maxlength="60" placeholder="输入纪念日名称（如：妈妈生日、春节放假）" class="w-full bg-transparent text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8] placeholder-[#968D83] focus:outline-none" />
+          <div class="h-px bg-black/[0.07] dark:bg-white/[0.09]"></div>
+          <input id="f-note" type="text" maxlength="120" placeholder="添加一句话备注或心愿（可选）..." class="w-full bg-transparent text-xs text-[#6B635B] dark:text-[#B5ACA2] placeholder-[#968D83] focus:outline-none" />
+        </div>
+
+        <!-- 日期输入 + 快捷日期胶囊 -->
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-[#6B635B] dark:text-[#B5ACA2]">目标日期</label>
+          <input id="f-date" type="date" required class="editorial-input w-full px-3.5 py-2.5 text-sm rounded-xl tabular-nums font-mono" />
+          <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+            <button type="button" data-quick-date="tomorrow" class="btn-paper px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer">明天</button>
+            <button type="button" data-quick-date="nextweek" class="btn-paper px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer">下周</button>
+            <button type="button" data-quick-date="nextmonth" class="btn-paper px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer">下个月</button>
+            <button type="button" data-quick-date="nextyear" class="btn-paper px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer">明年今日</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#6B635B] dark:text-[#B5ACA2] mb-2">分类</label>
+          <div id="f-cat-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#6B635B] dark:text-[#B5ACA2] mb-2">色标印记</label>
+          <div id="f-color-grid" class="flex items-center gap-3"></div>
+        </div>
+
+        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#EFEAE0]/70 dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer">
+          <span class="text-xs font-semibold text-[#1C1917] dark:text-[#F5F0E8]">置顶为首页焦点大卡</span>
+          <input id="f-pinned" type="checkbox" class="w-4 h-4 rounded accent-[#C8552E]" />
+        </label>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="f-delete-btn" type="button" class="hidden btn-danger px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer">删除</button>
+            <button id="f-poster-btn" type="button" class="hidden btn-terra px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer">纪念海报</button>
+          </div>
+          <div class="ml-auto flex items-center gap-2">
+            <button id="f-cancel-btn" type="button" class="btn-paper px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">取消</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-full text-xs font-semibold cursor-pointer">保存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-label="操作确认" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-enter editorial-modal r-card w-full max-w-xs p-5 space-y-4">
+      <p id="confirm-msg" class="text-sm font-semibold text-[#1C1917] dark:text-[#F5F0E8]"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="btn-paper px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer">取消</button>
+        <button id="confirm-ok" type="button" class="px-4 py-1.5 rounded-full bg-[#B91C1C] text-white text-xs font-semibold cursor-pointer">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'days_glass_v1_data';
+    const THEME_KEY = 'days_glass_v1_theme';
+    const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
+    const CORRUPT_BACKUP_KEY = 'days_glass_v1_corrupt_backup';
+    const PRE_IMPORT_SNAPSHOT_KEY = 'days_glass_v1_pre_import_snapshot';
+    const SPLASH_SESSION_KEY = 'days_glass_v1_splash_seen';
+    const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+    const MAX_IMPORT_ITEMS = 2000;
+    const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+
+    const CATEGORIES = [
+      { key: '纪念日', bg: 'bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]', svg: '<path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>' },
+      { key: '生日', bg: 'bg-[#B8812A]/12 text-[#9E6B1E] dark:bg-[#D9A24C]/18 dark:text-[#ECC072]', svg: '<path d="M5 13h14v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6ZM4 13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2M12 11V7M12 4.5c.8 1 .8 2 0 2.5-.8-.5-.8-1.5 0-2.5Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { key: '账单证件', bg: 'bg-[#465F75]/12 text-[#3F566B] dark:bg-[#7A9BB8]/18 dark:text-[#A4C1DA]', svg: '<rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.75"/><path d="M3.5 10h17M7.5 14.5h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>' },
+      { key: '假期', bg: 'bg-[#4D7358]/12 text-[#3F6149] dark:bg-[#7DA88B]/18 dark:text-[#9FC7AB]', svg: '<path d="M12 3.5v2M12 18.5v2M4.5 12h-2M21.5 12h-2M6.2 6.2l-1.4-1.4M19.2 19.2l-1.4-1.4M17.8 6.2l1.4-1.4M4.8 19.2l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.75"/>' },
+      { key: '目标', bg: 'bg-[#3D3530]/10 text-[#3D3530] dark:bg-white/12 dark:text-[#EBE4DC]', svg: '<path d="M12 3.8l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9l5-.7L12 3.8Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>' }
+    ];
+
+    const ACCENTS = [
+      { id: 'terracotta', name: '陶土红', hex: '#C8552E', darkHex: '#E07148', num: 'text-[#C8552E] dark:text-[#E07148]', dot: 'bg-[#C8552E] dark:bg-[#E07148]', swatch: 'bg-[#C8552E]' },
+      { id: 'sage', name: '鼠尾草', hex: '#4D7358', darkHex: '#86B394', num: 'text-[#4D7358] dark:text-[#86B394]', dot: 'bg-[#4D7358] dark:bg-[#86B394]', swatch: 'bg-[#4D7358]' },
+      { id: 'ochre', name: '琥珀金', hex: '#B8812A', darkHex: '#E2B05E', num: 'text-[#A8721E] dark:text-[#E2B05E]', dot: 'bg-[#B8812A] dark:bg-[#E2B05E]', swatch: 'bg-[#B8812A]' },
+      { id: 'slate', name: '静谧岩', hex: '#465F75', darkHex: '#96B8D4', num: 'text-[#465F75] dark:text-[#96B8D4]', dot: 'bg-[#465F75] dark:bg-[#96B8D4]', swatch: 'bg-[#465F75]' },
+      { id: 'espresso', name: '深焙墨', hex: '#2C2520', darkHex: '#F5F0E8', num: 'text-[#1C1917] dark:text-[#F5F0E8]', dot: 'bg-[#2C2520] dark:bg-[#D6CCC2]', swatch: 'bg-[#2C2520]' }
+    ];
+
+    const shanghaiFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+    function todayYmd() { return shanghaiFmt.format(new Date()); }
+    function parseYmd(s) {
+      const [y, m, d] = s.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+    function formatUtcYmd(ms) {
+      const dt = new Date(ms);
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function addDaysYmd(ymd, delta) { return formatUtcYmd(parseYmd(ymd) + delta * 86400000); }
+    function diffDays(fromYmd, toYmd) { return Math.round((parseYmd(toYmd) - parseYmd(fromYmd)) / 86400000); }
+    function weekdayOf(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    }
+    function uid() { return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function getCat(k) { return CATEGORIES.find(c => c.key === k) || CATEGORIES[0]; }
+    function getAccent(id) {
+      return ACCENTS.find(a => a.id === id) || ACCENTS[0];
+    }
+
+    function clampAnnualYmd(year, em, ed) {
+      const maxDay = new Date(Date.UTC(year, em, 0)).getUTCDate();
+      return `${year}-${String(em).padStart(2, '0')}-${String(Math.min(ed, maxDay)).padStart(2, '0')}`;
+    }
+
+    function isValidYmd(s) {
+      if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+      const [y, m, d] = s.split('-').map(Number);
+      if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+    }
+
+    function sanitizeEvents(arr) {
+      if (!Array.isArray(arr)) return [];
+      const validModes = new Set(['countdown', 'annual', 'countup']);
+      const validCats = new Set(CATEGORIES.map(c => c.key));
+      let hasPinned = false;
+      const seenIds = new Set();
+      return arr.slice(0, MAX_IMPORT_ITEMS).reduce((out, item) => {
+        if (!item || typeof item !== 'object') return out;
+        const title = String(item.title ?? '').trim().slice(0, 60);
+        const date = String(item.date ?? '').trim();
+        if (!title || !isValidYmd(date)) return out;
+        const mode = validModes.has(item.mode) ? item.mode : 'countdown';
+        const category = validCats.has(item.category) ? item.category : CATEGORIES[0].key;
+        const color = getAccent(item.color).id;
+        const pinned = Boolean(item.pinned) && !hasPinned;
+        if (pinned) hasPinned = true;
+        const rawId = typeof item.id === 'string' ? item.id.trim() : '';
+        let cleanId = SAFE_ID_RE.test(rawId) ? rawId : uid();
+        if (seenIds.has(cleanId)) cleanId = uid();
+        seenIds.add(cleanId);
+        out.push({
+          id: cleanId,
+          title,
+          date,
+          mode,
+          category,
+          color,
+          note: String(item.note ?? '').trim().slice(0, 120),
+          pinned
+        });
+        return out;
+      }, []);
+    }
+
+    function computeEventStatus(ev) {
+      const today = todayYmd();
+      const [ty] = today.split('-').map(Number);
+      const [ey, em, ed] = ev.date.split('-').map(Number);
+
+      if (ev.mode === 'annual') {
+        let nextY = ty;
+        let nextYmd = clampAnnualYmd(nextY, em, ed);
+        if (diffDays(today, nextYmd) < 0) {
+          nextY = ty + 1;
+          nextYmd = clampAnnualYmd(nextY, em, ed);
+        }
+        const daysLeft = diffDays(today, nextYmd);
+        const nth = Math.max(1, nextY - ey);
+        return {
+          days: daysLeft,
+          badge: daysLeft === 0 ? '就是今天' : '还有',
+          unit: daysLeft === 0 ? '' : '天',
+          targetYmd: nextYmd,
+          subDate: `${nextYmd} · ${weekdayOf(nextYmd)}`,
+          extra: ey < nextY ? (daysLeft === 0 ? `今天是第 ${nth} 周年` : `即将迎来第 ${nth} 周年`) : '每年循环',
+          sortKey: daysLeft,
+          upcoming: true,
+          isPastCountdown: false,
+          elapsedDays: Math.max(0, diffDays(ev.date, today))
+        };
+      }
+
+      if (ev.mode === 'countup') {
+        const passed = diffDays(ev.date, today);
+        const absDays = Math.abs(passed);
+        let human = `${absDays} 天`;
+        if (passed >= 0) {
+          const [sy, sm, sd] = ev.date.split('-').map(Number);
+          const [cy, cm, cd] = today.split('-').map(Number);
+          let years = cy - sy;
+          let months = cm - sm;
+          let rem = cd - sd;
+          if (rem < 0) {
+            const prevMonthDays = new Date(Date.UTC(cy, cm - 1, 0)).getUTCDate();
+            rem += prevMonthDays;
+            months -= 1;
+          }
+          if (months < 0) {
+            months += 12;
+            years -= 1;
+          }
+          human = years > 0 ? `${years} 年 ${months} 个月 ${rem} 天` : months > 0 ? `${months} 个月 ${rem} 天` : `${absDays} 天`;
+        }
+        return {
+          days: absDays,
+          badge: passed >= 0 ? '已经' : '距离开始',
+          unit: '天',
+          targetYmd: ev.date,
+          subDate: `${ev.date} · ${weekdayOf(ev.date)}`,
+          extra: passed >= 0 ? `累计 ${human}` : '尚未开始',
+          sortKey: passed >= 0 ? 10000 + absDays : Math.abs(passed),
+          upcoming: passed < 0,
+          isPastCountdown: false,
+          elapsedDays: Math.max(0, passed)
+        };
+      }
+
+      const left = diffDays(today, ev.date);
+      return {
+        days: Math.abs(left),
+        badge: left > 0 ? '还有' : left === 0 ? '就是今天' : '已过',
+        unit: left === 0 ? '' : '天',
+        targetYmd: ev.date,
+        subDate: `${ev.date} · ${weekdayOf(ev.date)}`,
+        extra: left > 0 ? (left <= 7 ? '临近提醒' : left <= 30 ? '本月即将到来' : '倒计时中') : left === 0 ? '就在今天' : '已达成 / 已过期',
+        sortKey: left >= 0 ? left : 20000 + Math.abs(left),
+        upcoming: left >= 0,
+        isPastCountdown: left < 0,
+        elapsedDays: left < 0 ? Math.abs(left) : 0
+      };
+    }
+
+    // 别出心裁：百日 / 周年里程碑自动推演雷达
+    function computeMilestoneRadar(enriched) {
+      const today = todayYmd();
+      const milestones = [];
+      const roundTargets = [100, 200, 300, 365, 500, 520, 730, 1000, 1314, 2000, 3650];
+      enriched.forEach(({ ev, st }) => {
+        if (ev.mode === 'countup' && diffDays(ev.date, today) >= 0) {
+          const nextNum = roundTargets.find(n => n > st.elapsedDays) || (Math.ceil((st.elapsedDays + 1) / 500) * 500);
+          const targetDate = addDaysYmd(ev.date, nextNum);
+          const left = diffDays(today, targetDate);
+          if (left >= 0) {
+            milestones.push({
+              ev,
+              label: `第 ${nextNum} 天里程碑`,
+              date: targetDate,
+              left
+            });
+          }
+        } else if (ev.mode === 'annual') {
+          milestones.push({
+            ev,
+            label: st.extra,
+            date: st.targetYmd,
+            left: st.days
+          });
+        }
+      });
+      return milestones.sort((a, b) => a.left - b.left).slice(0, 5);
+    }
+
+    let events = [];
+    const ui = {
+      tab: 'cards',
+      cat: '全部',
+      query: '',
+      sort: 'soon',
+      calMonth: todayYmd().slice(0, 7),
+      calDay: todayYmd(),
+      formMode: 'countdown',
+      formCat: '纪念日',
+      formColor: 'terracotta',
+      archivedOpen: false,
+      milestoneOpen: false,
+      posterEventId: null,
+      posterStyle: 'paper',
+      confirmCb: null
+    };
+
+    function buildDemoEvents() {
+      const today = todayYmd();
+      const [y] = today.split('-').map(Number);
+      const nextY = y + 1;
+      return [
+        { id: uid(), title: `${nextY} 元旦假期`, date: `${nextY}-01-01`, mode: 'countdown', category: '假期', color: 'terracotta', note: '示例：新年第一天安排一次短途放松', pinned: true },
+        { id: uid(), title: '示例纪念日', date: `${y}-05-20`, mode: 'annual', category: '纪念日', color: 'ochre', note: '示例：可在编辑页修改或删除', pinned: false },
+        { id: uid(), title: '开启习惯记录', date: addDaysYmd(today, -60), mode: 'countup', category: '目标', color: 'sage', note: '示例：坚持记录生活的每一天', pinned: false }
+      ];
+    }
+
+    function loadData() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        events = [];
+        return;
+      }
+      if (raw === null) {
+        events = [];
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('not array');
+        events = sanitizeEvents(parsed);
+      } catch (e) {
+        // 严禁覆写原存储：保留异常原始数据副本并提示用户
+        try { localStorage.setItem(CORRUPT_BACKUP_KEY, raw); } catch (err) {}
+        events = [];
+        setTimeout(() => showToast('本地数据格式异常，已保留原副本且未覆写，请从备份恢复', 'err'), 400);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+      } catch (e) {
+        showToast('本地存储空间不足或受限，保存失败', 'err');
+      }
+      renderStorageMeter();
+    }
+
+    function showToast(msg, type = 'ok') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-2 rounded-full text-xs font-medium shadow-lg ${
+        type === 'err' ? 'bg-[#B91C1C] text-white' : 'bg-[#1C1917] dark:bg-[#F5F0E8] text-[#F6F2EA] dark:text-[#13110F]'
+      }`;
+      el.textContent = (type === 'err' ? '⚠️ ' : '✓ ') + msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2400);
+    }
+
+    function syncBodyScrollLock() {
+      const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal'];
+      const anyOpen = modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      document.body.classList.toggle('overflow-hidden', anyOpen);
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      ui.confirmCb = null;
+      syncBodyScrollLock();
+    }
+
+    function openConfirm(msg, cb) {
+      document.getElementById('confirm-msg').textContent = msg;
+      ui.confirmCb = cb;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function applyTheme(theme, persist = false) {
+      const dark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+      document.getElementById('theme-toggle-btn').innerHTML = dark
+        ? '<svg class="w-4 h-4 text-[#E07148]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+        : '<svg class="w-4 h-4 text-[#1C1917]" viewBox="0 0 24 24" fill="none"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5A7.5 7.5 0 1 0 19.5 14.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#13110F' : '#F6F2EA');
+      const iosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (iosBar) iosBar.setAttribute('content', dark ? 'black-translucent' : 'default');
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+    }
+
+    // ==================== 别出心裁：瑞士版画「时光纪念海报」渲染器 ====================
+    function renderPosterCanvas() {
+      const ev = events.find(x => x.id === ui.posterEventId);
+      if (!ev) return;
+      const st = computeEventStatus(ev);
+      const acc = getAccent(ev.color);
+      const canvas = document.getElementById('poster-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1350;
+      const isDark = ui.posterStyle === 'obsidian';
+
+      const bg = isDark ? '#151210' : '#F6F2EA';
+      const paper = isDark ? '#1E1A17' : '#FCFBF8';
+      const ink = isDark ? '#F5F0E8' : '#1C1917';
+      const subInk = isDark ? '#A9A096' : '#6B635B';
+      const line = isDark ? 'rgba(245,240,232,0.12)' : 'rgba(28,25,23,0.10)';
+      const accentColor = isDark ? acc.darkHex : acc.hex;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 外围画廊装裱线框
+      ctx.fillStyle = paper;
+      ctx.fillRect(64, 64, W - 128, H - 128);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 64, W - 128, H - 128);
+
+      // 顶部陶土红圆点 + 眉标
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(130, 148, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = subInk;
+      ctx.font = '600 24px "SF Mono", ui-monospace, monospace';
+      ctx.fillText(`DAYS GLASS · ${ev.category.toUpperCase()}`, 160, 156);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(st.targetYmd, W - 120, 156);
+      ctx.textAlign = 'left';
+
+      // 分割细线
+      ctx.strokeStyle = line;
+      ctx.beginPath(); ctx.moveTo(120, 200); ctx.lineTo(W - 120, 200); ctx.stroke();
+
+      // 纪念日标题（按像素宽度截断，避免英文/混排过短）
+      ctx.fillStyle = ink;
+      ctx.font = '600 68px "Songti SC", "New York", Georgia, serif';
+      const maxTitleWidth = W - 240;
+      let titleText = ev.title;
+      while (titleText.length > 1 && ctx.measureText(titleText).width > maxTitleWidth) {
+        titleText = titleText.slice(0, -1);
+      }
+      if (titleText !== ev.title) titleText = titleText.slice(0, -1) + '…';
+      ctx.fillText(titleText, 120, 325);
+
+      // 副标题日期与星期
+      ctx.fillStyle = subInk;
+      ctx.font = '500 28px "SF Mono", ui-monospace, monospace';
+      ctx.fillText(`${st.subDate} · ${st.extra}`, 120, 386);
+
+      // 中央巨幅天数雕塑排版
+      ctx.fillStyle = accentColor;
+      ctx.font = '600 32px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(st.badge, 120, 540);
+
+      const bigNum = st.days === 0 && st.badge === '就是今天' ? '今' : String(st.days);
+      const numFontSize = bigNum.length <= 2 ? 260 : bigNum.length === 3 ? 216 : bigNum.length === 4 ? 172 : 136;
+      ctx.fillStyle = ink;
+      ctx.font = `600 ${numFontSize}px "New York", Georgia, serif`;
+      ctx.fillText(bigNum, 114, 790);
+
+      const numWidth = ctx.measureText(bigNum).width;
+      ctx.fillStyle = subInk;
+      ctx.font = '500 44px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(st.unit || '天', Math.min(W - 180, 132 + numWidth), 782);
+
+      // 备注引语区
+      if (ev.note) {
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(120, 880, 6, 74);
+        ctx.fillStyle = subInk;
+        ctx.font = 'italic 32px "Songti SC", Georgia, serif';
+        const noteStr = ev.note.length > 24 ? ev.note.slice(0, 24) + '…' : ev.note;
+        ctx.fillText(noteStr, 150, 928);
+      }
+
+      // 底部精密刻度装饰线 + 个人署名落款
+      ctx.strokeStyle = line;
+      ctx.beginPath(); ctx.moveTo(120, 1130); ctx.lineTo(W - 120, 1130); ctx.stroke();
+
+      ctx.fillStyle = ink;
+      ctx.font = '600 28px "New York", Georgia, serif';
+      ctx.fillText('Design By YR（HH）', 120, 1200);
+
+      ctx.fillStyle = subInk;
+      ctx.textAlign = 'right';
+      ctx.font = '500 22px "SF Mono", ui-monospace, monospace';
+      ctx.fillText('Days Glass · 私有纪念日', W - 120, 1200);
+      ctx.textAlign = 'left';
+
+      document.querySelectorAll('.poster-style-btn').forEach(btn => {
+        const active = btn.dataset.posterStyle === ui.posterStyle;
+        btn.className = `poster-style-btn px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+          active ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F]' : 'text-[#78716C] dark:text-[#B5ACA2]'
+        }`;
+      });
+    }
+
+    function openPosterModal(eventId) {
+      ui.posterEventId = eventId;
+      ui.posterStyle = document.documentElement.classList.contains('dark') ? 'obsidian' : 'paper';
+      renderPosterCanvas();
+      document.getElementById('poster-modal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+    function closePosterModal() { document.getElementById('poster-modal').classList.add('hidden'); syncBodyScrollLock(); }
+
+    async function saveOrSharePoster() {
+      const canvas = document.getElementById('poster-canvas');
+      const ev = events.find(x => x.id === ui.posterEventId);
+      const fname = `DaysGlass_${(ev ? ev.title : 'poster').replace(/[^\w\u4e00-\u9fa5]/g, '')}_${todayYmd()}.png`;
+      canvas.toBlob(async blob => {
+        if (!blob) { showToast('海报生成失败，请重试', 'err'); return; }
+        try {
+          const file = new File([blob], fname, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: ev ? ev.title : 'Days Glass 纪念海报' });
+            showToast('已调起系统分享 / 存储图片');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已保存高清纪念海报');
+      }, 'image/png');
+    }
+
+    // ==================== 下钻抽屉 ====================
+    function openDrilldown(title, subtitle, items) {
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer-subtitle').textContent = subtitle;
+      const listEl = document.getElementById('drawer-list');
+      if (!items.length) {
+        listEl.innerHTML = `<p class="text-xs text-[#968D83] py-8 text-center">当前分组下还没有对应日子</p>`;
+      } else {
+        listEl.innerHTML = items.map(({ ev, st }) => {
+          const cat = getCat(ev.category);
+          const acc = getAccent(ev.color);
+          return `
+            <div data-drawer-open="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                  <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate tabular-nums">${st.subDate} · ${st.extra}</p>
+                </div>
+              </div>
+              <span class="font-editorial text-base font-semibold ${acc.num} tabular-nums shrink-0">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
+            </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-drawer-open]').forEach(el => {
+          el.addEventListener('click', () => { closeDrilldown(); openModal(el.dataset.drawerOpen); });
+        });
+      }
+      document.getElementById('drilldown-drawer').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+    function closeDrilldown() { document.getElementById('drilldown-drawer').classList.add('hidden'); syncBodyScrollLock(); }
+
+    // ==================== 渲染卡片墙 ====================
+    function renderCards() {
+      const today = todayYmd();
+      const [ty] = today.split('-').map(Number);
+      const yearStart = `${ty}-01-01`;
+      const yearEnd = `${ty}-12-31`;
+      const yearPct = Math.min(100, Math.max(0, Math.round(((diffDays(yearStart, today) + 1) / (diffDays(yearStart, yearEnd) + 1)) * 100)));
+
+      const enriched = events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+
+      // 1. 三层嵌套焦点置顶 Bento Hero + 精密刻度尺 + 纪念海报入口
+      const heroWrap = document.getElementById('hero-event-card');
+      const heroItem = enriched.find(x => x.ev.pinned) || [...enriched].sort((a, b) => a.st.sortKey - b.st.sortKey)[0];
+      if (!heroItem) {
+        heroWrap.innerHTML = `
+          <div class="py-8 text-center space-y-3">
+            <div id="hero-empty-click" class="space-y-2 cursor-pointer">
+              <p class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">还没有记录任何私有纪念日</p>
+              <p class="text-xs text-[#78716C] dark:text-[#B5ACA2]">点击右上角「+ 添加」，把生日、纪念日与假期收进你的私有纪念日</p>
+            </div>
+            <div class="pt-1 flex items-center justify-center gap-2">
+              <button id="hero-add-first-btn" type="button" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">+ 添加第一个日子</button>
+              <button id="hero-load-demo-btn" type="button" class="btn-paper px-4 py-2 rounded-full text-xs font-medium cursor-pointer">载入示例体验</button>
+            </div>
+          </div>`;
+        document.getElementById('hero-empty-click').addEventListener('click', () => openModal());
+        document.getElementById('hero-add-first-btn').addEventListener('click', () => openModal());
+        document.getElementById('hero-load-demo-btn').addEventListener('click', () => {
+          events = buildDemoEvents();
+          saveData();
+          renderActive();
+          showToast('已载入 3 条示例数据，可随时编辑或清空');
+        });
+      } else {
+        const { ev, st } = heroItem;
+        const cat = getCat(ev.category);
+        const [yStr, mStr, dStr] = st.targetYmd.split('-');
+        const monthCode = MONTHS_EN[Math.max(0, Number(mStr) - 1)] || mStr;
+        const nextUp = [...enriched].filter(x => x.ev.id !== ev.id && x.st.upcoming).sort((a, b) => a.st.sortKey - b.st.sortKey)[0];
+        const curYm = today.slice(0, 7);
+        const thisMonthCount = enriched.filter(x => x.st.targetYmd.startsWith(curYm)).length;
+
+        const ticksHtml = Array.from({ length: 25 }, (_, i) =>
+          `<span class="ruler-tick ${i % 6 === 0 ? 'major' : 'minor'}"></span>`
+        ).join('');
+
+        heroWrap.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div id="hero-main-trigger" class="min-w-0 space-y-2.5 flex-1 cursor-pointer group">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
+                  ${ev.pinned ? 'PINNED · 焦点置顶' : 'UPCOMING · 即将到来'}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${cat.bg}">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+                  ${escapeHtml(ev.category)}
+                </span>
+              </div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-[-0.02em] truncate text-[#1C1917] dark:text-[#F5F0E8] group-hover:text-[#C8552E] dark:group-hover:text-[#E07148] transition-colors">${escapeHtml(ev.title)}</h2>
+              <p class="font-mono text-xs text-[#6B635B] dark:text-[#B5ACA2] tabular-nums">${st.subDate} · ${st.extra}</p>
+              ${ev.note ? `<p class="text-xs text-[#6B635B] dark:text-[#B5ACA2] border-l-2 border-[#C8552E]/50 pl-2.5 italic truncate max-w-lg">${escapeHtml(ev.note)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0 self-start sm:self-center">
+              <div id="hero-calendar-block" class="w-[120px] sm:w-[132px] r-inset overflow-hidden border border-black/[0.09] dark:border-white/[0.12] bg-[#FCFBF8] dark:bg-[#24201C] shadow-[0_8px_22px_-12px_rgba(28,22,18,0.28)] text-center cursor-pointer transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+                <div class="relative bg-[#C8552E] dark:bg-[#E07148] text-[#FCFBF8] dark:text-[#13110F] py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center justify-center">
+                  <span aria-hidden="true" class="absolute left-2.5 w-1.5 h-1.5 rounded-full bg-black/20"></span>
+                  <span>${yStr} · ${monthCode} ${dStr}</span>
+                  <span aria-hidden="true" class="absolute right-2.5 w-1.5 h-1.5 rounded-full bg-black/20"></span>
+                </div>
+                <div class="px-3 py-3">
+                  <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[#78716C] dark:text-[#B5ACA2]">${st.badge}</p>
+                  <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                    <span class="font-editorial text-4xl sm:text-5xl font-semibold tracking-[-0.04em] tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${st.days === 0 && st.badge === '就是今天' ? '今' : st.days}</span>
+                    <span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit || '天'}</span>
+                  </div>
+                </div>
+              </div>
+              <button id="hero-poster-btn" type="button" title="生成时光纪念海报" aria-label="生成时光纪念海报" class="btn-paper w-11 h-11 r-tile flex items-center justify-center shrink-0 cursor-pointer">
+                <svg class="w-4 h-4 text-[#C8552E] dark:text-[#E07148]" viewBox="0 0 24 24" fill="none">
+                  <rect x="4" y="3.5" width="16" height="17" rx="3" stroke="currentColor" stroke-width="1.75"/>
+                  <path d="M8 8.5h8M8 12.5h5M8 16.5h3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 底部嵌套双子卡（同心 R 角 + 精密刻度尺） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+            <div id="hero-sub-next" class="bento-inset r-inset px-4 py-3 flex items-center justify-between gap-3 ${nextUp ? 'cursor-pointer' : ''}">
+              <div class="min-w-0">
+                <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#78716C] dark:text-[#B5ACA2]">下一个临近日子</p>
+                <p class="text-xs sm:text-sm font-semibold truncate mt-0.5 text-[#1C1917] dark:text-[#F5F0E8]">${nextUp ? escapeHtml(nextUp.ev.title) : '暂无更多待到来日子'}</p>
+              </div>
+              <span class="font-editorial text-lg font-semibold text-[#C8552E] dark:text-[#E07148] tabular-nums shrink-0">${nextUp ? (nextUp.st.days === 0 ? '就是今天' : `${nextUp.st.days} 天`) : '—'}</span>
+            </div>
+
+            <div class="bento-inset r-inset px-4 py-3 flex flex-col justify-center gap-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#78716C] dark:text-[#B5ACA2]">${ty} 时光刻度 · 本月 ${thisMonthCount} 项</span>
+                <span class="font-mono font-semibold tabular-nums text-[#C8552E] dark:text-[#E07148]">${yearPct}%</span>
+              </div>
+              <div class="precision-ruler">
+                ${ticksHtml}
+                <span class="ruler-needle" style="left: ${yearPct}%;"></span>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById('hero-main-trigger').addEventListener('click', () => openModal(ev.id));
+        document.getElementById('hero-calendar-block').addEventListener('click', () => openModal(ev.id));
+        document.getElementById('hero-poster-btn').addEventListener('click', () => openPosterModal(ev.id));
+        if (nextUp) document.getElementById('hero-sub-next').addEventListener('click', () => openModal(nextUp.ev.id));
+      }
+
+      // 2. 4 列可下钻 KPI 指标卡
+      const soonItems = enriched.filter(x => x.st.upcoming && x.st.days <= 30).sort((a, b) => a.st.sortKey - b.st.sortKey);
+      const annualItems = enriched.filter(x => x.ev.mode === 'annual').sort((a, b) => a.st.sortKey - b.st.sortKey);
+      const countupItems = enriched.filter(x => x.ev.mode === 'countup').sort((a, b) => b.st.elapsedDays - a.st.elapsedDays);
+      const pastItems = enriched.filter(x => x.st.isPastCountdown).sort((a, b) => a.st.days - b.st.days);
+
+      const kpis = [
+        { key: 'soon', label: '30 天内到来', val: soonItems.length, unit: '项', color: 'text-[#C8552E] dark:text-[#E07148]', dot: 'bg-[#C8552E] dark:bg-[#E07148]', sub: '近期临近', items: soonItems },
+        { key: 'annual', label: '每年循环', val: annualItems.length, unit: '项', color: 'text-[#A8721E] dark:text-[#E2B05E]', dot: 'bg-[#B8812A] dark:bg-[#E2B05E]', sub: '生日周年', items: annualItems },
+        { key: 'countup', label: '正数纪念', val: countupItems.length, unit: '项', color: 'text-[#4D7358] dark:text-[#86B394]', dot: 'bg-[#4D7358] dark:bg-[#86B394]', sub: '累计坚持', items: countupItems },
+        { key: 'past', label: '已过往事', val: pastItems.length, unit: '项', color: 'text-[#465F75] dark:text-[#96B8D4]', dot: 'bg-[#465F75] dark:bg-[#96B8D4]', sub: '已达成项', items: pastItems }
+      ];
+
+      const kpiGrid = document.getElementById('kpi-drawer-grid');
+      kpiGrid.innerHTML = kpis.map(k => `
+        <button type="button" data-kpi-key="${k.key}" class="drawer-trigger bento-card r-kpi p-4 text-left hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col justify-between min-h-[92px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B635B] dark:text-[#B5ACA2] truncate">
+              <span class="w-1.5 h-1.5 rounded-full ${k.dot} shrink-0"></span>
+              ${k.label}
+            </span>
+            <span class="w-5 h-5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center text-[10px] text-[#78716C] dark:text-[#B5ACA2] font-mono shrink-0">&gt;</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 mt-2.5">
+            <div class="flex items-baseline gap-1">
+              <span class="font-editorial text-[28px] leading-none font-semibold tabular-nums ${k.color}">${k.val}</span>
+              <span class="text-[11px] text-[#968D83]">${k.unit}</span>
+            </div>
+            <span class="font-mono text-[10px] text-[#968D83] truncate">${k.sub}</span>
+          </div>
+        </button>`).join('');
+
+      kpiGrid.querySelectorAll('[data-kpi-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hit = kpis.find(x => x.key === btn.dataset.kpiKey);
+          if (hit) openDrilldown(hit.label, `${hit.sub} · 共 ${hit.items.length} 项`, hit.items);
+        });
+      });
+
+      // 分类胶囊筛选
+      const catBar = document.getElementById('cat-filter-bar');
+      const allCats = ['全部', ...CATEGORIES.map(c => c.key)];
+      catBar.innerHTML = allCats.map(k => {
+        const active = ui.cat === k;
+        return `<button type="button" data-filter-cat="${escapeHtml(k)}" class="h-9 px-4 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${
+          active
+            ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm'
+            : 'btn-paper text-[#6B635B] dark:text-[#B5ACA2] font-medium'
+        }">${escapeHtml(k)}</button>`;
+      }).join('');
+      catBar.querySelectorAll('[data-filter-cat]').forEach(btn => {
+        btn.addEventListener('click', () => { ui.cat = btn.dataset.filterCat; renderCards(); });
+      });
+
+      // 卡片墙筛选、搜索与排序
+      const q = ui.query.trim().toLowerCase();
+      let list = enriched.filter(x => {
+        const matchCat = ui.cat === '全部' || x.ev.category === ui.cat;
+        const matchQ = !q || x.ev.title.toLowerCase().includes(q) || (x.ev.note || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (ui.sort === 'pinned') list.sort((a, b) => (b.ev.pinned ? 1 : 0) - (a.ev.pinned ? 1 : 0) || a.st.sortKey - b.st.sortKey);
+      else if (ui.sort === 'date') list.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
+      else list.sort((a, b) => a.st.sortKey - b.st.sortKey);
+
+      const grid = document.getElementById('events-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">没有找到匹配的私有纪念日</div>`;
+      } else {
+        grid.innerHTML = list.map(({ ev, st }) => {
+          const cat = getCat(ev.category);
+          const acc = getAccent(ev.color);
+          const subLine = ev.note || st.extra;
+          return `
+            <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
+                  <span class="w-1.5 h-1.5 rounded-full ${acc.dot} shrink-0"></span>
+                  ${st.badge}
+                </span>
+              </div>
+
+              <div class="my-3.5 min-w-0">
+                <p class="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
+                <p class="text-[11px] text-[#8A8178] dark:text-[#9E958C] truncate mt-0.5">${escapeHtml(subLine)}</p>
+                <div class="flex items-baseline gap-1.5 mt-2.5">
+                  <span class="font-editorial text-3xl sm:text-[38px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
+                  ${st.unit ? `<span class="text-xs font-medium text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
+                <span class="tabular-nums truncate">${ev.date}</span>
+                <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数'}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-id]').forEach(card => {
+          card.addEventListener('click', () => openModal(card.dataset.openId));
+        });
+      }
+
+      // 3. 折叠区块：已归档 + 百日/周年里程碑雷达
+      document.getElementById('archived-summary').textContent = `${pastItems.length} 项已过倒数日`;
+      const archBody = document.getElementById('archived-body');
+      archBody.classList.toggle('hidden', !ui.archivedOpen);
+      document.getElementById('toggle-archived-btn').textContent = ui.archivedOpen ? '收起 ⌃' : '展开 ⌄';
+      if (pastItems.length === 0) {
+        archBody.innerHTML = `<p class="text-xs text-[#968D83] py-2">目前没有已过期的倒数日，所有期待都在前方。</p>`;
+      } else {
+        archBody.innerHTML = pastItems.map(({ ev, st }) => `
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
+            <span class="text-xs font-medium truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</span>
+            <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] shrink-0">已过 ${st.days} 天</span>
+          </div>`).join('');
+        archBody.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
+      }
+
+      const radarList = computeMilestoneRadar(enriched);
+      document.getElementById('milestone-summary').textContent = radarList.length ? `已推演 ${radarList.length} 个整百天 / 周年节点` : '添加正数或循环纪念日自动推演';
+      const mileBody = document.getElementById('milestone-body');
+      mileBody.classList.toggle('hidden', !ui.milestoneOpen);
+      document.getElementById('toggle-milestone-btn').textContent = ui.milestoneOpen ? '收起 ⌃' : '展开 ⌄';
+      if (radarList.length === 0) {
+        mileBody.innerHTML = `<p class="text-xs text-[#968D83] py-2">记录一条「正数纪念」或「每年循环」后，雷达会自动算出第 100 天、520 天与周年日期。</p>`;
+      } else {
+        mileBody.innerHTML = radarList.map(m => `
+          <div data-open-id="${escapeHtml(m.ev.id)}" class="bento-inset r-tile flex items-center justify-between gap-2 p-3 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(m.ev.title)} · ${escapeHtml(m.label)}</p>
+              <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">${m.date} · ${weekdayOf(m.date)}</p>
+            </div>
+            <span class="font-mono text-xs font-semibold text-[#C8552E] dark:text-[#E07148] shrink-0">${m.left === 0 ? '就是今天' : `还有 ${m.left} 天`}</span>
+          </div>`).join('');
+        mileBody.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
+      }
+    }
+
+    // ==================== 渲染月历 ====================
+    function renderCalendar() {
+      const [y, m] = ui.calMonth.split('-').map(Number);
+      document.getElementById('cal-title').textContent = `${y} 年 ${m} 月`;
+
+      const firstWeek = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+      const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const today = todayYmd();
+
+      const matchMap = {};
+      events.forEach(ev => {
+        const [, em, ed] = ev.date.split('-').map(Number);
+        const target = ev.mode === 'annual' ? clampAnnualYmd(y, em, ed) : ev.date;
+        if (target.startsWith(`${y}-${String(m).padStart(2, '0')}-`)) {
+          if (!matchMap[target]) matchMap[target] = [];
+          matchMap[target].push(ev);
+        }
+      });
+
+      const grid = document.getElementById('cal-grid');
+      let html = '';
+      for (let i = 0; i < firstWeek; i++) html += `<div class="h-12 sm:h-16 r-tile bg-black/[0.02] dark:bg-white/[0.02]"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const items = matchMap[ymd] || [];
+        const isToday = ymd === today;
+        const isSel = ymd === ui.calDay;
+        const heatCls = items.length >= 3
+          ? 'bg-[#C8552E]/25 dark:bg-[#E07148]/30'
+          : items.length === 2
+            ? 'bg-[#C8552E]/16 dark:bg-[#E07148]/20'
+            : items.length === 1
+              ? 'bg-[#C8552E]/[0.09] dark:bg-[#E07148]/[0.12]'
+              : 'bg-[#EFEAE0]/50 dark:bg-white/[0.03]';
+        html += `
+          <button type="button" data-cday="${ymd}" class="h-12 sm:h-16 p-1.5 r-tile flex flex-col items-center justify-between transition cursor-pointer ${heatCls} ${
+            isSel ? 'ring-2 ring-[#C8552E] dark:ring-[#E07148]' : 'border border-black/[0.05] dark:border-white/[0.06]'
+          }">
+            <span class="font-mono text-xs tabular-nums ${isToday ? 'px-2 py-0.5 rounded-full bg-[#C8552E] dark:bg-[#E07148] text-[#FCFBF8] dark:text-[#13110F] font-semibold' : 'font-medium text-[#1C1917] dark:text-[#F5F0E8]'}">${d}</span>
+            <div class="flex items-center gap-0.5">
+              ${items.slice(0, 3).map(ev => `<span class="w-1.5 h-1.5 rounded-full ${getAccent(ev.color).dot}"></span>`).join('')}
+            </div>
+          </button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-cday]').forEach(btn => {
+        btn.addEventListener('click', () => { ui.calDay = btn.dataset.cday; renderCalendar(); });
+      });
+
+      const dayItems = matchMap[ui.calDay] || [];
+      document.getElementById('cal-day-title').textContent = `${ui.calDay} · ${weekdayOf(ui.calDay)}（${dayItems.length} 项）`;
+      const listEl = document.getElementById('cal-day-list');
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-[#968D83] py-6 text-center">这一天还没有标记私有纪念日</p>`;
+      } else {
+        listEl.innerHTML = dayItems.map(ev => {
+          const st = computeEventStatus(ev);
+          const cat = getCat(ev.category);
+          const acc = getAccent(ev.color);
+          return `
+            <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate">${escapeHtml(ev.note || st.extra)}</p>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-bold ${acc.num} tabular-nums shrink-0">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
+            </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
+      }
+    }
+
+    // ==================== 渲染时间轴 ====================
+    function renderTimeline() {
+      const list = events.map(ev => ({ ev, st: computeEventStatus(ev) })).sort((a, b) => a.st.sortKey - b.st.sortKey);
+      document.getElementById('stat-total').textContent = String(list.length);
+      document.getElementById('stat-soon').textContent = String(list.filter(x => x.st.upcoming && x.st.days <= 30).length);
+      document.getElementById('stat-elapsed').textContent = String(list.reduce((s, x) => s + x.st.elapsedDays, 0));
+
+      const box = document.getElementById('timeline-list');
+      if (list.length === 0) {
+        box.innerHTML = `<p class="text-xs text-[#968D83] py-8 text-center">暂无时间轴记录</p>`;
+        return;
+      }
+      box.innerHTML = list.map(({ ev, st }) => {
+        const acc = getAccent(ev.color);
+        const cat = getCat(ev.category);
+        return `
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${acc.dot} shrink-0"></span>
+              <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums truncate">${st.subDate} · ${st.extra}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-editorial text-base font-semibold tabular-nums ${acc.num}">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
+            </div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.openId)));
+    }
+
+    // ==================== 设置页存储与 iCloud 备份时间 ====================
+    function renderStorageMeter() {
+      const textEl = document.getElementById('storage-usage-text');
+      const barEl = document.getElementById('storage-usage-bar');
+      const countEl = document.getElementById('storage-count-text');
+      const tsEl = document.getElementById('last-backup-text');
+      if (!textEl || !barEl || !countEl) return;
+      let bytes = 0;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(events);
+        bytes = new Blob([raw]).size;
+      } catch (e) {
+        bytes = JSON.stringify(events).length;
+      }
+      const kb = (bytes / 1024).toFixed(2);
+      const maxBytes = 5 * 1024 * 1024;
+      const pct = Math.min(100, Math.max(2, (bytes / maxBytes) * 100));
+      textEl.textContent = `${kb} KB / 5 MB`;
+      barEl.style.width = `${pct.toFixed(2)}%`;
+      countEl.textContent = `已保存 ${events.length} 条私有纪念日 · 存储键 ${STORAGE_KEY}`;
+      if (tsEl) {
+        let lastTs = '';
+        try { lastTs = localStorage.getItem(BACKUP_TS_KEY) || ''; } catch (e) {}
+        tsEl.textContent = lastTs ? `上次 iCloud 备份：${lastTs}` : '上次 iCloud 备份：尚未备份';
+      }
+    }
+
+    function buildBackupPayload() {
+      return JSON.stringify({ app: 'Days Glass', version: 1, exportedAt: new Date().toISOString(), events }, null, 2);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function triggerICloudBackup() {
+      const payload = buildBackupPayload();
+      const fname = `DaysGlass_iCloud_Backup_${todayYmd()}.json`;
+      const blob = new Blob([payload], { type: 'application/json' });
+      const nowLabel = `${todayYmd()} ${new Date().toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' })}`;
+
+      try {
+        const file = new File([blob], fname, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Days Glass iCloud 备份', text: '请选择「存储到文件」并保存到 iCloud 云盘' });
+          try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（系统分享）`); } catch (e) {}
+          renderStorageMeter();
+          showToast('已调起 iCloud 存储面板');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      downloadBlob(blob, fname);
+      try { localStorage.setItem(BACKUP_TS_KEY, `${nowLabel}（本地下载）`); } catch (e) {}
+      renderStorageMeter();
+      showToast('已下载备份文件，请手动存至 iCloud 云盘');
+    }
+
+    async function refreshAppCache() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {}
+      showToast('缓存已清理，正在刷新页面（数据安全保留）');
+      setTimeout(() => {
+        try {
+          if (location.protocol === 'https:' || location.protocol === 'http:') {
+            const u = new URL(location.href);
+            u.searchParams.set('_refresh', String(Date.now()));
+            location.replace(u.toString());
+          } else {
+            location.reload();
+          }
+        } catch (e) {}
+      }, 650);
+    }
+
+    // ==================== 弹窗与表单 ====================
+    function syncFormControls() {
+      document.querySelectorAll('.f-mode-btn').forEach(btn => {
+        const active = btn.dataset.fmode === ui.formMode;
+        btn.className = `f-mode-btn py-2 rounded-full text-xs transition cursor-pointer ${
+          active ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm' : 'font-medium text-[#78716C] dark:text-[#B5ACA2]'
+        }`;
+      });
+
+      const catGrid = document.getElementById('f-cat-grid');
+      catGrid.innerHTML = CATEGORIES.map(c => {
+        const active = ui.formCat === c.key;
+        return `
+          <button type="button" data-fcat="${c.key}" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl border transition active:scale-95 cursor-pointer ${
+            active ? 'bg-[#C8552E]/10 border-[#C8552E]/60 text-[#C8552E] dark:text-[#F0916D]' : 'bg-[#EFEAE0]/50 dark:bg-white/[0.04] border-black/[0.06] dark:border-white/[0.09] text-[#6B635B] dark:text-[#B5ACA2]'
+          }">
+            <span class="w-7 h-7 rounded-xl ${c.bg} flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${c.svg}</svg></span>
+            <span class="text-[10px] font-medium leading-none">${c.key}</span>
+          </button>`;
+      }).join('');
+      catGrid.querySelectorAll('[data-fcat]').forEach(btn => btn.addEventListener('click', () => { ui.formCat = btn.dataset.fcat; syncFormControls(); }));
+
+      const colorGrid = document.getElementById('f-color-grid');
+      colorGrid.innerHTML = ACCENTS.map(a => {
+        const active = ui.formColor === a.id;
+        return `<button type="button" data-fcol="${a.id}" title="${a.name}" class="w-7 h-7 rounded-full ${a.swatch} transition active:scale-90 cursor-pointer ${active ? 'ring-2 ring-offset-2 ring-[#C8552E] dark:ring-[#E07148] dark:ring-offset-[#1C1916] scale-110' : 'opacity-75 hover:opacity-100'}"></button>`;
+      }).join('');
+      colorGrid.querySelectorAll('[data-fcol]').forEach(btn => btn.addEventListener('click', () => { ui.formColor = btn.dataset.fcol; syncFormControls(); }));
+    }
+
+    function openModal(editId = null, presetDate = null) {
+      const delBtn = document.getElementById('f-delete-btn');
+      const posterBtn = document.getElementById('f-poster-btn');
+      if (editId) {
+        const ev = events.find(x => x.id === editId);
+        if (!ev) return;
+        document.getElementById('modal-title').textContent = '编辑私有纪念日';
+        document.getElementById('f-id').value = ev.id;
+        document.getElementById('f-title').value = ev.title;
+        document.getElementById('f-date').value = ev.date;
+        document.getElementById('f-note').value = ev.note || '';
+        document.getElementById('f-pinned').checked = Boolean(ev.pinned);
+        ui.formMode = ev.mode || 'countdown';
+        ui.formCat = ev.category || '纪念日';
+        ui.formColor = getAccent(ev.color).id;
+        delBtn.classList.remove('hidden');
+        posterBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-title').textContent = '记一个私有纪念日';
+        document.getElementById('f-id').value = '';
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-date').value = presetDate || todayYmd();
+        document.getElementById('f-note').value = '';
+        document.getElementById('f-pinned').checked = false;
+        ui.formMode = 'countdown';
+        ui.formCat = '纪念日';
+        ui.formColor = 'terracotta';
+        delBtn.classList.add('hidden');
+        posterBtn.classList.add('hidden');
+      }
+      syncFormControls();
+      document.getElementById('event-modal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeModal() { document.getElementById('event-modal').classList.add('hidden'); syncBodyScrollLock(); }
+
+    // ==================== 页签切换（含自动回顶） ====================
+    function switchTab(tab) {
+      ui.tab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        const active = p.id === `tab-${tab}`;
+        p.classList.toggle('hidden', !active);
+        p.classList.remove('tab-enter');
+        if (active) { void p.offsetWidth; p.classList.add('tab-enter'); }
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `tab-btn px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+          active
+            ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F] font-semibold shadow-sm'
+            : 'font-medium text-[#6B635B] dark:text-[#B5ACA2] hover:text-[#1C1917] dark:hover:text-[#F5F0E8]'
+        }`;
+      });
+      let idx = 0;
+      document.querySelectorAll('.tab-btn-mobile').forEach((btn, i) => {
+        const active = btn.dataset.tab === tab;
+        if (active) idx = i;
+        btn.className = `tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer ${
+          active ? 'text-[#E07148] font-semibold' : 'text-[#F5F0E8]/60 font-medium'
+        }`;
+      });
+      const lens = document.getElementById('mobile-nav-lens');
+      if (lens) lens.style.transform = `translateX(${idx * 100}%)`;
+      renderActive();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function renderActive() {
+      if (ui.tab === 'cards') renderCards();
+      else if (ui.tab === 'calendar') renderCalendar();
+      else if (ui.tab === 'timeline') renderTimeline();
+      else if (ui.tab === 'settings') renderStorageMeter();
+    }
+
+    // ==================== 开屏动画（单会话仅播一次，缩短时长并双重兜底关闭） ====================
+    let splashTimer = null;
+    function dismissSplash() {
+      const ov = document.getElementById('app-splash');
+      if (!ov) return;
+      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+      try { sessionStorage.setItem(SPLASH_SESSION_KEY, '1'); } catch (e) {}
+      if (ov.classList.contains('hidden') || ov.classList.contains('splash-exit')) {
+        ov.style.display = 'none';
+        return;
+      }
+      ov.classList.add('splash-exit');
+      setTimeout(() => {
+        ov.classList.add('hidden');
+        ov.style.display = 'none';
+        ov.classList.remove('splash-exit', 'splash-playing');
+      }, 420);
+    }
+
+    function playSplashOnce(ms = 1400) {
+      const ov = document.getElementById('app-splash');
+      if (!ov) return;
+      let seen = false;
+      try { seen = sessionStorage.getItem(SPLASH_SESSION_KEY) === '1'; } catch (e) {}
+      if (seen) {
+        ov.classList.add('hidden');
+        ov.style.display = 'none';
+        return;
+      }
+      ov.style.display = '';
+      ov.classList.remove('hidden', 'splash-exit', 'splash-playing');
+      void ov.offsetWidth;
+      ov.classList.add('splash-playing');
+      splashTimer = setTimeout(dismissSplash, ms);
+    }
+
+    // ==================== 事件绑定与启动 ====================
+    function init() {
+      // 最优先绑定开屏跳过，避免后续异常阻断用户进入
+      const splashEl = document.getElementById('app-splash');
+      if (splashEl) splashEl.addEventListener('click', dismissSplash);
+
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+      const darkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const initialTheme = (storedTheme === 'dark' || storedTheme === 'light')
+        ? storedTheme
+        : (darkMedia && darkMedia.matches ? 'dark' : 'light');
+      applyTheme(initialTheme, false);
+      if (darkMedia && typeof darkMedia.addEventListener === 'function') {
+        darkMedia.addEventListener('change', e => {
+          let manual = null;
+          try { manual = localStorage.getItem(THEME_KEY); } catch (err) {}
+          if (manual !== 'dark' && manual !== 'light') {
+            applyTheme(e.matches ? 'dark' : 'light', false);
+          }
+        });
+      }
+
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch (e) {}
+
+      document.getElementById('header-today-label').textContent = `私有纪念日 · ${todayYmd()} ${weekdayOf(todayYmd())}`;
+      loadData();
+      renderStorageMeter();
+
+      window.addEventListener('storage', e => {
+        if (e.key !== STORAGE_KEY) return;
+        loadData();
+        renderActive();
+        renderStorageMeter();
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true));
+      document.getElementById('open-add-btn').addEventListener('click', () => openModal());
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('f-cancel-btn').addEventListener('click', closeModal);
+      document.getElementById('event-modal').addEventListener('click', e => { if (e.target.id === 'event-modal') closeModal(); });
+
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrilldown);
+      document.getElementById('drilldown-drawer').addEventListener('click', e => { if (e.target.id === 'drilldown-drawer') closeDrilldown(); });
+
+      document.getElementById('close-poster-btn').addEventListener('click', closePosterModal);
+      document.getElementById('poster-modal').addEventListener('click', e => { if (e.target.id === 'poster-modal') closePosterModal(); });
+      document.getElementById('save-poster-btn').addEventListener('click', saveOrSharePoster);
+      document.querySelectorAll('.poster-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => { ui.posterStyle = btn.dataset.posterStyle; renderPosterCanvas(); });
+      });
+
+      document.getElementById('confirm-modal').addEventListener('click', e => { if (e.target.id === 'confirm-modal') closeConfirm(); });
+      document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok').addEventListener('click', () => { const cb = ui.confirmCb; closeConfirm(); if (cb) cb(); });
+      document.querySelectorAll('.f-mode-btn').forEach(btn => btn.addEventListener('click', () => { ui.formMode = btn.dataset.fmode; syncFormControls(); }));
+
+      document.querySelectorAll('[data-quick-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const base = todayYmd();
+          const [y, m, d] = base.split('-').map(Number);
+          let target = base;
+          const kind = btn.dataset.quickDate;
+          if (kind === 'tomorrow') target = addDaysYmd(base, 1);
+          else if (kind === 'nextweek') target = addDaysYmd(base, 7);
+          else if (kind === 'nextmonth') {
+            const nm = m === 12 ? 1 : m + 1;
+            const ny = m === 12 ? y + 1 : y;
+            const maxD = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+            target = `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(d, maxD)).padStart(2, '0')}`;
+          } else if (kind === 'nextyear') {
+            const ny = y + 1;
+            const maxD = new Date(Date.UTC(ny, m, 0)).getUTCDate();
+            target = `${ny}-${String(m).padStart(2, '0')}-${String(Math.min(d, maxD)).padStart(2, '0')}`;
+          }
+          document.getElementById('f-date').value = target;
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', e => { ui.query = e.target.value; renderCards(); });
+      document.getElementById('toggle-archived-btn').addEventListener('click', () => { ui.archivedOpen = !ui.archivedOpen; renderCards(); });
+      document.getElementById('toggle-milestone-btn').addEventListener('click', () => { ui.milestoneOpen = !ui.milestoneOpen; renderCards(); });
+
+      document.getElementById('event-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const rawId = document.getElementById('f-id').value.trim();
+        const safeEditId = SAFE_ID_RE.test(rawId) ? rawId : '';
+        const title = document.getElementById('f-title').value.trim();
+        const date = document.getElementById('f-date').value;
+        const note = document.getElementById('f-note').value.trim();
+        const pinned = document.getElementById('f-pinned').checked;
+        if (!title || !isValidYmd(date)) { showToast('请填写有效的纪念日名称与日期', 'err'); return; }
+        if (pinned) events.forEach(x => { x.pinned = false; });
+        const rec = { id: safeEditId || uid(), title, date, mode: ui.formMode, category: ui.formCat, color: ui.formColor, note, pinned };
+        if (safeEditId) {
+          const idx = events.findIndex(x => x.id === safeEditId);
+          if (idx >= 0) events[idx] = rec;
+          else events.push(rec);
+          showToast('已更新私有纪念日');
+        } else {
+          events.push(rec);
+          showToast('已添加到卡片墙');
+        }
+        saveData(); closeModal(); renderActive();
+      });
+
+      document.getElementById('f-delete-btn').addEventListener('click', () => {
+        const id = document.getElementById('f-id').value;
+        if (!id) return;
+        openConfirm('确定删除这个私有纪念日吗？', () => {
+          events = events.filter(x => x.id !== id);
+          saveData(); closeModal(); renderActive(); showToast('已删除');
+        });
+      });
+
+      document.getElementById('f-poster-btn').addEventListener('click', () => {
+        const id = document.getElementById('f-id').value;
+        if (!id) return;
+        closeModal();
+        openPosterModal(id);
+      });
+
+      document.getElementById('sort-select').addEventListener('change', e => { ui.sort = e.target.value; renderCards(); });
+      function syncCalDayToMonth() {
+        const t = todayYmd();
+        ui.calDay = t.startsWith(`${ui.calMonth}-`) ? t : `${ui.calMonth}-01`;
+      }
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        const [y, m] = ui.calMonth.split('-').map(Number);
+        ui.calMonth = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+        syncCalDayToMonth();
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        const [y, m] = ui.calMonth.split('-').map(Number);
+        ui.calMonth = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+        syncCalDayToMonth();
+        renderCalendar();
+      });
+      document.getElementById('cal-today').addEventListener('click', () => {
+        ui.calMonth = todayYmd().slice(0, 7); ui.calDay = todayYmd(); renderCalendar();
+      });
+      document.getElementById('cal-add-day-btn').addEventListener('click', () => openModal(null, ui.calDay));
+
+      document.getElementById('icloud-backup-btn').addEventListener('click', triggerICloudBackup);
+      document.getElementById('refresh-cache-btn').addEventListener('click', refreshAppCache);
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
+        downloadBlob(blob, `days_glass_backup_${todayYmd()}.json`);
+        showToast('已下载 JSON 备份');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', e => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        if (f.size > MAX_IMPORT_BYTES) {
+          showToast('备份文件超过 2MB 上限，已拒绝导入', 'err');
+          return;
+        }
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            let arr = null;
+            if (Array.isArray(parsed)) {
+              arr = parsed;
+            } else if (parsed && typeof parsed === 'object') {
+              if (parsed.app !== undefined && parsed.app !== 'Days Glass') {
+                showToast('非 Days Glass 备份文件，已拒绝导入', 'err');
+                return;
+              }
+              if (Array.isArray(parsed.events)) arr = parsed.events;
+            }
+            if (!arr) throw new Error('bad');
+            if (arr.length > MAX_IMPORT_ITEMS) {
+              showToast(`备份记录超过 ${MAX_IMPORT_ITEMS} 条上限，已拒绝导入`, 'err');
+              return;
+            }
+            const clean = sanitizeEvents(arr);
+            if (arr.length > 0 && clean.length === 0) throw new Error('bad');
+            const dropped = arr.length - clean.length;
+            const note = dropped > 0 ? `（已过滤 ${dropped} 条无效记录）` : '';
+            openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
+              try {
+                localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), events }));
+              } catch (err) {}
+              events = clean;
+              saveData();
+              renderActive();
+              showToast(`已从备份恢复 ${events.length} 条私有纪念日`);
+            });
+          } catch (err) { showToast('备份文件格式无效', 'err'); }
+        };
+        r.onerror = () => showToast('读取文件失败，请确认文件已从 iCloud 下载', 'err');
+        r.readAsText(f);
+      });
+
+      document.getElementById('clear-all-btn').addEventListener('click', () => {
+        openConfirm('确定清空全部私有纪念日吗？建议先备份到 iCloud。', () => {
+          events = []; saveData(); renderActive(); showToast('已清空');
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirm();
+        else if (!document.getElementById('poster-modal').classList.contains('hidden')) closePosterModal();
+        else if (!document.getElementById('drilldown-drawer').classList.contains('hidden')) closeDrilldown();
+        else if (!document.getElementById('event-modal').classList.contains('hidden')) closeModal();
+        else if (!document.getElementById('app-splash').classList.contains('hidden')) dismissSplash();
+      });
+
+      let lastRenderedDay = todayYmd();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        const nowDay = todayYmd();
+        if (nowDay !== lastRenderedDay) {
+          lastRenderedDay = nowDay;
+          document.getElementById('header-today-label').textContent = `私有纪念日 · ${nowDay} ${weekdayOf(nowDay)}`;
+          renderActive();
+        }
+      });
+
+      try {
+        if (location.search && location.search.includes('_refresh=')) {
+          const u = new URL(location.href);
+          u.searchParams.delete('_refresh');
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+        });
+      }
+
+      switchTab('cards');
+      playSplashOnce(1400);
+    }
+
+    init();
+  </script>
+</body>
+</html>

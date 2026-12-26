@@ -1,0 +1,24 @@
+{
+  "name": "Days Glass · 私有纪念日",
+  "short_name": "Days Glass",
+  "description": "暖羊皮纸与瑞士编辑风的私有纪念日 PWA，本地优先，支持 iCloud 备份与时光海报。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#F6F2EA",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
