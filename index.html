@@ -1725,7 +1725,7 @@ img, video { max-width: 100%; height: auto; }
           <div class="space-y-2.5 mt-auto pt-1">
             <button id="refresh-cache-btn" type="button" class="btn-terra w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">刷新缓存</button>
             <button id="export-snapshot-btn" type="button" class="hidden btn-paper w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">下载本地应急快照</button>
-            <button id="clear-all-btn" type="button" class="btn-danger w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">清除全部纪念日</button>
+            <button id="clear-all-btn" type="button" class="btn-danger w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">清除全部数据</button>
           </div>
         </div>
       </div>
@@ -1995,7 +1995,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v42'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v43'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -4115,7 +4115,14 @@ img, video { max-width: 100%; height: auto; }
       function clear() {
         state = null;
         wsUi.draft = null;
+        wsUi.settingsOpen = false;
+        wsUi.batchMode = false;
+        wsUi.batchSelected.clear();
+        wsUi.month = todayYmd().slice(0, 7);
+        wsUi.selectedDay = todayYmd();
         try { localStorage.removeItem(KEY); } catch (e) {}
+        renderBatchBar();
+        syncDockVisibility(_scrollLockActive);
         if (ui.tab === 'settings') renderStorageMeter();
       }
 
@@ -4930,6 +4937,7 @@ img, video { max-width: 100%; height: auto; }
       return {
         KEY,
         load,
+        clear,
         render,
         resolveDay,
         isConfigured,
@@ -6508,6 +6516,23 @@ img, video { max-width: 100%; height: auto; }
         openScopeModal(cur);
       }
 
+      function clear() {
+        state = null;
+        salUi.open = false;
+        salUi.sheet = null;
+        salUi.draftItems = null;
+        salUi.taxDraft = null;
+        salUi.pendingSave = null;
+        salUi.dailyFilter = 'all';
+        salUi.expandedDay = null;
+        salUi.month = todayYmd().slice(0, 7);
+        const pageEl = document.getElementById('salary-page');
+        if (pageEl) pageEl.classList.add('hidden');
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        syncBodyScrollLock();
+        if (ui.tab === 'settings') renderStorageMeter();
+      }
+
       function open(initialMonth) {
         salUi.open = true;
         if (initialMonth && isValidMonth(initialMonth)) salUi.month = initialMonth;
@@ -6747,6 +6772,7 @@ img, video { max-width: 100%; height: auto; }
       return {
         KEY,
         load,
+        clear,
         open,
         close,
         closeSheet,
@@ -7141,10 +7167,65 @@ img, video { max-width: 100%; height: auto; }
         r.readAsText(f);
       });
 
+      function clearAllAppData() {
+        const allLocalKeys = [
+          STORAGE_KEY,
+          THEME_KEY,
+          BACKUP_TS_KEY,
+          CORRUPT_BACKUP_KEY,
+          PRE_IMPORT_SNAPSHOT_KEY,
+          SHOW_HOLIDAYS_KEY,
+          CARDS_EXPANDED_KEY,
+          TIMELINE_EXPANDED_KEY,
+          WorkSchedule.KEY,
+          'days_glass_v1_schedule_corrupt',
+          Salary.KEY,
+          'days_glass_v1_salary_corrupt'
+        ];
+        try {
+          allLocalKeys.forEach(k => localStorage.removeItem(k));
+          const extraKeys = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('days_glass')) extraKeys.push(k);
+          }
+          extraKeys.forEach(k => localStorage.removeItem(k));
+        } catch (err) {}
+        try { sessionStorage.removeItem(SPLASH_SESSION_KEY); } catch (err) {}
+
+        events = [];
+        _lastEnriched = [];
+        calMatchMap = {};
+        WorkSchedule.clear();
+        Salary.clear();
+
+        ui.cat = '全部';
+        ui.query = '';
+        ui.sort = 'soon';
+        ui.calMonth = todayYmd().slice(0, 7);
+        ui.calDay = todayYmd();
+        ui.archivedOpen = false;
+        ui.milestoneOpen = false;
+        ui.cardsExpanded = false;
+        ui.timelineExpanded = false;
+        ui.showHolidays = true;
+
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+        const sortSelect = document.getElementById('sort-select');
+        if (sortSelect) sortSelect.value = 'soon';
+        syncCatFilterUI();
+        syncHolidayToggleBtn();
+
+        const sysDark = darkMedia && darkMedia.matches;
+        applyTheme(sysDark ? 'dark' : 'light', false);
+        renderActive();
+        renderStorageMeter();
+        showToast('已清除全部数据');
+      }
+
       document.getElementById('clear-all-btn').addEventListener('click', () => {
-        openConfirm('确定清空全部纪念日吗？建议先备份到 iCloud。', () => {
-          events = []; saveData(); renderActive(); showToast('已清空');
-        });
+        openConfirm('确定清除全部数据吗？将清除纪念日、班表、工资（含个税设置）及全部本地设置与副本，不可恢复，建议先备份。', clearAllAppData);
       });
 
       document.addEventListener('keydown', e => {

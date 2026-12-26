@@ -3,7 +3,8 @@
 改本项目前必读。维护者：第二个 Muse 号（专职 PWA），用户称呼「老大」。
 
 （实测税务数字已脱敏）
-- 公开仓 YRSS-coder/PWA-DAY、缓存 v42（README 缓存版本已同步为 v42），GitHub Pages 部署，待验收推送（2026-12-23）。
+- 公开仓 YRSS-coder/PWA-DAY、缓存 v43（README 缓存版本已同步为 v43），GitHub Pages 部署，待验收推送（2026-12-23）。
+- v43 清除全部数据按钮（无毛玻璃）：设置页 `#clear-all-btn` 由「清除全部纪念日」改为「清除全部数据」，确认弹窗明确将清除纪念日、班表、工资（含个税设置）及全部本地设置与副本、不可恢复、建议先备份；确认后清除全部 `days_glass` 前缀 `localStorage` key（含主数据、班表、工资、各自损坏副本、导入前快照、备份时间、折叠状态、节日开关、主题）及 `sessionStorage` 开屏已播标记（不触碰 Service Worker 缓存），并兜底扫描清理残留 `days_glass` 前缀 key；暴露 `WorkSchedule.clear()` / `Salary.clear()` 重置内存状态与 UI，重新渲染恢复初始状态且不报错。
 （实测税务数字已脱敏）
 - v41 个税多余代码与数据彻底清除（无毛玻璃）：按老大决策彻底删除 `priorBaseline`、`payTiming`、`annualConfigs` 全部字段、校验、默认值、保存逻辑及注释；删除废弃 CSS `.sal-tax-progress` / `.sal-tax-progress-fill` / `.sal-tax-fold` 等残留；`taxSettings` 简化为仅保留 `{ enabled, monthlySpecialAdd }`（旧数据读入时自动兼容提取 `monthlySpecialAdd` 并丢弃多余字段不报错，保存后不再含旧字段）；当月个税计算引擎（`computeMonthlyTax` / `calculateMonthlyTax`）、月度七级税率表、Hero 预计到手、个税抽屉当月 8 项明细、专项附加设置与脱敏保持不变。
 - v40 个税简化为只算当月（无毛玻璃）：取消累计预扣重演、往月校准与发薪偏移 UI；新增月度七级超额累进税率表（`<=3000` 3%/0、`<=12000` 10%/210、`<=25000` 20%/1410、`<=35000` 25%/2660、`<=55000` 30%/4410、`<=80000` 35%/7160、以上 45%/15160）与纯函数 `computeMonthlyTax`（`应纳税所得额 = preTaxGrossCents - preTaxDeductionsCents - 500000 - 当月专项附加合计`，`<=0` 税为 `0`，整数分 `HALF_UP`）；Hero 启用后展示「预计到手（税后）」与分解副行，个税行副行改「当月计算 · X%档」；个税明细抽屉仅保留当月 8 项，专项附加设置抽屉保留婴幼儿/子女/赡养/住房互斥/学历/其他；全部金额走 `fmtMoney` 同步脱敏。
