@@ -1277,16 +1277,6 @@ img, video { max-width: 100%; height: auto; }
     .dark .sal-tax-pill.sal-on {
       border-color: rgba(232, 121, 79, 0.38);
     }
-    .sal-tax-progress {
-      width: 100%; height: 6px; border-radius: 9999px;
-      background: rgba(120, 113, 108, 0.18); overflow: hidden;
-    }
-    .dark .sal-tax-progress { background: rgba(255, 255, 255, 0.12); }
-    .sal-tax-progress-fill {
-      height: 100%; border-radius: 9999px;
-      background: var(--accent-terra);
-      transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
     .sal-tax-chip-row {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     }
@@ -1314,19 +1304,6 @@ img, video { max-width: 100%; height: auto; }
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .dark .sal-tax-step-btn { background: rgba(255, 255, 255, 0.10); }
-    .sal-tax-fold {
-      border-radius: 18px; background: var(--bg-recessed);
-      border: 1px solid var(--border-hairline); overflow: hidden;
-    }
-    .dark .sal-tax-fold { background: #2C2C2E; border-color: rgba(255, 255, 255, 0.08); }
-    .sal-tax-fold summary {
-      list-style: none; cursor: pointer; padding: 13px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 15px; font-weight: 500; color: var(--ink-primary);
-    }
-    .sal-tax-fold summary::-webkit-details-marker { display: none; }
-    .sal-tax-fold[open] summary { border-bottom: 0.5px solid var(--border-hairline); }
-    .sal-tax-fold-body { padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
 
     .app-icon-img {
       width: 100%;
@@ -2018,7 +1995,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v40'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v41'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -5012,28 +4989,22 @@ img, video { max-width: 100%; height: auto; }
         return /公积金|社保|医保/.test(n);
       }
 
-      function createDefaultAnnualTaxConfig() {
+      function createDefaultSpecialAdd() {
         return {
-          monthlySpecialAdd: {
-            infantCare: 0,
-            childEducation: 0,
-            elderlySupport: 0,
-            housingType: 'none', // 'none' | 'loan' | 'rent'
-            housingAmount: 0,
-            degreeEducation: 0,
-            otherPreTax: 0
-          },
-          priorBaseline: null
+          infantCare: 0,
+          childEducation: 0,
+          elderlySupport: 0,
+          housingType: 'none', // 'none' | 'loan' | 'rent'
+          housingAmount: 0,
+          degreeEducation: 0,
+          otherPreTax: 0
         };
       }
 
       function createDefaultTaxSettings() {
         return {
           enabled: false,
-          payTiming: 'same_month', // 'same_month' | 'next_month'
-          annualConfigs: {
-            '2026': createDefaultAnnualTaxConfig()
-          }
+          monthlySpecialAdd: createDefaultSpecialAdd()
         };
       }
 
@@ -5043,59 +5014,36 @@ img, video { max-width: 100%; height: auto; }
         return Math.round(Math.min(max, n) * 100) / 100;
       }
 
-      function sanitizeAnnualTaxConfig(raw) {
-        const def = createDefaultAnnualTaxConfig();
+      function sanitizeSpecialAdd(raw) {
+        const def = createDefaultSpecialAdd();
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
-        const msa = raw.monthlySpecialAdd && typeof raw.monthlySpecialAdd === 'object' && !Array.isArray(raw.monthlySpecialAdd)
-          ? raw.monthlySpecialAdd
-          : {};
-        const hType = VALID_HOUSING_TYPES.has(msa.housingType) ? msa.housingType : 'none';
+        const hType = VALID_HOUSING_TYPES.has(raw.housingType) ? raw.housingType : 'none';
         let hAmt = 0;
         if (hType === 'loan') hAmt = 1000;
-        else if (hType === 'rent') hAmt = clampYuan(msa.housingAmount, 1500) || 1500;
-        let priorBaseline = null;
-        if (raw.priorBaseline && typeof raw.priorBaseline === 'object' && !Array.isArray(raw.priorBaseline)) {
-          const bm = Math.round(clampNum(raw.priorBaseline.beforeMonth, 2, 12, 0));
-          if (bm >= 2 && bm <= 12) {
-            priorBaseline = {
-              beforeMonth: bm,
-              cumGrossCents: clampCents(raw.priorBaseline.cumGrossCents, 0),
-              cumSocialCents: clampCents(raw.priorBaseline.cumSocialCents, 0),
-              cumSpecialAddCents: clampCents(raw.priorBaseline.cumSpecialAddCents, 0),
-              cumTaxPaidCents: clampCents(raw.priorBaseline.cumTaxPaidCents, 0)
-            };
-          }
-        }
+        else if (hType === 'rent') hAmt = clampYuan(raw.housingAmount, 1500) || 1500;
         return {
-          monthlySpecialAdd: {
-            infantCare: clampYuan(msa.infantCare, 20000),
-            childEducation: clampYuan(msa.childEducation, 20000),
-            elderlySupport: clampYuan(msa.elderlySupport, 3000),
-            housingType: hType,
-            housingAmount: hAmt,
-            degreeEducation: clampYuan(msa.degreeEducation, 400),
-            otherPreTax: clampYuan(msa.otherPreTax, 100000)
-          },
-          priorBaseline
+          infantCare: clampYuan(raw.infantCare, 20000),
+          childEducation: clampYuan(raw.childEducation, 20000),
+          elderlySupport: clampYuan(raw.elderlySupport, 3000),
+          housingType: hType,
+          housingAmount: hAmt,
+          degreeEducation: clampYuan(raw.degreeEducation, 400),
+          otherPreTax: clampYuan(raw.otherPreTax, 100000)
         };
       }
 
       function sanitizeTaxSettings(raw) {
         const def = createDefaultTaxSettings();
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
-        const payTiming = raw.payTiming === 'next_month' ? 'next_month' : 'same_month';
-        const annualConfigs = {};
-        if (raw.annualConfigs && typeof raw.annualConfigs === 'object' && !Array.isArray(raw.annualConfigs)) {
-          Object.keys(raw.annualConfigs).slice(0, 20).forEach(yk => {
-            if (!/^\d{4}$/.test(yk)) return;
-            annualConfigs[yk] = sanitizeAnnualTaxConfig(raw.annualConfigs[yk]);
-          });
+        let rawMsa = raw.monthlySpecialAdd;
+        if (!rawMsa && raw.annualConfigs && typeof raw.annualConfigs === 'object' && !Array.isArray(raw.annualConfigs)) {
+          const curYear = todayYmd().slice(0, 4);
+          const hit = raw.annualConfigs[curYear] || raw.annualConfigs['2026'] || Object.values(raw.annualConfigs)[0];
+          if (hit && typeof hit === 'object') rawMsa = hit.monthlySpecialAdd;
         }
-        if (!annualConfigs['2026']) annualConfigs['2026'] = createDefaultAnnualTaxConfig();
         return {
           enabled: Boolean(raw.enabled),
-          payTiming,
-          annualConfigs
+          monthlySpecialAdd: sanitizeSpecialAdd(rawMsa)
         };
       }
 
@@ -5112,8 +5060,8 @@ img, video { max-width: 100%; height: auto; }
         return TAX_MONTHLY_BRACKETS[TAX_MONTHLY_BRACKETS.length - 1];
       }
 
-      function getSpecialAddMonthlyCents(annualCfg) {
-        const m = (annualCfg && annualCfg.monthlySpecialAdd) || {};
+      function getSpecialAddMonthlyCents(msa) {
+        const m = (msa && typeof msa === 'object') ? msa : {};
         const housing = m.housingType === 'loan'
           ? 1000
           : (m.housingType === 'rent' ? clampYuan(m.housingAmount, 1500) : 0);
@@ -5765,23 +5713,14 @@ img, video { max-width: 100%; height: auto; }
 
       function getTaxSettings() {
         const s = ensureState();
-        if (!s.taxSettings) s.taxSettings = createDefaultTaxSettings();
+        s.taxSettings = sanitizeTaxSettings(s.taxSettings);
         return s.taxSettings;
-      }
-
-      function getAnnualTaxConfig(year) {
-        const ts = getTaxSettings();
-        const yk = String(year);
-        if (!ts.annualConfigs[yk]) return createDefaultAnnualTaxConfig();
-        return sanitizeAnnualTaxConfig(ts.annualConfigs[yk]);
       }
 
       function computeMonthlyTax(ym, monthRes) {
         const res = monthRes || computeMonth(ym);
-        const taxYear = Number(ym.slice(0, 4));
-        const annualCfg = getAnnualTaxConfig(taxYear);
-        const specialAddCents = getSpecialAddMonthlyCents(annualCfg);
         const ts = getTaxSettings();
+        const specialAddCents = getSpecialAddMonthlyCents(ts.monthlySpecialAdd);
         const calc = calculateMonthlyTax(
           res.preTaxGrossCents,
           res.preTaxDeductionsCents,
@@ -5790,19 +5729,16 @@ img, video { max-width: 100%; height: auto; }
         );
         return {
           ym,
-          taxYear,
           enabled: Boolean(ts.enabled),
           ...calc
         };
       }
 
-      function initTaxDraft(taxYear) {
+      function initTaxDraft() {
         const ts = getTaxSettings();
-        const annual = getAnnualTaxConfig(taxYear);
         salUi.taxDraft = {
           enabled: Boolean(ts.enabled),
-          year: Number(taxYear),
-          monthlySpecialAdd: deepClone(annual.monthlySpecialAdd)
+          monthlySpecialAdd: deepClone(ts.monthlySpecialAdd || createDefaultSpecialAdd())
         };
       }
 
@@ -6101,13 +6037,13 @@ img, video { max-width: 100%; height: auto; }
           }
         } else if (salUi.sheet === 'taxSettings') {
           if (!salUi.taxDraft) {
-            initTaxDraft(Number(salUi.month.slice(0, 4)));
+            initTaxDraft();
           }
           const td = salUi.taxDraft;
           const m = td.monthlySpecialAdd;
-          const draftSpecialCents = getSpecialAddMonthlyCents({ monthlySpecialAdd: m });
+          const draftSpecialCents = getSpecialAddMonthlyCents(m);
           titleEl.textContent = '个税设置';
-          subEl.textContent = `${td.year} 年 · 当月计算与专项附加`;
+          subEl.textContent = '当月计算与专项附加';
           bodyEl.innerHTML = `
             <div class="ws-group">
               <div class="ws-row">
@@ -6116,7 +6052,7 @@ img, video { max-width: 100%; height: auto; }
               </div>
             </div>
 
-            <p class="sal-section-title">${td.year} 年专项附加扣除（元/月）</p>
+            <p class="sal-section-title">专项附加扣除（元/月）</p>
             <div id="sal-tax-special-preview" class="sal-preview">
               每月专项附加及其他合计：${fmtMoney(draftSpecialCents)}
             </div>
@@ -6399,7 +6335,7 @@ img, video { max-width: 100%; height: auto; }
         const el = document.getElementById('sal-tax-special-preview');
         if (!el || !salUi.taxDraft) return;
         syncTaxDraftFromDom();
-        const totalCents = getSpecialAddMonthlyCents({ monthlySpecialAdd: salUi.taxDraft.monthlySpecialAdd });
+        const totalCents = getSpecialAddMonthlyCents(salUi.taxDraft.monthlySpecialAdd);
         el.textContent = `每月专项附加及其他合计：${fmtMoney(totalCents)}`;
       }
 
@@ -6425,20 +6361,17 @@ img, video { max-width: 100%; height: auto; }
           if (!p.ok) { showToast(`其他税前扣除：${p.err}`, 'err'); return; }
           td.monthlySpecialAdd.otherPreTax = clampYuan((p.cents || 0) / 100, 100000);
         }
-        const ts = getTaxSettings();
-        ts.enabled = Boolean(td.enabled);
-        const prevAnnual = ts.annualConfigs[String(td.year)];
-        // 保留旧数据中的 priorBaseline 字段以兼容，但不使用也不展示
-        ts.annualConfigs[String(td.year)] = sanitizeAnnualTaxConfig({
-          monthlySpecialAdd: td.monthlySpecialAdd,
-          priorBaseline: prevAnnual && prevAnnual.priorBaseline ? prevAnnual.priorBaseline : null
-        });
+        const s = ensureState();
+        s.taxSettings = {
+          enabled: Boolean(td.enabled),
+          monthlySpecialAdd: sanitizeSpecialAdd(td.monthlySpecialAdd)
+        };
         save();
         salUi.taxDraft = null;
         salUi.sheet = 'tax';
         renderPage();
         renderSheet();
-        showToast(ts.enabled ? '已保存并启用个税估算' : '已保存个税设置');
+        showToast(s.taxSettings.enabled ? '已保存并启用个税估算' : '已保存个税设置');
       }
 
       function collectSettingsAndSave() {
@@ -6535,7 +6468,7 @@ img, video { max-width: 100%; height: auto; }
           if (sheetOpenBtn) {
             salUi.sheet = sheetOpenBtn.dataset.salSheetOpen;
             if (salUi.sheet === 'taxSettings') {
-              initTaxDraft(Number(salUi.month.slice(0, 4)));
+              initTaxDraft();
             }
             renderSheet();
             return;
