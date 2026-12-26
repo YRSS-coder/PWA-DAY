@@ -871,6 +871,20 @@ img, video { max-width: 100%; height: auto; }
     .dark .sal-badge-comp { background: rgba(226,176,94,0.22); color: #F3CE85; }
 
     /* ==================== 工资（Salary）全屏二级页与抽屉 ==================== */
+    .sal-sheet-panel {
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+      max-height: 92dvh;
+    }
+    .sal-sheet-head { flex-shrink: 0; }
+    .sal-sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
     .sal-page {
       position: fixed;
       inset: 0;
@@ -1578,18 +1592,18 @@ img, video { max-width: 100%; height: auto; }
 
   <!-- ==================== 工资：通用底部编辑/明细抽屉 ==================== -->
   <div id="sal-sheet" role="dialog" aria-modal="true" aria-label="工资抽屉" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
-      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+    <div class="sal-sheet-panel sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+      <div class="sal-sheet-head sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
         <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
       </div>
-      <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between gap-2">
+      <div class="sal-sheet-head px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <h3 id="sal-sheet-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8] truncate">工资详情</h3>
           <p id="sal-sheet-sub" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5 truncate"></p>
         </div>
         <button id="sal-sheet-close" type="button" aria-label="关闭抽屉" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer shrink-0">✕</button>
       </div>
-      <div id="sal-sheet-body" class="px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-3.5 max-h-[78vh] overflow-y-auto"></div>
+      <div id="sal-sheet-body" class="sal-sheet-body px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-3.5 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -3017,7 +3031,7 @@ img, video { max-width: 100%; height: auto; }
 
         if ('caches' in window) {
           const keys = await caches.keys();
-          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v29';
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v30';
           const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
@@ -4374,7 +4388,7 @@ img, video { max-width: 100%; height: auto; }
           paidDaysPerMonth: 21.75,
           standardDailyHours: 8,
           weekdayOtHours: { day: 3, night: 3, early: 0 },
-          fullDayHours: { day: 12, night: 12, early: 9 },
+          fullDayHours: { day: 11, night: 11, early: 8 },
           multipliers: { weekday: 1.5, weekend: 2, statutory: 3 },
           nightAllowanceCents: 1500,
           workAllowanceCents: 1000,
@@ -4402,6 +4416,7 @@ img, video { max-width: 100%; height: auto; }
           schemaVersion: 1,
           updatedAt: new Date().toISOString(),
           hideAmounts: true,
+          fullDayHoursMigratedV30: true,
           profiles: [createDefaultConfig('2026-01')],
           monthOverrides: {}
         };
@@ -4488,15 +4503,31 @@ img, video { max-width: 100%; height: auto; }
         };
       }
 
+      function maybeMigrateFullDayHours(cfg) {
+        if (!cfg || !cfg.fullDayHours) return false;
+        const f = cfg.fullDayHours;
+        if (f.day === 12 && f.night === 12 && f.early === 9) {
+          cfg.fullDayHours = { day: 11, night: 11, early: 8 };
+          return true;
+        }
+        return false;
+      }
+
       function validateAndNormalize(raw) {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
         if (raw.schemaVersion !== 1) return null;
         if (!Array.isArray(raw.profiles) || raw.profiles.length === 0) return null;
 
+        const needMigrateV30 = raw.fullDayHoursMigratedV30 !== true;
+        let migrated = false;
+
         const profiles = [];
         for (let i = 0; i < Math.min(raw.profiles.length, 120); i++) {
           const p = sanitizeConfig(raw.profiles[i], '2026-01');
-          if (p) profiles.push(p);
+          if (p) {
+            if (needMigrateV30 && maybeMigrateFullDayHours(p)) migrated = true;
+            profiles.push(p);
+          }
         }
         if (!profiles.length) return null;
         profiles.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
@@ -4514,17 +4545,23 @@ img, video { max-width: 100%; height: auto; }
           Object.keys(raw.monthOverrides).slice(0, 240).forEach(ym => {
             if (!isValidMonth(ym)) return;
             const c = sanitizeConfig(raw.monthOverrides[ym], ym);
-            if (c) monthOverrides[ym] = c;
+            if (c) {
+              if (needMigrateV30 && maybeMigrateFullDayHours(c)) migrated = true;
+              monthOverrides[ym] = c;
+            }
           });
         }
 
-        return {
+        const out = {
           schemaVersion: 1,
           updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 64) : new Date().toISOString(),
           hideAmounts: raw.hideAmounts === undefined ? true : Boolean(raw.hideAmounts),
+          fullDayHoursMigratedV30: true,
           profiles: deduped,
           monthOverrides
         };
+        if (migrated) Object.defineProperty(out, '_migratedV30', { value: true, enumerable: false });
+        return out;
       }
 
       let state = null;
@@ -4552,6 +4589,7 @@ img, video { max-width: 100%; height: auto; }
           const clean = validateAndNormalize(parsed);
           if (!clean) throw new Error('invalid salary schema');
           state = clean;
+          if (clean._migratedV30) save();
         } catch (e) {
           try { localStorage.setItem(CORRUPT_KEY, raw); } catch (err) {}
           state = null;
@@ -5016,7 +5054,7 @@ img, video { max-width: 100%; height: auto; }
               </div>
             </div>
             <p class="font-mono text-[10.5px] text-[#968D83] leading-relaxed px-1">
-              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h / 夜${cfg.fullDayHours.night}h / 早${cfg.fullDayHours.early}h），优先级：法定 &gt; 周末 &gt; 平日。法定调休休息日按周末，补班日按平日；个人调休关联的周末上班日按平日口径（法定3倍优先不降级）。
+              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h/夜${cfg.fullDayHours.night}h/早${cfg.fullDayHours.early}h，扣1h餐休），优先级：法定 &gt; 周末 &gt; 平日。法定调休休息日按周末，补班日按平日；个人调休关联的周末上班日按平日口径（法定3倍优先不降级）。
             </p>`;
         } else if (salUi.sheet === 'allowances') {
           if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.allowances);
@@ -5145,7 +5183,7 @@ img, video { max-width: 100%; height: auto; }
                 </span>
               </div>
               <div class="ws-row">
-                <span class="ws-row-label">整天时长h（白/夜/早）<span class="ws-row-sub">周末2倍/法定3倍</span></span>
+                <span class="ws-row-label">整天时长h（白/夜/早）<span class="ws-row-sub">周末2倍/法定3倍 · 已扣1h餐休</span></span>
                 <span class="ws-row-ctl">
                   <input id="sal-in-fd-d" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.day}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="白班整天小时" />
                   <input id="sal-in-fd-n" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.night}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="夜班整天小时" />
@@ -5258,9 +5296,9 @@ img, video { max-width: 100%; height: auto; }
           early: clampNum(document.getElementById('sal-in-ot-e').value, 0, 24, 0)
         };
         cur.fullDayHours = {
-          day: clampNum(document.getElementById('sal-in-fd-d').value, 0, 24, 12),
-          night: clampNum(document.getElementById('sal-in-fd-n').value, 0, 24, 12),
-          early: clampNum(document.getElementById('sal-in-fd-e').value, 0, 24, 9)
+          day: clampNum(document.getElementById('sal-in-fd-d').value, 0, 24, 11),
+          night: clampNum(document.getElementById('sal-in-fd-n').value, 0, 24, 11),
+          early: clampNum(document.getElementById('sal-in-fd-e').value, 0, 24, 8)
         };
         openScopeModal(cur);
       }
