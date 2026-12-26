@@ -3,7 +3,8 @@
 改本项目前必读。维护者：第二个 Muse 号（专职 PWA），用户称呼「老大」。
 
 （实测税务数字已脱敏）
-- 公开仓 YRSS-coder/PWA-DAY、缓存 v41（README 缓存版本已同步为 v41），GitHub Pages 部署，待验收推送（2026-12-23）。
+- 公开仓 YRSS-coder/PWA-DAY、缓存 v42（README 缓存版本已同步为 v42），GitHub Pages 部署，待验收推送（2026-12-23）。
+（实测税务数字已脱敏）
 - v41 个税多余代码与数据彻底清除（无毛玻璃）：按老大决策彻底删除 `priorBaseline`、`payTiming`、`annualConfigs` 全部字段、校验、默认值、保存逻辑及注释；删除废弃 CSS `.sal-tax-progress` / `.sal-tax-progress-fill` / `.sal-tax-fold` 等残留；`taxSettings` 简化为仅保留 `{ enabled, monthlySpecialAdd }`（旧数据读入时自动兼容提取 `monthlySpecialAdd` 并丢弃多余字段不报错，保存后不再含旧字段）；当月个税计算引擎（`computeMonthlyTax` / `calculateMonthlyTax`）、月度七级税率表、Hero 预计到手、个税抽屉当月 8 项明细、专项附加设置与脱敏保持不变。
 - v40 个税简化为只算当月（无毛玻璃）：取消累计预扣重演、往月校准与发薪偏移 UI；新增月度七级超额累进税率表（`<=3000` 3%/0、`<=12000` 10%/210、`<=25000` 20%/1410、`<=35000` 25%/2660、`<=55000` 30%/4410、`<=80000` 35%/7160、以上 45%/15160）与纯函数 `computeMonthlyTax`（`应纳税所得额 = preTaxGrossCents - preTaxDeductionsCents - 500000 - 当月专项附加合计`，`<=0` 税为 `0`，整数分 `HALF_UP`）；Hero 启用后展示「预计到手（税后）」与分解副行，个税行副行改「当月计算 · X%档」；个税明细抽屉仅保留当月 8 项，专项附加设置抽屉保留婴幼儿/子女/赡养/住房互斥/学历/其他；全部金额走 `fmtMoney` 同步脱敏。
 - v39 工资个税计算（无毛玻璃）：扣除项新增 `taxDeductible` 布尔标记（默认迁移公积金/社保/医保=`true`，大病/大额/补充及其他=`false`，扣除项抽屉每行提供「税前/税后」胶囊切换并由 `sanitizeConfig` 显式保留）；`computeMonth` 拆分 `preTaxGrossCents`、`preTaxDeductionsCents`、`postTaxDeductionsCents`（`grossCents` 保持原语义确保未启用个税时展示零变化）；`taxSettings` 存 `days_glass_v1_salary` 根级（`validateAndNormalize` 白名单校验、`schemaVersion` 保持 1、备份 v3 兼容）；全部金额走 `fmtMoney`/`maskFormulaMoney` 同步脱敏，延续全站系统字体与无 `backdrop-filter`/`will-change` 约束。
