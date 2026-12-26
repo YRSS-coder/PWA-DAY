@@ -1439,8 +1439,150 @@ img, video { max-width: 100%; height: auto; }
     .fold-reveal {
       animation: foldReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* ==================== v45 班表单日面板方向揭幕 / 倒计时进度条 / 顶部流体通知岛 ==================== */
+    .ws-drawer-backdrop {
+      opacity: 1;
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ws-drawer-backdrop.ws-backdrop-pre,
+    .ws-drawer-backdrop.ws-backdrop-closing {
+      opacity: 0;
+    }
+    .ws-drawer-panel {
+      transform-origin: var(--ws-origin-x, 50%) var(--ws-origin-y, 100%);
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .ws-drawer-panel.ws-panel-pre {
+      transform: translate3d(var(--ws-from-x, 0px), var(--ws-from-y, 44px), 0) scale(0.88);
+      opacity: 0;
+      transition: none;
+    }
+    .ws-drawer-panel.ws-panel-closing {
+      transform: translate3d(var(--ws-from-x, 0px), var(--ws-from-y, 44px), 0) scale(0.88);
+      opacity: 0;
+      transition: transform 0.19s cubic-bezier(0.4, 0, 1, 1), opacity 0.16s ease;
+    }
+
+    .ev-progress-track {
+      position: relative;
+      height: 3px;
+      margin-top: 10px;
+      border-radius: 9999px;
+      background-color: rgba(24, 22, 21, 0.08);
+      overflow: hidden;
+    }
+    .dark .ev-progress-track {
+      background-color: rgba(255, 255, 255, 0.10);
+    }
+    .ev-progress-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      transform-origin: left center;
+      background-color: var(--ev-prog-c, var(--accent-terra));
+      opacity: 0.85;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dark .ev-progress-fill {
+      background-color: var(--ev-prog-cd, var(--accent-terra));
+      opacity: 0.9;
+    }
+    .ev-progress-fill.ev-prog-past {
+      background-color: rgba(24, 22, 21, 0.22);
+      opacity: 1;
+    }
+    .dark .ev-progress-fill.ev-prog-past {
+      background-color: rgba(255, 255, 255, 0.24);
+      opacity: 1;
+    }
+
+    .toast-island-host {
+      position: fixed;
+      top: calc(0.75rem + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+    .toast-island {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(88vw, 340px);
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background-color: #1C1917;
+      color: #F6F2EA;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.38);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      transform: translate3d(0, -28px, 0) scale(0.86);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s ease;
+    }
+    .dark .toast-island {
+      background-color: #2C2C2E;
+      color: #F5F3EF;
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.72);
+    }
+    .toast-island.toast-island-in {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    .toast-island.toast-island-out {
+      transform: translate3d(0, -22px, 0) scale(0.88);
+      opacity: 0;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.18s ease;
+    }
+    .toast-island.toast-island-err {
+      background-color: #B91C1C;
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .toast-island-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      background-color: rgba(77, 158, 102, 0.24);
+      color: #86D69E;
+    }
+    .toast-island.toast-island-err .toast-island-dot {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .toast-island-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .ws-drawer-panel.ws-panel-pre,
+      .ws-drawer-panel.ws-panel-closing,
+      .toast-island,
+      .toast-island.toast-island-out { transform: none !important; }
     }
   </style>
 </head>
@@ -1908,8 +2050,8 @@ img, video { max-width: 100%; height: auto; }
   </div>
 
   <!-- ==================== 班表：单日详情与调整抽屉 ==================== -->
-  <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+  <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="ws-drawer-backdrop hidden fixed inset-0 z-50 bg-[#13110F]/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="ws-day-drawer-panel" class="ws-drawer-panel editorial-modal r-sheet w-full max-w-md overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1">
         <span class="sheet-grabber"></span>
       </div>
@@ -1987,11 +2129,11 @@ img, video { max-width: 100%; height: auto; }
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+  <!-- 顶部流体胶囊通知岛 -->
+  <div id="toast-box" class="toast-island-host" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v44'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v45'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -2559,15 +2701,37 @@ img, video { max-width: 100%; height: auto; }
       if (ui.tab === 'settings') renderStorageMeter();
     }
 
+    let _toastHideTimer = null;
+    let _toastRmTimer = null;
     function showToast(msg, type = 'ok') {
       const box = document.getElementById('toast-box');
-      const el = document.createElement('div');
-      el.className = `toast-enter pointer-events-auto px-4 py-2 rounded-full text-xs font-medium shadow-lg ${
-        type === 'err' ? 'bg-[#B91C1C] text-white' : 'bg-[#1C1917] dark:bg-[#F5F0E8] text-[#F6F2EA] dark:text-[#13110F]'
-      }`;
-      el.textContent = (type === 'err' ? '⚠️ ' : '✓ ') + msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2400);
+      if (!box) return;
+      if (_toastHideTimer) { clearTimeout(_toastHideTimer); _toastHideTimer = null; }
+      if (_toastRmTimer) { clearTimeout(_toastRmTimer); _toastRmTimer = null; }
+
+      // 防御性脱敏：通知岛永不展示具体金额
+      const safeMsg = String(msg ?? '').replace(/¥\d[\d,]*(?:\.\d+)?/g, '****');
+      const isErr = type === 'err';
+      let el = box.querySelector('.toast-island');
+      if (!el) {
+        el = document.createElement('div');
+        el.innerHTML = '<span class="toast-island-dot" aria-hidden="true"></span><span class="toast-island-text"></span>';
+        box.appendChild(el);
+      }
+      el.className = `toast-island${isErr ? ' toast-island-err' : ''}`;
+      el.querySelector('.toast-island-dot').textContent = isErr ? '!' : '✓';
+      el.querySelector('.toast-island-text').textContent = safeMsg;
+      void el.offsetWidth;
+      requestAnimationFrame(() => el.classList.add('toast-island-in'));
+
+      const stayMs = isErr ? 2800 : 2100;
+      _toastHideTimer = setTimeout(() => {
+        el.classList.remove('toast-island-in');
+        el.classList.add('toast-island-out');
+        _toastRmTimer = setTimeout(() => {
+          if (el.parentNode) el.remove();
+        }, 210);
+      }, stayMs);
     }
 
     let _scrollLockActive = false;
@@ -2882,6 +3046,51 @@ img, video { max-width: 100%; height: auto; }
       label.textContent = expanded ? '收起' : `展开全部 · 共 ${total} ${unit}`;
     }
 
+    // 纪念日周期进度条纯函数（口径：annual 上次纪念日→下次；countdown 未来按当年起点 YYYY-01-01 线性估算，已过满格灰；countup 按至下一整百/周年里程碑区间；今天满格）
+    function computeCycleProgress(ev, st) {
+      const today = todayYmd();
+      const [ty] = today.split('-').map(Number);
+      const [, em, ed] = ev.date.split('-').map(Number);
+
+      if (ev.mode === 'annual') {
+        if (st.days === 0) return { show: true, pct: 100, state: 'today' };
+        const [nextY] = st.targetYmd.split('-').map(Number);
+        const prevYmd = clampAnnualYmd(nextY - 1, em, ed);
+        const total = Math.max(1, diffDays(prevYmd, st.targetYmd));
+        const elapsed = diffDays(prevYmd, today);
+        const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+        return { show: true, pct, state: 'active' };
+      }
+
+      if (ev.mode === 'countup') {
+        const passed = diffDays(ev.date, today);
+        if (passed < 0) return { show: false, pct: 0, state: 'none' };
+        const roundTargets = [100, 200, 300, 365, 500, 520, 730, 1000, 1314, 2000, 3650];
+        let prevMark = 0;
+        let nextMark = roundTargets.find(n => n > passed);
+        if (!nextMark) {
+          nextMark = Math.ceil((passed + 1) / 500) * 500;
+          prevMark = nextMark - 500;
+        } else {
+          const idx = roundTargets.indexOf(nextMark);
+          prevMark = idx > 0 ? roundTargets[idx - 1] : 0;
+        }
+        const span = Math.max(1, nextMark - prevMark);
+        const pct = Math.max(0, Math.min(100, ((passed - prevMark) / span) * 100));
+        return { show: true, pct, state: 'active' };
+      }
+
+      // countdown（含内置节日）
+      if (st.isPastCountdown) return { show: true, pct: 100, state: 'past' };
+      if (st.days === 0) return { show: true, pct: 100, state: 'today' };
+      const yearStart = `${ty}-01-01`;
+      const startYmd = ev.date <= yearStart ? addDaysYmd(ev.date, -365) : yearStart;
+      const total = Math.max(1, diffDays(startYmd, ev.date));
+      const elapsed = diffDays(startYmd, today);
+      const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      return { show: true, pct, state: 'active' };
+    }
+
     function renderEventGridOnly(animateReveal = false) {
       const enrichedUser = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
       const enrichedHolidays = getActiveHolidays().map(ev => ({ ev, st: computeEventStatus(ev) }));
@@ -2913,6 +3122,10 @@ img, video { max-width: 100%; height: auto; }
         const roBadge = holidayTagHtml(ev);
         const modeLabel = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
         const revealCls = animateReveal && idx >= CARDS_FOLD_LIMIT ? ' fold-reveal' : '';
+        const prog = computeCycleProgress(ev, st);
+        const progHtml = prog.show
+          ? `<div class="ev-progress-track" aria-hidden="true"><span class="ev-progress-fill${prog.state === 'past' ? ' ev-prog-past' : ''}" style="--ev-prog-c:${acc.hex};--ev-prog-cd:${acc.darkHex};transform:scaleX(${(prog.pct / 100).toFixed(4)})"></span></div>`
+          : '';
         return `
           <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card ev-card-box h-full flex flex-col justify-between hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
             <div class="flex items-center justify-between gap-2">
@@ -2933,6 +3146,7 @@ img, video { max-width: 100%; height: auto; }
                 <span class="font-editorial ev-card-num tabular-nums ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今天' : st.days}</span>
                 ${st.unit ? `<span class="text-xs font-semibold text-[#78716C] dark:text-[#B5ACA2]">${st.unit}</span>` : ''}
               </div>
+              ${progHtml}
             </div>
 
             <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
@@ -4659,7 +4873,37 @@ img, video { max-width: 100%; height: auto; }
           </div>`;
       }
 
-      function openDayDrawer(ymd) {
+      let _wsDrawerCloseTimer = null;
+      let _wsDrawerRaf = 0;
+
+      function applyDrawerOrigin(panel, triggerEl) {
+        if (!panel) return;
+        const vw = window.innerWidth || 390;
+        const vh = window.innerHeight || 844;
+        if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+          const r = triggerEl.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const fromUpper = cy < vh * 0.5;
+          const dx = Math.max(-88, Math.min(88, Math.round(cx - vw / 2)));
+          const dy = fromUpper
+            ? Math.max(-64, Math.min(-34, Math.round((cy - vh * 0.6) * 0.28)))
+            : Math.min(64, Math.max(34, Math.round((cy - vh * 0.5) * 0.28)));
+          const ox = Math.max(12, Math.min(88, Math.round((cx / vw) * 100)));
+          const oy = Math.max(10, Math.min(95, Math.round((cy / vh) * 100)));
+          panel.style.setProperty('--ws-from-x', `${dx}px`);
+          panel.style.setProperty('--ws-from-y', `${dy}px`);
+          panel.style.setProperty('--ws-origin-x', `${ox}%`);
+          panel.style.setProperty('--ws-origin-y', `${oy}%`);
+        } else {
+          panel.style.setProperty('--ws-from-x', '0px');
+          panel.style.setProperty('--ws-from-y', '44px');
+          panel.style.setProperty('--ws-origin-x', '50%');
+          panel.style.setProperty('--ws-origin-y', '100%');
+        }
+      }
+
+      function openDayDrawer(ymd, triggerEl) {
         if (!isConfigured()) return;
         wsUi.selectedDay = ymd;
         const info = resolveDay(ymd);
@@ -4674,13 +4918,56 @@ img, video { max-width: 100%; height: auto; }
         wsUi.drawerCompOn = Boolean(info.shiftId === 'off' && info.compOffFrom && isNormalWeekday(ymd));
         wsUi.drawerCompFrom = info.compOffFrom || '';
         renderDayDrawer();
-        document.getElementById('ws-day-drawer').classList.remove('hidden');
+
+        const drawer = document.getElementById('ws-day-drawer');
+        const panel = document.getElementById('ws-day-drawer-panel');
+        if (_wsDrawerCloseTimer) { clearTimeout(_wsDrawerCloseTimer); _wsDrawerCloseTimer = null; }
+        if (_wsDrawerRaf) { cancelAnimationFrame(_wsDrawerRaf); _wsDrawerRaf = 0; }
+        applyDrawerOrigin(panel, triggerEl);
+        drawer.classList.remove('hidden', 'ws-backdrop-closing');
+        panel.classList.remove('ws-panel-closing');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          drawer.classList.remove('ws-backdrop-pre');
+          panel.classList.remove('ws-panel-pre');
+        } else {
+          drawer.classList.add('ws-backdrop-pre');
+          panel.classList.add('ws-panel-pre');
+          void panel.offsetWidth;
+          _wsDrawerRaf = requestAnimationFrame(() => {
+            drawer.classList.remove('ws-backdrop-pre');
+            panel.classList.remove('ws-panel-pre');
+            _wsDrawerRaf = 0;
+          });
+        }
         syncBodyScrollLock();
       }
 
       function closeDayDrawer() {
-        document.getElementById('ws-day-drawer').classList.add('hidden');
-        syncBodyScrollLock();
+        const drawer = document.getElementById('ws-day-drawer');
+        const panel = document.getElementById('ws-day-drawer-panel');
+        if (!drawer || drawer.classList.contains('hidden')) return;
+        if (_wsDrawerCloseTimer) { clearTimeout(_wsDrawerCloseTimer); _wsDrawerCloseTimer = null; }
+        if (_wsDrawerRaf) { cancelAnimationFrame(_wsDrawerRaf); _wsDrawerRaf = 0; }
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !panel) {
+          drawer.classList.add('hidden');
+          drawer.classList.remove('ws-backdrop-pre', 'ws-backdrop-closing');
+          if (panel) panel.classList.remove('ws-panel-pre', 'ws-panel-closing');
+          syncBodyScrollLock();
+          return;
+        }
+        drawer.classList.remove('ws-backdrop-pre');
+        panel.classList.remove('ws-panel-pre');
+        drawer.classList.add('ws-backdrop-closing');
+        panel.classList.add('ws-panel-closing');
+        _wsDrawerCloseTimer = setTimeout(() => {
+          _wsDrawerCloseTimer = null;
+          drawer.classList.add('hidden');
+          drawer.classList.remove('ws-backdrop-closing');
+          panel.classList.remove('ws-panel-closing');
+          syncBodyScrollLock();
+        }, 190);
       }
 
       function saveDayDrawer() {
@@ -4780,7 +5067,7 @@ img, video { max-width: 100%; height: auto; }
                 }
                 renderBatchBar();
               } else {
-                openDayDrawer(ymd);
+                openDayDrawer(ymd, cell);
               }
               return;
             }
