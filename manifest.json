@@ -1,12 +1,12 @@
 {
   "name": "Days Glass · Personal ShiftCal",
   "short_name": "Days Glass",
-  "description": "暖羊皮纸与瑞士编辑风的Personal ShiftCal PWA，本地优先，支持 iCloud 备份与时光海报。",
+  "description": "暖羊皮纸与瑞士编辑风的 Personal ShiftCal PWA，本地优先，支持 iCloud 备份与时光海报。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F2EA",
-  "theme_color": "#F6F2EA",
+  "background_color": "#F5F2EC",
+  "theme_color": "#F5F2EC",
   "icons": [
     {
       "src": "./icons/IMG_7043.png",

@@ -61,9 +61,6 @@ img, video { max-width: 100%; height: auto; }
   --tw-ring-inset: ; --tw-ring-offset-width: 0px; --tw-ring-offset-color: #fff;
   --tw-ring-color: rgb(59 130 246 / 0.5); --tw-ring-offset-shadow: 0 0 #0000;
   --tw-ring-shadow: 0 0 #0000; --tw-shadow: 0 0 #0000;
-  --tw-backdrop-blur: ; --tw-backdrop-brightness: ; --tw-backdrop-contrast: ;
-  --tw-backdrop-grayscale: ; --tw-backdrop-hue-rotate: ; --tw-backdrop-invert: ;
-  --tw-backdrop-opacity: ; --tw-backdrop-saturate: ; --tw-backdrop-sepia: ;
 }
 .block { display: block; } .inline-block { display: inline-block; } .flex { display: flex; } .inline-flex { display: inline-flex; } .grid { display: grid; } .hidden { display: none; }
 .relative { position: relative; } .absolute { position: absolute; } .fixed { position: fixed; } .sticky { position: sticky; }
@@ -118,9 +115,8 @@ img, video { max-width: 100%; height: auto; }
 .ring-2 { --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color); box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
 .ring-inset { --tw-ring-inset: inset; } .ring-offset-2 { --tw-ring-offset-width: 2px; --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color); }
 .ring-black\/10 { --tw-ring-color: rgb(0 0 0 / 0.1); } .ring-black\/\[0\.05\] { --tw-ring-color: rgb(0 0 0 / 0.05); } .ring-\[\#C8552E\] { --tw-ring-color: #C8552E; }
-.backdrop-blur-sm { } .backdrop-blur-md { }
 .opacity-75 { opacity: 0.75; } .cursor-pointer { cursor: pointer; } .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; } .select-none { -webkit-user-select: none; user-select: none; } .accent-\[\#C8552E\] { accent-color: #C8552E; }
-.transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
 .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
 .transition-colors { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
 .transition-transform { transition-property: transform; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
@@ -1322,12 +1318,12 @@ img, video { max-width: 100%; height: auto; }
       align-items: center;
       justify-content: center;
       padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
-      background-color: #F6F2EA;
+      background-color: #F5F2EC;
       background-image: radial-gradient(circle at 50% 45%, rgba(200, 85, 46, 0.06) 0%, transparent 58%);
       transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dark .splash-overlay {
-      background-color: #13110F;
+      background-color: #000000;
       background-image: radial-gradient(circle at 50% 45%, rgba(224, 113, 72, 0.11) 0%, transparent 58%);
     }
     .splash-overlay.splash-exit { opacity: 0; transform: scale(1.035); pointer-events: none; }
@@ -1995,7 +1991,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v43'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v44'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -4004,10 +4000,6 @@ img, video { max-width: 100%; height: auto; }
         return { ymd, configured: true, shiftId: 'off', shift: shifts.off, source: 'default', isOverride: false, note: '', statutory };
       }
 
-      function resolveAutoEarlyKind(prevShiftId) {
-        return prevShiftId === 'night' ? 'night' : 'day';
-      }
-
       function addHoursToTime(hhmm, deltaHours) {
         if (!TIME_RE.test(hhmm || '')) return '';
         const [h, m] = hhmm.split(':').map(Number);
@@ -4753,9 +4745,40 @@ img, video { max-width: 100%; height: auto; }
             if (cell) {
               const ymd = cell.dataset.ymd;
               if (wsUi.batchMode) {
-                if (wsUi.batchSelected.has(ymd)) wsUi.batchSelected.delete(ymd);
+                const wasSelected = wsUi.batchSelected.has(ymd);
+                if (wasSelected) wsUi.batchSelected.delete(ymd);
                 else wsUi.batchSelected.add(ymd);
-                render();
+                const nowSelected = !wasSelected;
+                cell.classList.toggle('ws-batch-sel', nowSelected);
+                const existingChk = cell.querySelector('.ws-batch-check');
+                if (nowSelected) {
+                  if (!existingChk) {
+                    const oldMicroL = cell.querySelector('.ws-micro-l');
+                    if (oldMicroL) {
+                      oldMicroL.dataset.origHtml = oldMicroL.innerHTML;
+                      oldMicroL.className = 'ws-batch-check';
+                      oldMicroL.setAttribute('aria-hidden', 'true');
+                      oldMicroL.textContent = '✓';
+                    } else {
+                      const chk = document.createElement('span');
+                      chk.className = 'ws-batch-check';
+                      chk.setAttribute('aria-hidden', 'true');
+                      chk.textContent = '✓';
+                      cell.prepend(chk);
+                    }
+                  }
+                } else if (existingChk) {
+                  if (existingChk.dataset.origHtml !== undefined) {
+                    const restoreHtml = existingChk.dataset.origHtml;
+                    delete existingChk.dataset.origHtml;
+                    existingChk.className = 'ws-micro-l';
+                    existingChk.removeAttribute('aria-hidden');
+                    existingChk.innerHTML = restoreHtml;
+                  } else {
+                    existingChk.remove();
+                  }
+                }
+                renderBatchBar();
               } else {
                 openDayDrawer(ymd);
               }
@@ -5363,7 +5386,7 @@ img, video { max-width: 100%; height: auto; }
         expandedDay: null,
         draftItems: null,
         taxDraft: null,
-        pendingSave: null // { nextCfg, sourceLabel }
+        pendingSave: null // nextCfg 对象
       };
 
       function ensureState() {
@@ -5432,7 +5455,7 @@ img, video { max-width: 100%; height: auto; }
 
       // 金额解析：整数分，严禁浮点乘 100 失真
       function parseMoneyInput(str, allowEmpty = false) {
-        const t = String(str ?? '').trim();
+        const t = String(str ?? '').trim().replace(/,/g, '');
         if (t === '') return allowEmpty ? { ok: true, cents: null } : { ok: false, err: '请输入金额' };
         if (!MONEY_RE.test(t)) return { ok: false, err: '金额须为非负数，最多两位小数' };
         const [intPart, decPart = ''] = t.split('.');
@@ -5486,7 +5509,7 @@ img, video { max-width: 100%; height: auto; }
       }
 
       // 纯函数算薪引擎（整数分计算，月度一次性舍入）
-      function computeMonth(ym) {
+      function computeMonth(ym, ctx) {
         const { config: cfg, scope, effectiveFrom } = getConfigForMonth(ym);
         const [y, m] = ym.split('-').map(Number);
         const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -5505,9 +5528,9 @@ img, video { max-width: 100%; height: auto; }
         let ot3Hours = 0, ot3Days = 0;
         const dailyRows = [];
         const wsConfigured = WorkSchedule.isConfigured();
-        const compOffMap = (WorkSchedule.getCompOffMap ? WorkSchedule.getCompOffMap() : new Map());
-        const invalidCompOffs = (WorkSchedule.getInvalidCompOffs ? WorkSchedule.getInvalidCompOffs() : []);
-        const invalidCompOffMap = new Map(invalidCompOffs.map(x => [x.ymd, x]));
+        const compOffMap = (ctx && ctx.compOffMap) || (WorkSchedule.getCompOffMap ? WorkSchedule.getCompOffMap() : new Map());
+        const invalidCompOffs = (ctx && ctx.invalidCompOffs) || (WorkSchedule.getInvalidCompOffs ? WorkSchedule.getInvalidCompOffs() : []);
+        const invalidCompOffMap = (ctx && ctx.invalidCompOffMap) || new Map(invalidCompOffs.map(x => [x.ymd, x]));
         const fmtMd = ymdStr => `${Number(ymdStr.slice(5, 7))}月${Number(ymdStr.slice(8, 10))}日`;
 
         for (let d = 1; d <= daysInMonth; d++) {
@@ -5755,10 +5778,17 @@ img, video { max-width: 100%; height: auto; }
         let cumTaxableCents = activeBaseline ? activeBaseline.cumTaxableCents : 0;
         let cumTaxPaidCents = activeBaseline ? calculateAnnualTaxCents(cumTaxableCents).taxCents : 0;
         let lastResult = null;
+        const sharedCompOffMap = WorkSchedule.getCompOffMap ? WorkSchedule.getCompOffMap() : new Map();
+        const sharedInvalidCompOffs = targetRes.invalidCompOffs || (WorkSchedule.getInvalidCompOffs ? WorkSchedule.getInvalidCompOffs() : []);
+        const sharedCtx = {
+          compOffMap: sharedCompOffMap,
+          invalidCompOffs: sharedInvalidCompOffs,
+          invalidCompOffMap: new Map(sharedInvalidCompOffs.map(x => [x.ymd, x]))
+        };
 
         for (let m = startMonth; m <= targetMonth; m++) {
           const mYm = `${year}-${String(m).padStart(2, '0')}`;
-          const mRes = m === targetMonth ? targetRes : computeMonth(mYm);
+          const mRes = m === targetMonth ? targetRes : computeMonth(mYm, sharedCtx);
           const taxableDeltaCents = mRes.preTaxGrossCents - mRes.preTaxDeductionsCents - TAX_BASIC_MONTHLY_CENTS - specialAddCents;
           cumTaxableCents += taxableDeltaCents;
           const annualCalc = calculateAnnualTaxCents(cumTaxableCents);
@@ -5856,7 +5886,11 @@ img, video { max-width: 100%; height: auto; }
           </div>
 
           ${!res.wsConfigured ? `<div class="sal-preview">提示：当前班表尚未配置，出勤天数暂按 0 计。返回班表启用排班后会自动实时算薪。</div>` : ''}
-          ${res.invalidCompOffs.length > 0 ? `<div class="sal-warn-banner" role="alert">有${res.invalidCompOffs.length}个调休标记未生效，请检查关联日期</div>` : ''}
+          ${res.invalidCompOffs.length > 0 ? (() => {
+            const badDates = res.invalidCompOffs.slice(0, 2).map(x => x.ymd).join('、');
+            const badMore = res.invalidCompOffs.length > 2 ? ' 等' : '';
+            return `<div class="sal-warn-banner" role="alert">有${res.invalidCompOffs.length}个调休标记未生效（${escapeHtml(badDates)}${badMore}），请检查关联日期</div>`;
+          })() : ''}
 
           <div class="bento-hero r-hero sal-hero-card space-y-4">
             <div class="flex flex-col items-center gap-2">
@@ -6006,15 +6040,17 @@ img, video { max-width: 100%; height: auto; }
         } else if (salUi.sheet === 'allowances') {
           if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.allowances);
           titleEl.textContent = '津贴与绩效';
-          subEl.textContent = `${monthLabel(salUi.month)} · 可增删改名改额`;
+          subEl.textContent = `${monthLabel(salUi.month)} · 点「全勤」切换全勤规则`;
           const rowsHtml = salUi.draftItems.map((it, idx) => {
-            const zeroed = Boolean(it.isFullAttendance && res.fullAttDisqualified);
+            const isFull = Boolean(it.isFullAttendance);
+            const zeroed = Boolean(isFull && res.fullAttDisqualified);
             const amtVal = it._rawAmount !== undefined ? it._rawAmount : centsToInput(it.amountCents);
             return `
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <input type="text" data-sal-item-name="${idx}" value="${escapeHtml(it.name)}" maxlength="30" placeholder="名称" class="sal-name-input" />
+                <button type="button" data-sal-item-full="${idx}" aria-pressed="${isFull ? 'true' : 'false'}" class="sal-tax-pill ${isFull ? 'sal-on' : ''}">全勤</button>
                 ${zeroed ? '<span class="sal-badge sal-badge-zero shrink-0">归零</span>' : ''}
-                <input type="text" inputmode="decimal" data-sal-item-amt="${idx}" value="${escapeHtml(amtVal)}" placeholder="0" class="sal-num-input" style="width:94px" />
+                <input type="text" inputmode="decimal" data-sal-item-amt="${idx}" value="${escapeHtml(amtVal)}" placeholder="0" class="sal-num-input" style="width:84px" />
                 <button type="button" data-sal-item-del="${idx}" class="sal-del-btn" aria-label="删除此项">×</button>
               </div>`;
           }).join('');
@@ -6224,7 +6260,7 @@ img, video { max-width: 100%; height: auto; }
           const lvRate = (cfg.leaveBaseCents / cfg.paidDaysPerMonth / 100).toFixed(2);
           bodyEl.innerHTML = `
             <div id="sal-cfg-preview" class="sal-preview">
-              实时折算：日薪 ¥${dayRate} · 时薪 ¥${hrRate} · 请假单价 ¥${lvRate}/天
+              ${hide ? '实时折算：日薪 **** · 时薪 **** · 请假单价 ****/天' : `实时折算：日薪 ¥${dayRate} · 时薪 ¥${hrRate} · 请假单价 ¥${lvRate}/天`}
             </div>
             <div class="ws-group">
               <div class="ws-row">
@@ -6390,7 +6426,9 @@ img, video { max-width: 100%; height: auto; }
           el.textContent = '请输入有效的非负金额与正数工时';
           return;
         }
-        el.textContent = `实时折算：日薪 ¥${(b.cents / pd / 100).toFixed(2)} · 时薪 ¥${(b.cents / pd / sh / 100).toFixed(2)} · 请假单价 ¥${(lb.cents / pd / 100).toFixed(2)}/天`;
+        el.textContent = ensureState().hideAmounts
+          ? '实时折算：日薪 **** · 时薪 **** · 请假单价 ****/天'
+          : `实时折算：日薪 ¥${(b.cents / pd / 100).toFixed(2)} · 时薪 ¥${(b.cents / pd / sh / 100).toFixed(2)} · 请假单价 ¥${(lb.cents / pd / 100).toFixed(2)}/天`;
       }
 
       function syncTaxDraftFromDom() {
@@ -6637,6 +6675,30 @@ img, video { max-width: 100%; height: auto; }
             saveTaxSettingsFromDraft();
             return;
           }
+          const fullToggleBtn = e.target.closest('[data-sal-item-full]');
+          if (fullToggleBtn && salUi.draftItems) {
+            syncDraftItemsFromDom();
+            const amtEls = sheet.querySelectorAll('[data-sal-item-amt]');
+            amtEls.forEach(el => {
+              const i = Number(el.dataset.salItemAmt);
+              if (salUi.draftItems[i]) {
+                const p = parseMoneyInput(el.value, false);
+                if (p.ok) {
+                  salUi.draftItems[i].amountCents = p.cents;
+                  delete salUi.draftItems[i]._rawAmount;
+                } else {
+                  salUi.draftItems[i]._rawAmount = el.value;
+                }
+              }
+            });
+            const idx = Number(fullToggleBtn.dataset.salItemFull);
+            const item = salUi.draftItems[idx];
+            if (item) {
+              item.isFullAttendance = !item.isFullAttendance;
+              renderSheet();
+            }
+            return;
+          }
           const taxToggleBtn = e.target.closest('[data-sal-item-tax]');
           if (taxToggleBtn && salUi.draftItems) {
             syncDraftItemsFromDom();
@@ -6790,7 +6852,7 @@ img, video { max-width: 100%; height: auto; }
           } catch (e) { return 0; }
         },
         exportData() {
-          return state ? deepClone(state) : createDefaultState();
+          return state ? deepClone(state) : null;
         },
         replaceData(normalized) {
           state = normalized;
@@ -7075,15 +7137,27 @@ img, video { max-width: 100%; height: auto; }
       document.getElementById('export-snapshot-btn').addEventListener('click', () => {
         const snap = getEmergencySnapshot();
         if (!snap) { showToast('当前没有可导出的应急快照', 'err'); return; }
-        downloadBlob(new Blob([snap.data], { type: 'application/json' }), snap.fname);
-        showToast(`已下载${snap.label}，本地副本保留，可再次下载`);
-        setTimeout(() => {
-          openConfirm(`确认「${snap.fname}」已保存成功？点「确认」清除本地应急副本，点「取消」保留。`, () => {
-            try { localStorage.removeItem(snap.key); } catch (err) {}
-            renderSnapshotButton();
-            showToast('本地应急副本已清除');
-          });
-        }, 600);
+        let hasSalary = false;
+        try {
+          const parsed = JSON.parse(snap.data);
+          hasSalary = Boolean(parsed && parsed.salary !== null && parsed.salary !== undefined);
+        } catch (err) {}
+        const doDownload = () => {
+          downloadBlob(new Blob([snap.data], { type: 'application/json' }), snap.fname);
+          showToast(`已下载${snap.label}，本地副本保留，可再次下载`);
+          setTimeout(() => {
+            openConfirm(`确认「${snap.fname}」已保存成功？点「确认」清除本地应急副本，点「取消」保留。`, () => {
+              try { localStorage.removeItem(snap.key); } catch (err) {}
+              renderSnapshotButton();
+              showToast('本地应急副本已清除');
+            });
+          }, 600);
+        };
+        if (hasSalary) {
+          openConfirm('此应急快照包含明文工资数据，属敏感信息，请勿随意分享。确认下载吗？', doDownload);
+        } else {
+          doDownload();
+        }
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
@@ -7220,7 +7294,7 @@ img, video { max-width: 100%; height: auto; }
         const sysDark = darkMedia && darkMedia.matches;
         applyTheme(sysDark ? 'dark' : 'light', false);
         renderActive();
-        renderStorageMeter();
+        if (ui.tab !== 'settings') renderStorageMeter();
         showToast('已清除全部数据');
       }
 
