@@ -244,7 +244,7 @@ img, video { max-width: 100%; height: auto; }
     .r-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
     @media (min-width: 640px) { .r-sheet { border-radius: var(--r-sheet); } }
     @supports (corner-shape: squircle) {
-      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
+      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
     }
 
     /* v36 Apple 小组件卡片：浅色纯白浮于暖纸、深色 #1C1C1E 浮于纯黑、单层柔和阴影 */
@@ -763,23 +763,94 @@ img, video { max-width: 100%; height: auto; }
     .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
     .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
     .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
-    .ws-stat-card { padding: 18px; }
-    @media (min-width: 640px) { .ws-stat-card { padding: 24px; } }
-    .ws-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-    @media (min-width: 640px) { .ws-stat-grid { gap: 12px; } }
-    .ws-stat-tile {
+    .ws-stat-card { padding: 0; }
+    .ws-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      padding: 16px 2px 14px;
+    }
+    @media (min-width: 640px) { .ws-stat-grid { padding: 20px 8px 18px; } }
+    .ws-stat-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 4px;
       min-width: 0;
-      min-height: 68px;
-      padding: 7px 2px;
-      border-radius: 20px;
+      padding: 2px 1px;
+      text-align: center;
       overflow: hidden;
     }
-    @media (min-width: 640px) { .ws-stat-tile { min-height: 82px; gap: 4px; padding: 10px 6px; border-radius: 22px; } }
+    .ws-stat-col + .ws-stat-col {
+      border-left: 1px solid rgba(24, 22, 21, 0.06);
+    }
+    .dark .ws-stat-col + .ws-stat-col {
+      border-left-color: rgba(255, 255, 255, 0.08);
+    }
+    @media (min-width: 640px) { .ws-stat-col { gap: 5px; padding: 4px 6px; } }
+    .ws-stat-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.25;
+      height: 14px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .ws-stat-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .ws-dot-day { background-color: #7A4E0B; }
+    .dark .ws-dot-day { background-color: #F3CE85; }
+    .ws-dot-early { background-color: #1D4E6B; }
+    .dark .ws-dot-early { background-color: #A8D2EE; }
+    .ws-dot-night { background-color: #2C3E55; }
+    .dark .ws-dot-night { background-color: #96B8D4; }
+    .ws-dot-off { background-color: #2E523A; }
+    .dark .ws-dot-off { background-color: #A9D2B5; }
+    .ws-dot-holiday { background-color: #A83E1B; }
+    .dark .ws-dot-holiday { background-color: #F4A07F; }
+    .ws-stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .ws-num-day { color: #7A4E0B; }
+    .dark .ws-num-day { color: #F3CE85; }
+    .ws-num-early { color: #1D4E6B; }
+    .dark .ws-num-early { color: #A8D2EE; }
+    .ws-num-night { color: #2C3E55; }
+    .dark .ws-num-night { color: #96B8D4; }
+    .ws-num-off { color: #2E523A; }
+    .dark .ws-num-off { color: #A9D2B5; }
+    .ws-num-holiday { color: #A83E1B; }
+    .dark .ws-num-holiday { color: #F4A07F; }
+    .ws-stat-sub {
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1.25;
+      height: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .ws-seq-chip {
       display: inline-flex;
       align-items: center;
@@ -813,7 +884,40 @@ img, video { max-width: 100%; height: auto; }
     .ws-form-2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
     .ws-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
     .ws-nav-title { white-space: nowrap; font-weight: 700; letter-spacing: -0.025em; }
-    .ws-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; text-align: center; }
+    .ws-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      padding: 13px 2px 15px;
+      border-top: 1px solid rgba(24, 22, 21, 0.06);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .dark .ws-stats-row { border-top-color: rgba(255, 255, 255, 0.08); }
+    @media (min-width: 640px) { .ws-stats-row { padding: 15px 8px 18px; } }
+    .ws-meta-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 0 4px;
+    }
+    .ws-meta-label {
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.25;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .ws-meta-val {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
     .ws-act-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
     @media (max-width: 380px) { .ws-nav-title { font-size: 18px; } .ws-nav-row { gap: 5px; } }
     @media (max-width: 360px) {
@@ -827,8 +931,9 @@ img, video { max-width: 100%; height: auto; }
       .ws-cell .ws-pill.ws-pill-2ch { min-width: 26px; height: 16px; padding: 0 3px; font-size: 9.5px; }
       .ws-micro-l { top: 2px; left: 3px; font-size: 8px; }
       .ws-micro-r { top: 2px; right: 3px; font-size: 8px; }
-      .ws-stat-grid { gap: 5px; }
-      .ws-stat-tile { border-radius: 16px; min-height: 64px; padding: 6px 1px; }
+      .ws-stat-grid { padding: 14px 0 12px; }
+      .ws-stat-label { font-size: 10.5px; gap: 2.5px; }
+      .ws-stat-num { font-size: 25px; height: 28px; }
     }
     /* ===== Apple 原生风：连续曲率 R 角 + 分组列表 + 分段控件 ===== */
     .ws-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 14px; background: var(--bg-recessed); }
@@ -1849,7 +1954,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v37'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v38'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -4325,34 +4430,47 @@ img, video { max-width: 100%; height: auto; }
             <div id="ws-cal-grid" class="ws-cal-grid" data-rows="${totalRows}">${cells}</div>
           </div>
 
-          <div class="bento-card r-card ws-stat-card space-y-5">
-            <div class="ws-stat-grid text-center">
-              <div class="bento-inset ws-stat-tile">
-                <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">白班</p>
-                <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#7A4E0B] dark:text-[#F3CE85]">${st.counts.day}</p>
+          <div class="bento-card r-card ws-stat-card">
+            <div class="ws-stat-grid">
+              <div class="ws-stat-col">
+                <p class="ws-stat-label"><span class="ws-stat-dot ws-dot-day" aria-hidden="true"></span><span>白班</span></p>
+                <p class="ws-stat-num ws-num-day">${st.counts.day}</p>
+                <p class="ws-stat-sub" aria-hidden="true">&nbsp;</p>
               </div>
-              <div class="bento-inset ws-stat-tile">
-                <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">早班</p>
-                <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#1D4E6B] dark:text-[#A8D2EE]">${st.counts.early}</p>
-                ${st.counts.early > 0 ? `<p class="font-mono text-[9px] leading-tight text-[#78716C] dark:text-[#B5ACA2] tabular-nums whitespace-nowrap max-w-full truncate">白${st.counts.earlyDay}·夜${st.counts.earlyNight}</p>` : ''}
+              <div class="ws-stat-col">
+                <p class="ws-stat-label"><span class="ws-stat-dot ws-dot-early" aria-hidden="true"></span><span>早班</span></p>
+                <p class="ws-stat-num ws-num-early">${st.counts.early}</p>
+                <p class="ws-stat-sub">${st.counts.early > 0 ? `白${st.counts.earlyDay}·夜${st.counts.earlyNight}` : '&nbsp;'}</p>
               </div>
-              <div class="bento-inset ws-stat-tile">
-                <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">夜班</p>
-                <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#2C3E55] dark:text-[#96B8D4]">${st.counts.night}</p>
+              <div class="ws-stat-col">
+                <p class="ws-stat-label"><span class="ws-stat-dot ws-dot-night" aria-hidden="true"></span><span>夜班</span></p>
+                <p class="ws-stat-num ws-num-night">${st.counts.night}</p>
+                <p class="ws-stat-sub" aria-hidden="true">&nbsp;</p>
               </div>
-              <div class="bento-inset ws-stat-tile">
-                <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">休息</p>
-                <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#2E523A] dark:text-[#A9D2B5]">${st.counts.off}</p>
+              <div class="ws-stat-col">
+                <p class="ws-stat-label"><span class="ws-stat-dot ws-dot-off" aria-hidden="true"></span><span>休息</span></p>
+                <p class="ws-stat-num ws-num-off">${st.counts.off}</p>
+                <p class="ws-stat-sub" aria-hidden="true">&nbsp;</p>
               </div>
-              <div class="bento-inset ws-stat-tile">
-                <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">自定假</p>
-                <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#A83E1B] dark:text-[#F4A07F]">${st.counts.holiday}</p>
+              <div class="ws-stat-col">
+                <p class="ws-stat-label"><span class="ws-stat-dot ws-dot-holiday" aria-hidden="true"></span><span>自定假</span></p>
+                <p class="ws-stat-num ws-num-holiday">${st.counts.holiday}</p>
+                <p class="ws-stat-sub" aria-hidden="true">&nbsp;</p>
               </div>
             </div>
-            <div class="ws-stats-row pt-3 border-t border-black/[0.06] dark:border-white/[0.08] text-xs text-[#6B635B] dark:text-[#B5ACA2] font-mono tabular-nums">
-              <span>距下次休息<br /><strong class="text-[16px] text-[#1C1917] dark:text-[#F5F0E8]">${st.nextRest === null ? '92天+' : `${st.nextRest}天`}</strong></span>
-              <span>距下次夜班<br /><strong class="text-[16px] text-[#1C1917] dark:text-[#F5F0E8]">${st.nextNight === null ? '92天+' : `${st.nextNight}天`}</strong></span>
-              <span>当前连班<br /><strong class="text-[16px] text-[#1C1917] dark:text-[#F5F0E8]">${st.streak}天</strong></span>
+            <div class="ws-stats-row">
+              <div class="ws-meta-item">
+                <span class="ws-meta-label">距下次休息</span>
+                <strong class="ws-meta-val">${st.nextRest === null ? '92天+' : `${st.nextRest}天`}</strong>
+              </div>
+              <div class="ws-meta-item">
+                <span class="ws-meta-label">距下次夜班</span>
+                <strong class="ws-meta-val">${st.nextNight === null ? '92天+' : `${st.nextNight}天`}</strong>
+              </div>
+              <div class="ws-meta-item">
+                <span class="ws-meta-label">当前连班</span>
+                <strong class="ws-meta-val">${st.streak}天</strong>
+              </div>
             </div>
           </div>
 
