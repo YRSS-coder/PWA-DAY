@@ -438,10 +438,10 @@ img, video { max-width: 100%; height: auto; }
       border: 1px solid rgba(246, 240, 232, 0.12);
       box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.78);
     }
-    .dock-pill-4 {
+    .dock-pill-5 {
       position: absolute;
       top: 5px; bottom: 5px; left: 5px;
-      width: calc((100% - 10px) / 4);
+      width: calc((100% - 10px) / 5);
       border-radius: 9999px;
       background-color: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -449,6 +449,129 @@ img, video { max-width: 100%; height: auto; }
       pointer-events: none;
       z-index: 0;
     }
+
+    /* ==================== 班表（Work Schedule）原生样式 ==================== */
+    :root {
+      --ws-day-bg: #F7E8C8;
+      --ws-day-fg: #7A4E0B;
+      --ws-day-bd: rgba(184, 129, 42, 0.32);
+      --ws-night-bg: #2C3E55;
+      --ws-night-fg: #F6F2EA;
+      --ws-night-bd: #2C3E55;
+      --ws-off-bg: #E1EFE5;
+      --ws-off-fg: #2E523A;
+      --ws-off-bd: rgba(77, 115, 88, 0.28);
+      --ws-hol-bg: rgba(200, 85, 46, 0.08);
+      --ws-hol-fg: #A83E1B;
+      --ws-hol-bd: #C8552E;
+      --ws-stat-rest: #B8421E;
+      --ws-stat-work: #3F566B;
+      --ws-cell-bg: rgba(239, 234, 224, 0.48);
+    }
+    .dark {
+      --ws-day-bg: rgba(226, 176, 94, 0.20);
+      --ws-day-fg: #F3CE85;
+      --ws-day-bd: rgba(226, 176, 94, 0.36);
+      --ws-night-bg: #3A516E;
+      --ws-night-fg: #F5F0E8;
+      --ws-night-bd: rgba(150, 184, 212, 0.36);
+      --ws-off-bg: rgba(134, 179, 148, 0.18);
+      --ws-off-fg: #A9D2B5;
+      --ws-off-bd: rgba(134, 179, 148, 0.32);
+      --ws-hol-bg: rgba(224, 113, 72, 0.14);
+      --ws-hol-fg: #F4A07F;
+      --ws-hol-bd: #E07148;
+      --ws-stat-rest: #F0916D;
+      --ws-stat-work: #96B8D4;
+      --ws-cell-bg: rgba(255, 255, 255, 0.03);
+    }
+    .ws-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 62px;
+      padding: 4px 3px 5px;
+      border-radius: var(--r-tile);
+      background-color: var(--ws-cell-bg);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: transform 0.065s ease-out, border-color 0.12s ease;
+    }
+    @media (min-width: 640px) { .ws-cell { min-height: 76px; padding: 6px 5px 6px; } }
+    .ws-cell:active { transform: scale(0.96); }
+    .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); }
+    .ws-cell-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 12px;
+      line-height: 1;
+      padding: 0 1px;
+    }
+    .ws-micro-l { display: inline-flex; align-items: center; gap: 2px; font-size: 9px; font-weight: 700; color: var(--ws-stat-work); }
+    .ws-ovr-dot { width: 4px; height: 4px; border-radius: 9999px; background-color: var(--accent-terra); display: inline-block; }
+    .ws-micro-r { font-size: 9px; font-weight: 700; letter-spacing: 0; }
+    .ws-micro-rest { color: var(--ws-stat-rest); }
+    .ws-micro-work { color: var(--ws-stat-work); }
+    .ws-day-num {
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      color: var(--ink-primary);
+    }
+    .ws-day-num.ws-today { border: 1.5px solid var(--accent-terra); color: var(--accent-terra); }
+    .ws-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid transparent;
+    }
+    .ws-pill-day { background: var(--ws-day-bg); color: var(--ws-day-fg); border-color: var(--ws-day-bd); }
+    .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
+    .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
+    .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
+    .ws-legend-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-secondary); }
+    .ws-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .ws-seq-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ws-act-btn {
+      padding: 9px 6px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-recessed);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: transform 0.065s ease-out;
+    }
+    .ws-act-btn:active { transform: scale(0.96); }
+    .ws-act-btn.ws-active { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); background: var(--accent-terra-soft); color: var(--accent-terra); }
 
     .app-icon-img {
       width: 100%;
@@ -597,6 +720,7 @@ img, video { max-width: 100%; height: auto; }
       <!-- 桌面端极简分段导航 -->
       <nav class="hidden md:flex items-center gap-1 editorial-segment p-1 rounded-full">
         <button data-tab="cards" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">卡片墙</button>
+        <button data-tab="schedule" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">班表</button>
         <button data-tab="calendar" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">月历</button>
         <button data-tab="timeline" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">时间轴</button>
         <button data-tab="settings" class="tab-btn px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer">设置</button>
@@ -667,7 +791,12 @@ img, video { max-width: 100%; height: auto; }
       </div>
     </section>
 
-    <!-- ==================== TAB 2: 月历 ==================== -->
+    <!-- ==================== TAB 2: 班表（上班日程） ==================== -->
+    <section id="tab-schedule" class="tab-panel hidden space-y-5">
+      <div id="ws-root" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 月历 ==================== -->
     <section id="tab-calendar" class="tab-panel hidden space-y-5">
       <div class="bento-card r-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -805,8 +934,8 @@ img, video { max-width: 100%; height: auto; }
 
   <!-- 移动端底部深焙哑光悬浮胶囊 Dock -->
   <nav class="md:hidden fixed mobile-dock-safe inset-x-4 max-w-sm mx-auto z-30 espresso-dock rounded-full p-[5px]">
-    <div class="relative grid grid-cols-4 items-center">
-      <div id="mobile-nav-lens" class="dock-pill-4"></div>
+    <div class="relative grid grid-cols-5 items-center">
+      <div id="mobile-nav-lens" class="dock-pill-5"></div>
 
       <button data-tab="cards" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
         <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
@@ -815,7 +944,17 @@ img, video { max-width: 100%; height: auto; }
           <rect x="3.5" y="13.3" width="7.2" height="6.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
           <rect x="13.3" y="13.3" width="7.2" height="6.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
         </svg>
-        <span class="leading-none">卡片墙</span>
+        <span class="leading-none">卡片</span>
+      </button>
+
+      <button data-tab="schedule" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M3.5 9.5h17M9.2 9.5v10M14.8 9.5v10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          <circle cx="6.4" cy="14.5" r="1" fill="currentColor"/>
+          <circle cx="12" cy="14.5" r="1" fill="currentColor"/>
+        </svg>
+        <span class="leading-none">班表</span>
       </button>
 
       <button data-tab="calendar" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
@@ -833,7 +972,7 @@ img, video { max-width: 100%; height: auto; }
           <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.75"/>
           <path d="M12 7.5V12l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="leading-none">时间轴</span>
+        <span class="leading-none">时间</span>
       </button>
 
       <button data-tab="settings" class="tab-btn-mobile relative z-10 py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all active:scale-95 cursor-pointer">
@@ -953,6 +1092,23 @@ img, video { max-width: 100%; height: auto; }
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== 班表：单日详情与调整抽屉 ==================== -->
+  <div id="ws-day-drawer" role="dialog" aria-modal="true" aria-label="单日班次详情" class="hidden fixed inset-0 z-50 bg-[#13110F]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter editorial-modal r-sheet w-full max-w-md overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-[#968D83]/35"></span>
+      </div>
+      <div class="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 id="ws-drawer-title" class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">单日班次</h3>
+          <p id="ws-drawer-sub" class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5"></p>
+        </div>
+        <button id="ws-drawer-close" type="button" aria-label="关闭单日面板" class="btn-paper w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+      <div id="ws-drawer-body" class="px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-5 space-y-3.5 max-h-[80vh] overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1537,7 +1693,7 @@ img, video { max-width: 100%; height: auto; }
     }
 
     function syncBodyScrollLock() {
-      const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal'];
+      const modalIds = ['event-modal', 'drilldown-drawer', 'poster-modal', 'confirm-modal', 'ws-day-drawer'];
       const anyOpen = modalIds.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -2197,12 +2353,15 @@ img, video { max-width: 100%; height: auto; }
       } catch (e) {
         bytes = JSON.stringify(events).length;
       }
-      const kb = (bytes / 1024).toFixed(2);
+      const wsBytes = (typeof WorkSchedule !== 'undefined' && WorkSchedule.getRawBytes) ? WorkSchedule.getRawBytes() : 0;
+      const totalBytes = bytes + wsBytes;
+      const kb = (totalBytes / 1024).toFixed(2);
       const maxBytes = 5 * 1024 * 1024;
-      const pct = Math.min(100, Math.max(2, (bytes / maxBytes) * 100));
+      const pct = Math.min(100, Math.max(2, (totalBytes / maxBytes) * 100));
       textEl.textContent = `${kb} KB / 5 MB`;
       barEl.style.width = `${pct.toFixed(2)}%`;
-      countEl.textContent = `已保存 ${events.length} 条私有纪念日 · 存储键 ${STORAGE_KEY}`;
+      const wsLabel = wsBytes > 0 ? ` · 含班表 ${(wsBytes / 1024).toFixed(2)} KB` : '';
+      countEl.textContent = `已保存 ${events.length} 条私有纪念日${wsLabel}`;
       if (tsEl) {
         let lastTs = '';
         try { lastTs = localStorage.getItem(BACKUP_TS_KEY) || ''; } catch (e) {}
@@ -2230,7 +2389,8 @@ img, video { max-width: 100%; height: auto; }
     }
 
     function buildBackupPayload() {
-      return JSON.stringify({ app: 'Days Glass', version: 1, exportedAt: new Date().toISOString(), events }, null, 2);
+      const workSchedule = (typeof WorkSchedule !== 'undefined' && WorkSchedule.exportData) ? WorkSchedule.exportData() : null;
+      return JSON.stringify({ app: 'Days Glass', version: 2, exportedAt: new Date().toISOString(), events, workSchedule }, null, 2);
     }
 
     function downloadBlob(blob, filename) {
@@ -2318,7 +2478,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v12');
+          const cache = await caches.open('days-glass-pwa-v13');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2442,6 +2602,7 @@ img, video { max-width: 100%; height: auto; }
 
     function renderActive() {
       if (ui.tab === 'cards') renderCards();
+      else if (ui.tab === 'schedule') WorkSchedule.render();
       else if (ui.tab === 'calendar') renderCalendar();
       else if (ui.tab === 'timeline') renderTimeline();
       else if (ui.tab === 'settings') renderStorageMeter();
@@ -2484,6 +2645,849 @@ img, video { max-width: 100%; height: auto; }
       splashTimer = setTimeout(dismissSplash, ms);
     }
 
+    // ==================== 班表（WorkSchedule）隔离引擎与界面 ====================
+    const WorkSchedule = (function () {
+      const KEY = 'days_glass_v1_schedule';
+      const CORRUPT_KEY = 'days_glass_v1_schedule_corrupt';
+      const VALID_SHIFTS = new Set(['day', 'night', 'off', 'holiday']);
+      const VALID_ROT_SHIFTS = new Set(['day', 'night', 'off']);
+      const TIME_RE = /^\d{2}:\d{2}$/;
+      const MONTH_RE = /^\d{4}-\d{2}$/;
+
+      function defaultShifts() {
+        return {
+          day: { name: '白班', short: '白', start: '08:30', end: '20:30', kind: 'work' },
+          night: { name: '夜班', short: '夜', start: '20:30', end: '08:30', kind: 'work', crossMidnight: true },
+          off: { name: '休息', short: '休', kind: 'rest' },
+          holiday: { name: '自定义假', short: '假', kind: 'leave' }
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          schemaVersion: 1,
+          updatedAt: new Date().toISOString(),
+          settings: { showBanner: false },
+          shifts: defaultShifts(),
+          rotations: [],
+          overrides: {},
+          customHolidays: {}
+        };
+      }
+
+      function isValidMonth(s) {
+        if (typeof s !== 'string' || !MONTH_RE.test(s)) return false;
+        const m = Number(s.slice(5, 7));
+        return m >= 1 && m <= 12;
+      }
+
+      function validateAndNormalize(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        if (raw.schemaVersion !== 1) return null;
+        if (!Array.isArray(raw.rotations)) return null;
+
+        const baseShifts = defaultShifts();
+        if (raw.shifts && typeof raw.shifts === 'object') {
+          ['day', 'night', 'off', 'holiday'].forEach(k => {
+            const s = raw.shifts[k];
+            if (s && typeof s === 'object') {
+              if (typeof s.start === 'string' && TIME_RE.test(s.start)) baseShifts[k].start = s.start;
+              if (typeof s.end === 'string' && TIME_RE.test(s.end)) baseShifts[k].end = s.end;
+            }
+          });
+        }
+
+        const rotations = [];
+        for (let i = 0; i < raw.rotations.length; i++) {
+          const r = raw.rotations[i];
+          if (!r || typeof r !== 'object') continue;
+          if (!isValidYmd(r.effectiveFrom)) continue;
+          const mode = r.mode === 'daily' ? 'daily' : 'monthly';
+          const policy = r.statutoryPolicy === 'override' ? 'override' : 'ignore';
+          if (mode === 'monthly') {
+            if (!isValidMonth(r.anchorMonth)) continue;
+            const anchorShift = r.anchorShift === 'day' ? 'day' : 'night';
+            rotations.push({
+              id: typeof r.id === 'string' && SAFE_ID_RE.test(r.id) ? r.id : `rot_${uid()}`,
+              effectiveFrom: r.effectiveFrom,
+              mode: 'monthly',
+              anchorMonth: r.anchorMonth,
+              anchorShift,
+              anchorDate: isValidYmd(r.anchorDate) ? r.anchorDate : `${r.anchorMonth}-01`,
+              sequence: [],
+              statutoryPolicy: policy
+            });
+          } else {
+            if (!isValidYmd(r.anchorDate) || !Array.isArray(r.sequence)) continue;
+            const seq = r.sequence.filter(x => VALID_ROT_SHIFTS.has(x)).slice(0, 64);
+            if (!seq.length) continue;
+            rotations.push({
+              id: typeof r.id === 'string' && SAFE_ID_RE.test(r.id) ? r.id : `rot_${uid()}`,
+              effectiveFrom: r.effectiveFrom,
+              mode: 'daily',
+              anchorMonth: isValidMonth(r.anchorMonth) ? r.anchorMonth : r.anchorDate.slice(0, 7),
+              anchorShift: r.anchorShift === 'day' ? 'day' : 'night',
+              anchorDate: r.anchorDate,
+              sequence: seq,
+              statutoryPolicy: policy
+            });
+          }
+        }
+        rotations.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+
+        const overrides = {};
+        if (raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides)) {
+          Object.keys(raw.overrides).forEach(ymd => {
+            if (!isValidYmd(ymd)) return;
+            const v = raw.overrides[ymd];
+            if (!v || typeof v !== 'object' || !VALID_SHIFTS.has(v.shiftId)) return;
+            overrides[ymd] = { shiftId: v.shiftId, note: String(v.note ?? '').trim().slice(0, 60) };
+          });
+        }
+
+        const customHolidays = {};
+        if (raw.customHolidays && typeof raw.customHolidays === 'object' && !Array.isArray(raw.customHolidays)) {
+          Object.keys(raw.customHolidays).forEach(ymd => {
+            if (!isValidYmd(ymd)) return;
+            const v = raw.customHolidays[ymd];
+            if (!v || typeof v !== 'object') return;
+            customHolidays[ymd] = { label: String(v.label ?? '').trim().slice(0, 40) };
+          });
+        }
+
+        return {
+          schemaVersion: 1,
+          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
+          settings: { showBanner: false },
+          shifts: baseShifts,
+          rotations,
+          overrides,
+          customHolidays
+        };
+      }
+
+      let state = null;
+      const wsUi = {
+        month: todayYmd().slice(0, 7),
+        selectedDay: todayYmd(),
+        settingsOpen: false,
+        draft: null,
+        drawerAction: null,
+        drawerDays: 1,
+        drawerNote: ''
+      };
+
+      let _statMap = null;
+      let _detailedYears = null;
+      function ensureStatutoryIndex() {
+        if (_statMap) return;
+        _statMap = new Map();
+        _detailedYears = new Set();
+        STATUTORY_REST_RANGES.forEach(r => _detailedYears.add(r.start.slice(0, 4)));
+        STATUTORY_WORKDAYS.forEach(w => _detailedYears.add(w.date.slice(0, 4)));
+        BUILTIN_HOLIDAYS.forEach(h => {
+          if (h.holidayTag !== '休' && h.holidayTag !== '班') return;
+          const prev = _statMap.get(h.date);
+          if (prev && prev.tag === '休' && h.holidayTag === '班') return;
+          _statMap.set(h.date, {
+            tag: h.holidayTag,
+            title: h.title,
+            note: h.note || '',
+            detailed: _detailedYears.has(h.date.slice(0, 4))
+          });
+        });
+      }
+
+      function getStatutory(ymd) {
+        ensureStatutoryIndex();
+        return _statMap.get(ymd) || null;
+      }
+
+      function isConfigured() {
+        return Boolean(state && Array.isArray(state.rotations) && state.rotations.length > 0);
+      }
+
+      function getEffectiveRotation(ymd) {
+        if (!isConfigured()) return null;
+        let hit = null;
+        for (let i = 0; i < state.rotations.length; i++) {
+          if (state.rotations[i].effectiveFrom <= ymd) hit = state.rotations[i];
+          else break;
+        }
+        return hit;
+      }
+
+      function resolveBase(ymd) {
+        const statutory = getStatutory(ymd);
+        if (!isConfigured()) {
+          return { ymd, configured: false, shiftId: 'off', shift: defaultShifts().off, source: 'unconfigured', isOverride: false, note: '', statutory };
+        }
+        const shifts = state.shifts || defaultShifts();
+        // L1: overrides
+        const ovr = state.overrides[ymd];
+        if (ovr && VALID_SHIFTS.has(ovr.shiftId)) {
+          return { ymd, configured: true, shiftId: ovr.shiftId, shift: shifts[ovr.shiftId], source: 'override', isOverride: true, note: ovr.note || '', statutory };
+        }
+        // L2: customHolidays
+        const ch = state.customHolidays[ymd];
+        if (ch) {
+          return { ymd, configured: true, shiftId: 'holiday', shift: shifts.holiday, source: 'customHoliday', isOverride: true, note: ch.label || '', statutory };
+        }
+        const rot = getEffectiveRotation(ymd);
+        // L3: statutory library
+        if (statutory && rot && rot.statutoryPolicy === 'override' && statutory.detailed) {
+          const sId = statutory.tag === '休' ? 'off' : 'day';
+          return { ymd, configured: true, shiftId: sId, shift: shifts[sId], source: 'statutory', isOverride: false, note: statutory.title || '', statutory };
+        }
+        // L4: rotation
+        if (rot) {
+          let sId = 'off';
+          if (rot.mode === 'monthly') {
+            const [ay, am] = rot.anchorMonth.split('-').map(Number);
+            const [y, m] = ymd.split('-').map(Number);
+            const diff = (y - ay) * 12 + (m - am);
+            const even = ((diff % 2) + 2) % 2 === 0;
+            sId = even ? rot.anchorShift : (rot.anchorShift === 'day' ? 'night' : 'day');
+          } else if (rot.sequence.length > 0) {
+            const diff = diffDays(rot.anchorDate, ymd);
+            const len = rot.sequence.length;
+            const idx = ((diff % len) + len) % len;
+            sId = rot.sequence[idx] || 'off';
+          }
+          return { ymd, configured: true, shiftId: sId, shift: shifts[sId], source: 'rotation', isOverride: false, note: '', statutory };
+        }
+        // L5: off
+        return { ymd, configured: true, shiftId: 'off', shift: shifts.off, source: 'default', isOverride: false, note: '', statutory };
+      }
+
+      function resolveDay(ymd) {
+        const cur = resolveBase(ymd);
+        if (!cur.configured) return { ...cur, prevNight: false };
+        const prev = resolveBase(addDaysYmd(ymd, -1));
+        return { ...cur, prevNight: Boolean(prev.shift && prev.shift.crossMidnight) };
+      }
+
+      function load() {
+        let raw = null;
+        try { raw = localStorage.getItem(KEY); } catch (e) { state = null; return; }
+        if (raw === null) { state = null; return; }
+        try {
+          const parsed = JSON.parse(raw);
+          const clean = validateAndNormalize(parsed);
+          if (!clean) throw new Error('invalid schedule schema');
+          state = clean;
+        } catch (e) {
+          try { localStorage.setItem(CORRUPT_KEY, raw); } catch (err) {}
+          state = null;
+          setTimeout(() => showToast('班表数据格式异常，已保留损坏副本并降级未配置', 'err'), 450);
+        }
+      }
+
+      function save() {
+        if (!state) return;
+        state.updatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('班表保存失败：本地存储空间不足或受限', 'err');
+        }
+        if (ui.tab === 'settings') renderStorageMeter();
+      }
+
+      function clear() {
+        state = null;
+        wsUi.draft = null;
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        if (ui.tab === 'settings') renderStorageMeter();
+      }
+
+      function initDraft() {
+        const today = todayYmd();
+        const curRot = isConfigured() ? state.rotations[state.rotations.length - 1] : null;
+        const shifts = (state && state.shifts) || defaultShifts();
+        wsUi.draft = curRot ? {
+          mode: curRot.mode,
+          anchorMonth: curRot.anchorMonth,
+          anchorShift: curRot.anchorShift,
+          anchorDate: curRot.anchorDate,
+          sequence: [...curRot.sequence],
+          statutoryPolicy: curRot.statutoryPolicy,
+          dayStart: shifts.day.start,
+          dayEnd: shifts.day.end,
+          nightStart: shifts.night.start,
+          nightEnd: shifts.night.end,
+          applyMode: 'fromToday'
+        } : {
+          mode: 'monthly',
+          anchorMonth: today.slice(0, 7),
+          anchorShift: 'night',
+          anchorDate: today,
+          sequence: ['day', 'night', 'off'],
+          statutoryPolicy: 'ignore',
+          dayStart: '08:30',
+          dayEnd: '20:30',
+          nightStart: '20:30',
+          nightEnd: '08:30',
+          applyMode: 'fromToday'
+        };
+      }
+
+      function shiftTimeText(shift) {
+        if (!shift) return '';
+        if (shift.kind === 'rest') return '休息日';
+        if (shift.kind === 'leave') return '自定义假期';
+        return `${shift.start || '08:30'}–${shift.crossMidnight ? '次日 ' : ''}${shift.end || '20:30'}`;
+      }
+
+      function buildSettingsFormHtml(isSetup) {
+        if (!wsUi.draft) initDraft();
+        const d = wsUi.draft;
+        const seqChips = d.sequence.length
+          ? d.sequence.map((s, i) => {
+              const cls = s === 'day' ? 'ws-pill-day' : s === 'night' ? 'ws-pill-night' : 'ws-pill-off';
+              const label = s === 'day' ? '白' : s === 'night' ? '夜' : '休';
+              return `<span class="ws-seq-chip ${cls} border" title="点击移除" data-ws-seq-rm="${i}">${label} ×</span>`;
+            }).join('')
+          : '<span class="text-[11px] text-[#968D83]">暂未添加，请点击下方按钮追加</span>';
+
+        return `
+          <div class="space-y-3.5 text-xs">
+            <div class="editorial-segment grid grid-cols-2 gap-1 p-1 rounded-full">
+              <button type="button" data-ws-mode="monthly" class="py-1.5 rounded-full font-semibold cursor-pointer ${d.mode === 'monthly' ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F]' : 'text-[#78716C] dark:text-[#B5ACA2]'}">按月轮换</button>
+              <button type="button" data-ws-mode="daily" class="py-1.5 rounded-full font-semibold cursor-pointer ${d.mode === 'daily' ? 'bg-[#1C1917] text-[#F6F2EA] dark:bg-[#F5F0E8] dark:text-[#13110F]' : 'text-[#78716C] dark:text-[#B5ACA2]'}">按天周期</button>
+            </div>
+
+            ${d.mode === 'monthly' ? `
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="space-y-1">
+                  <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">锚点月份</span>
+                  <input id="ws-anchor-month" type="month" value="${escapeHtml(d.anchorMonth)}" class="editorial-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+                </label>
+                <label class="space-y-1">
+                  <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">该月班次</span>
+                  <select id="ws-anchor-shift" class="editorial-input w-full px-3 py-2 rounded-xl text-xs font-medium">
+                    <option value="night" ${d.anchorShift === 'night' ? 'selected' : ''}>夜班</option>
+                    <option value="day" ${d.anchorShift === 'day' ? 'selected' : ''}>白班</option>
+                  </select>
+                </label>
+              </div>
+              <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2]">按月奇偶自动交替（如本月夜班 → 下月白班 → 再下月夜班）。</p>
+            ` : `
+              <div class="space-y-2.5">
+                <label class="space-y-1 block">
+                  <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">锚点日期（周期第 1 天）</span>
+                  <input id="ws-anchor-date" type="date" value="${escapeHtml(d.anchorDate)}" class="editorial-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+                </label>
+                <div class="space-y-1.5">
+                  <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">周期序列（按顺序循环）</span>
+                  <div class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-[#EFEAE0]/60 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] min-h-[38px]">${seqChips}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" data-ws-seq-add="day" class="ws-pill ws-pill-day cursor-pointer px-3 h-7">+ 白</button>
+                    <button type="button" data-ws-seq-add="night" class="ws-pill ws-pill-night cursor-pointer px-3 h-7">+ 夜</button>
+                    <button type="button" data-ws-seq-add="off" class="ws-pill ws-pill-off cursor-pointer px-3 h-7">+ 休</button>
+                    <button type="button" data-ws-seq-clear="1" class="btn-paper px-2.5 h-7 rounded-full text-[11px] cursor-pointer ml-auto">清空</button>
+                  </div>
+                </div>
+              </div>
+            `}
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="space-y-1">
+                <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">白班时段</span>
+                <div class="flex items-center gap-1">
+                  <input id="ws-day-start" type="time" value="${escapeHtml(d.dayStart)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                  <span>-</span>
+                  <input id="ws-day-end" type="time" value="${escapeHtml(d.dayEnd)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                </div>
+              </label>
+              <label class="space-y-1">
+                <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">夜班时段（跨零点）</span>
+                <div class="flex items-center gap-1">
+                  <input id="ws-night-start" type="time" value="${escapeHtml(d.nightStart)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                  <span>-</span>
+                  <input id="ws-night-end" type="time" value="${escapeHtml(d.nightEnd)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                </div>
+              </label>
+            </div>
+
+            <div class="bento-inset r-inset p-3 space-y-1.5">
+              <span class="block text-[11px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">法定节假日策略</span>
+              <div class="flex items-center gap-3 flex-wrap">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="ws-stat-policy" value="ignore" ${d.statutoryPolicy !== 'override' ? 'checked' : ''} class="accent-[#C8552E]" />
+                  <span>照常按班表（仅角标）</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="ws-stat-policy" value="override" ${d.statutoryPolicy === 'override' ? 'checked' : ''} class="accent-[#C8552E]" />
+                  <span>法定休→休息 / 班→白班</span>
+                </label>
+              </div>
+              <p class="text-[10px] text-[#78716C] dark:text-[#B5ACA2]">法定覆盖仅对已有逐日安排的年份（2026–2027）生效，2028 年自动降级。</p>
+            </div>
+
+            ${!isSetup ? `
+              <div class="flex items-center gap-3 flex-wrap pt-0.5">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="ws-apply-mode" value="fromToday" ${d.applyMode !== 'inPlace' ? 'checked' : ''} class="accent-[#C8552E]" />
+                  <span>从今天起生效（保留历史）</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="ws-apply-mode" value="inPlace" ${d.applyMode === 'inPlace' ? 'checked' : ''} class="accent-[#C8552E]" />
+                  <span>修正当前规则（原地改）</span>
+                </label>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              ${!isSetup ? '<button type="button" id="ws-reset-btn" class="btn-danger px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer">重置班表</button>' : '<span></span>'}
+              <button type="button" id="ws-save-settings-btn" class="btn-primary px-5 py-2 rounded-full text-xs font-semibold cursor-pointer">${isSetup ? '保存并启用班表' : '保存排班规则'}</button>
+            </div>
+          </div>`;
+      }
+
+      function syncDraftFromInputs() {
+        if (!wsUi.draft) return;
+        const am = document.getElementById('ws-anchor-month');
+        const ash = document.getElementById('ws-anchor-shift');
+        const ad = document.getElementById('ws-anchor-date');
+        const ds = document.getElementById('ws-day-start');
+        const de = document.getElementById('ws-day-end');
+        const ns = document.getElementById('ws-night-start');
+        const ne = document.getElementById('ws-night-end');
+        const sp = document.querySelector('input[name="ws-stat-policy"]:checked');
+        const ap = document.querySelector('input[name="ws-apply-mode"]:checked');
+        if (am && isValidMonth(am.value)) wsUi.draft.anchorMonth = am.value;
+        if (ash) wsUi.draft.anchorShift = ash.value === 'day' ? 'day' : 'night';
+        if (ad && isValidYmd(ad.value)) wsUi.draft.anchorDate = ad.value;
+        if (ds && TIME_RE.test(ds.value)) wsUi.draft.dayStart = ds.value;
+        if (de && TIME_RE.test(de.value)) wsUi.draft.dayEnd = de.value;
+        if (ns && TIME_RE.test(ns.value)) wsUi.draft.nightStart = ns.value;
+        if (ne && TIME_RE.test(ne.value)) wsUi.draft.nightEnd = ne.value;
+        if (sp) wsUi.draft.statutoryPolicy = sp.value === 'override' ? 'override' : 'ignore';
+        if (ap) wsUi.draft.applyMode = ap.value === 'inPlace' ? 'inPlace' : 'fromToday';
+      }
+
+      function commitSettings() {
+        syncDraftFromInputs();
+        const d = wsUi.draft;
+        if (d.mode === 'daily' && (!d.sequence || d.sequence.length === 0)) {
+          showToast('按天周期至少需要添加一个班次', 'err');
+          return;
+        }
+        const wasEmpty = !isConfigured();
+        if (!state) state = createEmptyState();
+        state.shifts.day.start = d.dayStart || '08:30';
+        state.shifts.day.end = d.dayEnd || '20:30';
+        state.shifts.night.start = d.nightStart || '20:30';
+        state.shifts.night.end = d.nightEnd || '08:30';
+
+        const today = todayYmd();
+        const eff = wasEmpty ? `${d.mode === 'monthly' ? d.anchorMonth + '-01' : d.anchorDate}` : today;
+        const rotRec = {
+          id: `rot_${uid()}`,
+          effectiveFrom: eff,
+          mode: d.mode,
+          anchorMonth: d.anchorMonth,
+          anchorShift: d.anchorShift,
+          anchorDate: d.anchorDate,
+          sequence: d.mode === 'daily' ? [...d.sequence] : [],
+          statutoryPolicy: d.statutoryPolicy
+        };
+
+        if (wasEmpty) {
+          state.rotations = [rotRec];
+        } else if (d.applyMode === 'inPlace') {
+          const last = state.rotations[state.rotations.length - 1];
+          rotRec.id = last.id;
+          rotRec.effectiveFrom = last.effectiveFrom;
+          state.rotations[state.rotations.length - 1] = rotRec;
+        } else {
+          const idx = state.rotations.findIndex(r => r.effectiveFrom === today);
+          if (idx >= 0) state.rotations[idx] = rotRec;
+          else state.rotations.push(rotRec);
+          state.rotations.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+        }
+
+        wsUi.settingsOpen = false;
+        save();
+        render();
+        showToast(wasEmpty ? '班表已启用' : '排班规则已更新');
+      }
+
+      function computeStats(y, m) {
+        const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const counts = { day: 0, night: 0, off: 0, holiday: 0 };
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = resolveBase(ymd);
+          if (counts[info.shiftId] !== undefined) counts[info.shiftId]++;
+        }
+        const today = todayYmd();
+        let nextRest = null;
+        let nextNight = null;
+        for (let i = 1; i <= 92; i++) {
+          const ymd = addDaysYmd(today, i);
+          const info = resolveBase(ymd);
+          if (nextRest === null && (info.shiftId === 'off' || info.shiftId === 'holiday')) nextRest = i;
+          if (nextNight === null && info.shiftId === 'night') nextNight = i;
+          if (nextRest !== null && nextNight !== null) break;
+        }
+        let streak = 0;
+        for (let i = 0; i < 60; i++) {
+          const ymd = addDaysYmd(today, -i);
+          const info = resolveBase(ymd);
+          if (info.shift && info.shift.kind === 'work') streak++;
+          else break;
+        }
+        return { counts, nextRest, nextNight, streak };
+      }
+
+      function render() {
+        const root = document.getElementById('ws-root');
+        if (!root) return;
+        if (!isConfigured()) {
+          if (!wsUi.draft) initDraft();
+          root.innerHTML = `
+            <div class="bento-card r-card p-5 sm:p-6 space-y-4">
+              <div class="space-y-1">
+                <h2 class="font-editorial text-lg sm:text-xl font-semibold text-[#1C1917] dark:text-[#F5F0E8]">启用上班班表</h2>
+                <p class="text-xs text-[#6B635B] dark:text-[#B5ACA2]">已为你预填默认参数（按月轮换 · 本月夜班 · 08:30 / 20:30），确认无误后点击保存即可生成班表。</p>
+              </div>
+              ${buildSettingsFormHtml(true)}
+            </div>`;
+          return;
+        }
+
+        const [y, m] = wsUi.month.split('-').map(Number);
+        const firstWeek = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+        const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const today = todayYmd();
+
+        let cells = '';
+        for (let i = 0; i < firstWeek; i++) {
+          cells += '<div class="min-h-[62px] sm:min-h-[76px] r-tile bg-black/[0.02] dark:bg-white/[0.02]"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = resolveDay(ymd);
+          const isToday = ymd === today;
+          const isSel = ymd === wsUi.selectedDay;
+          const pillCls = info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
+          const shortTxt = info.shift ? info.shift.short : '休';
+          const statMicro = info.statutory
+            ? `<span class="ws-micro-r ${info.statutory.tag === '休' ? 'ws-micro-rest' : 'ws-micro-work'}">${info.statutory.tag}</span>`
+            : '<span></span>';
+          const leftMicro = `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${info.prevNight ? '<span>↳</span>' : ''}</span>`;
+          cells += `
+            <button type="button" data-ymd="${ymd}" class="ws-cell ${isSel ? 'ws-sel' : ''}">
+              <div class="ws-cell-top">${leftMicro}${statMicro}</div>
+              <span class="ws-day-num tabular-nums ${isToday ? 'ws-today' : ''}">${d}</span>
+              <span class="ws-pill ${pillCls}">${shortTxt}</span>
+            </button>`;
+        }
+
+        const st = computeStats(y, m);
+        const curRot = state.rotations[state.rotations.length - 1];
+        const rotLabel = curRot.mode === 'monthly'
+          ? `按月轮换 · ${curRot.anchorMonth} ${curRot.anchorShift === 'night' ? '夜班' : '白班'}`
+          : `按天周期 · ${curRot.sequence.map(s => s === 'day' ? '白' : s === 'night' ? '夜' : '休').join('')}`;
+
+        root.innerHTML = `
+          <div class="bento-card r-card p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2">
+                <button type="button" data-ws-nav="prev" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">← 上月</button>
+                <h2 class="font-editorial text-lg sm:text-xl font-semibold px-1.5 tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${y} 年 ${m} 月</h2>
+                <button type="button" data-ws-nav="next" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">下月 →</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-ws-nav="today" class="btn-terra px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">回本月</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+              <span class="ws-legend-chip"><span class="ws-pill ws-pill-day">白</span> 白班</span>
+              <span class="ws-legend-chip"><span class="ws-pill ws-pill-night">夜</span> 夜班</span>
+              <span class="ws-legend-chip"><span class="ws-pill ws-pill-off">休</span> 休息</span>
+              <span class="ws-legend-chip"><span class="ws-pill ws-pill-holiday">假</span> 自定义假</span>
+              <span class="ws-legend-chip font-mono text-[10px]">↳ 跨夜清晨</span>
+              <span class="ws-legend-chip font-mono text-[10px]"><span class="ws-ovr-dot"></span> 已覆盖</span>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
+              <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+            </div>
+            <div id="ws-cal-grid" class="grid grid-cols-7 gap-1 sm:gap-2">${cells}</div>
+          </div>
+
+          <div class="bento-card r-card p-4 sm:p-5 space-y-3">
+            <div class="ws-stat-grid text-center">
+              <div class="bento-inset r-tile py-2.5 px-1">
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">白班</p>
+                <p class="font-editorial text-xl font-semibold tabular-nums text-[#7A4E0B] dark:text-[#F3CE85]">${st.counts.day}</p>
+              </div>
+              <div class="bento-inset r-tile py-2.5 px-1">
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">夜班</p>
+                <p class="font-editorial text-xl font-semibold tabular-nums text-[#2C3E55] dark:text-[#96B8D4]">${st.counts.night}</p>
+              </div>
+              <div class="bento-inset r-tile py-2.5 px-1">
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">休息</p>
+                <p class="font-editorial text-xl font-semibold tabular-nums text-[#2E523A] dark:text-[#A9D2B5]">${st.counts.off}</p>
+              </div>
+              <div class="bento-inset r-tile py-2.5 px-1">
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">自定义假</p>
+                <p class="font-editorial text-xl font-semibold tabular-nums text-[#A83E1B] dark:text-[#F4A07F]">${st.counts.holiday}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6B635B] dark:text-[#B5ACA2] font-mono tabular-nums">
+              <span>距下次休息：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.nextRest === null ? '92天+' : `${st.nextRest}天`}</strong></span>
+              <span>距下次夜班：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.nextNight === null ? '92天+' : `${st.nextNight}天`}</strong></span>
+              <span>当前连班：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.streak}天</strong></span>
+            </div>
+          </div>
+
+          <div class="bento-card r-card p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-editorial text-[15px] font-semibold text-[#1C1917] dark:text-[#F5F0E8]">排班规则设置</h3>
+                <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate mt-0.5">${escapeHtml(rotLabel)}</p>
+              </div>
+              <button type="button" data-ws-toggle-settings="1" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">${wsUi.settingsOpen ? '收起 ⌃' : '调整 ⌄'}</button>
+            </div>
+            ${wsUi.settingsOpen ? `<div class="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08]">${buildSettingsFormHtml(false)}</div>` : ''}
+          </div>`;
+      }
+
+      function getEventsOnDate(ymd) {
+        const list = [];
+        const [y] = ymd.split('-').map(Number);
+        events.forEach(ev => {
+          const [, em, ed] = ev.date.split('-').map(Number);
+          const target = ev.mode === 'annual' ? clampAnnualYmd(y, em, ed) : ev.date;
+          if (target === ymd) list.push(ev);
+        });
+        return list;
+      }
+
+      function renderDayDrawer() {
+        const ymd = wsUi.selectedDay;
+        const info = resolveDay(ymd);
+        const shift = info.shift || defaultShifts().off;
+        const srcMap = { override: '单日覆盖', customHoliday: '自定义假', statutory: '法定覆盖', rotation: '周期推算', default: '默认休息' };
+        const dayEvents = getEventsOnDate(ymd);
+
+        document.getElementById('ws-drawer-title').textContent = `${ymd} · ${weekdayOf(ymd)}`;
+        document.getElementById('ws-drawer-sub').textContent = `${shift.name}（${shiftTimeText(shift)}）· ${srcMap[info.source] || '周期'}`;
+
+        const act = wsUi.drawerAction || (info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : 'keep');
+        const showStepper = act === 'off' || act === 'holiday';
+
+        document.getElementById('ws-drawer-body').innerHTML = `
+          <div class="bento-inset r-inset p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ws-pill ${info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off'}">${shift.name}</span>
+              <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
+            </div>
+            ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
+            ${info.prevNight ? `<p class="text-[11px] text-[#3F566B] dark:text-[#96B8D4]">↳ 前日为夜班，今日清晨 ${escapeHtml((state && state.shifts.night.end) || '08:30')} 下班注意休息。</p>` : ''}
+            ${info.statutory ? `<p class="text-[11px] ${info.statutory.tag === '休' ? 'text-[#B8421E] dark:text-[#F0916D]' : 'text-[#3F566B] dark:text-[#96B8D4]'}">法定${info.statutory.tag}：${escapeHtml(info.statutory.title)}${info.statutory.detailed ? '' : '（仅正日提示，无逐日调休）'}</p>` : ''}
+            ${dayEvents.length ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2] pt-1 border-t border-black/[0.06] dark:border-white/[0.08]">纪念日：${dayEvents.map(e => escapeHtml(e.title)).join('、')}</p>` : ''}
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] font-medium text-[#78716C] dark:text-[#B5ACA2]">调整当日班次</p>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-ws-act="day" class="ws-act-btn ${act === 'day' ? 'ws-active' : ''}">白班</button>
+              <button type="button" data-ws-act="night" class="ws-act-btn ${act === 'night' ? 'ws-active' : ''}">夜班</button>
+              <button type="button" data-ws-act="off" class="ws-act-btn ${act === 'off' ? 'ws-active' : ''}">休息</button>
+              <button type="button" data-ws-act="holiday" class="ws-act-btn ${act === 'holiday' ? 'ws-active' : ''}">自定义假</button>
+              <button type="button" data-ws-act="reset" class="ws-act-btn ${act === 'reset' ? 'ws-active' : ''}">恢复周期</button>
+            </div>
+          </div>
+
+          ${showStepper ? `
+            <div class="flex items-center justify-between bento-inset r-tile px-3.5 py-2.5 text-xs">
+              <span class="font-medium text-[#1C1917] dark:text-[#F5F0E8]">连续天数（含当日）</span>
+              <div class="flex items-center gap-2.5">
+                <button type="button" data-ws-step="-1" class="btn-paper w-7 h-7 rounded-full font-bold cursor-pointer">−</button>
+                <span class="font-mono font-semibold w-8 text-center tabular-nums">${wsUi.drawerDays} 天</span>
+                <button type="button" data-ws-step="1" class="btn-paper w-7 h-7 rounded-full font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${act !== 'reset' ? `
+            <input id="ws-drawer-note" type="text" maxlength="40" value="${escapeHtml(wsUi.drawerNote)}" placeholder="备注（可选，如：年假、调休、换班）" class="editorial-input w-full px-3.5 py-2 rounded-xl text-xs" />
+          ` : ''}
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="ws-drawer-cancel" class="btn-paper px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">取消</button>
+            <button type="button" id="ws-drawer-save" class="btn-primary px-5 py-2 rounded-full text-xs font-semibold cursor-pointer">保存</button>
+          </div>`;
+      }
+
+      function openDayDrawer(ymd) {
+        if (!isConfigured()) return;
+        wsUi.selectedDay = ymd;
+        const info = resolveDay(ymd);
+        wsUi.drawerAction = info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : info.shiftId;
+        wsUi.drawerDays = 1;
+        wsUi.drawerNote = info.note || '';
+        renderDayDrawer();
+        document.getElementById('ws-day-drawer').classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+
+      function closeDayDrawer() {
+        document.getElementById('ws-day-drawer').classList.add('hidden');
+        syncBodyScrollLock();
+      }
+
+      function saveDayDrawer() {
+        if (!isConfigured()) return;
+        const noteEl = document.getElementById('ws-drawer-note');
+        const note = noteEl ? noteEl.value.trim().slice(0, 40) : '';
+        const act = wsUi.drawerAction;
+        const count = (act === 'off' || act === 'holiday') ? Math.max(1, Math.min(14, wsUi.drawerDays)) : 1;
+
+        for (let i = 0; i < count; i++) {
+          const d = addDaysYmd(wsUi.selectedDay, i);
+          if (act === 'reset') {
+            delete state.overrides[d];
+            delete state.customHolidays[d];
+          } else if (act === 'holiday') {
+            delete state.overrides[d];
+            state.customHolidays[d] = { label: note };
+          } else if (VALID_SHIFTS.has(act)) {
+            delete state.customHolidays[d];
+            state.overrides[d] = { shiftId: act, note };
+          }
+        }
+        save();
+        closeDayDrawer();
+        render();
+        showToast(act === 'reset' ? '已恢复周期推算' : count > 1 ? `已更新连续 ${count} 天` : '已更新当日班次');
+      }
+
+      function bindEvents() {
+        const root = document.getElementById('ws-root');
+        if (root) {
+          root.addEventListener('click', e => {
+            const cell = e.target.closest('[data-ymd]');
+            if (cell) { openDayDrawer(cell.dataset.ymd); return; }
+
+            const nav = e.target.closest('[data-ws-nav]');
+            if (nav) {
+              const [y, m] = wsUi.month.split('-').map(Number);
+              if (nav.dataset.wsNav === 'prev') wsUi.month = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+              else if (nav.dataset.wsNav === 'next') wsUi.month = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+              else wsUi.month = todayYmd().slice(0, 7);
+              render();
+              return;
+            }
+
+            if (e.target.closest('[data-ws-toggle-settings]')) {
+              wsUi.settingsOpen = !wsUi.settingsOpen;
+              if (wsUi.settingsOpen) initDraft();
+              render();
+              return;
+            }
+
+            const modeBtn = e.target.closest('[data-ws-mode]');
+            if (modeBtn) {
+              syncDraftFromInputs();
+              wsUi.draft.mode = modeBtn.dataset.wsMode === 'daily' ? 'daily' : 'monthly';
+              render();
+              return;
+            }
+
+            const seqAdd = e.target.closest('[data-ws-seq-add]');
+            if (seqAdd) {
+              syncDraftFromInputs();
+              if (wsUi.draft.sequence.length < 31) wsUi.draft.sequence.push(seqAdd.dataset.wsSeqAdd);
+              render();
+              return;
+            }
+
+            const seqRm = e.target.closest('[data-ws-seq-rm]');
+            if (seqRm) {
+              syncDraftFromInputs();
+              wsUi.draft.sequence.splice(Number(seqRm.dataset.wsSeqRm), 1);
+              render();
+              return;
+            }
+
+            if (e.target.closest('[data-ws-seq-clear]')) {
+              syncDraftFromInputs();
+              wsUi.draft.sequence = [];
+              render();
+              return;
+            }
+
+            if (e.target.id === 'ws-save-settings-btn') { commitSettings(); return; }
+            if (e.target.id === 'ws-reset-btn') {
+              openConfirm('确定重置班表吗？仅清除排班数据，不会影响你的私有纪念日。', () => {
+                clear();
+                render();
+                showToast('已重置班表');
+              });
+            }
+          });
+        }
+
+        const drawer = document.getElementById('ws-day-drawer');
+        if (drawer) {
+          drawer.addEventListener('click', e => {
+            if (e.target.id === 'ws-day-drawer' || e.target.id === 'ws-drawer-close' || e.target.id === 'ws-drawer-cancel') {
+              closeDayDrawer();
+              return;
+            }
+            const noteEl = document.getElementById('ws-drawer-note');
+            if (noteEl) wsUi.drawerNote = noteEl.value;
+
+            const actBtn = e.target.closest('[data-ws-act]');
+            if (actBtn) {
+              wsUi.drawerAction = actBtn.dataset.wsAct;
+              renderDayDrawer();
+              return;
+            }
+            const stepBtn = e.target.closest('[data-ws-step]');
+            if (stepBtn) {
+              wsUi.drawerDays = Math.max(1, Math.min(14, wsUi.drawerDays + Number(stepBtn.dataset.wsStep)));
+              renderDayDrawer();
+              return;
+            }
+            if (e.target.id === 'ws-drawer-save') saveDayDrawer();
+          });
+        }
+      }
+
+      return {
+        KEY,
+        load,
+        render,
+        resolveDay,
+        isConfigured,
+        validateAndNormalize,
+        bindEvents,
+        closeDayDrawer,
+        getRawBytes() {
+          try {
+            const raw = localStorage.getItem(KEY);
+            return raw ? new Blob([raw]).size : 0;
+          } catch (e) { return 0; }
+        },
+        exportData() {
+          return isConfigured() ? JSON.parse(JSON.stringify(state)) : null;
+        },
+        replaceData(normalized) {
+          state = normalized;
+          wsUi.draft = null;
+          save();
+        }
+      };
+    })();
+
     // ==================== 事件绑定与启动 ====================
     function init() {
       // 最优先绑定开屏跳过，避免后续异常阻断用户进入
@@ -2525,13 +3529,20 @@ img, video { max-width: 100%; height: auto; }
 
       document.getElementById('header-today-label').textContent = `私有纪念日 · ${todayYmd()} ${weekdayOf(todayYmd())}`;
       loadData();
+      WorkSchedule.load();
+      WorkSchedule.bindEvents();
       renderStorageMeter();
 
       window.addEventListener('storage', e => {
-        if (e.key !== STORAGE_KEY) return;
-        loadData();
-        renderActive();
-        renderStorageMeter();
+        if (e.key === STORAGE_KEY) {
+          loadData();
+          renderActive();
+          renderStorageMeter();
+        } else if (e.key === WorkSchedule.KEY) {
+          WorkSchedule.load();
+          if (ui.tab === 'schedule') WorkSchedule.render();
+          renderStorageMeter();
+        }
       });
 
       document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -2752,6 +3763,7 @@ img, video { max-width: 100%; height: auto; }
           try {
             const parsed = JSON.parse(ev.target.result);
             let arr = null;
+            let rawSchedule = undefined;
             if (Array.isArray(parsed)) {
               arr = parsed;
             } else if (parsed && typeof parsed === 'object') {
@@ -2760,6 +3772,7 @@ img, video { max-width: 100%; height: auto; }
                 return;
               }
               if (Array.isArray(parsed.events)) arr = parsed.events;
+              if ((parsed.version === 2 || parsed.savedAt) && parsed.workSchedule !== undefined) rawSchedule = parsed.workSchedule;
             }
             if (!arr) throw new Error('bad');
             if (arr.length > MAX_IMPORT_ITEMS) {
@@ -2768,16 +3781,27 @@ img, video { max-width: 100%; height: auto; }
             }
             const clean = sanitizeEvents(arr);
             if (arr.length > 0 && clean.length === 0) throw new Error('bad');
+            let validSchedule = null;
+            let scheduleWarn = '';
+            if (rawSchedule !== undefined && rawSchedule !== null) {
+              validSchedule = WorkSchedule.validateAndNormalize(rawSchedule);
+              if (!validSchedule) scheduleWarn = '（排班域格式非法，已仅保留纪念日恢复）';
+            }
             const dropped = arr.length - clean.length;
             const note = dropped > 0 ? `（已过滤 ${dropped} 条无效记录）` : '';
-            openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
+            const wsNote = validSchedule ? '，同时恢复班表数据' : (rawSchedule === undefined ? '（旧版备份：将保留本机现有班表）' : scheduleWarn);
+            openConfirm(`确认从备份恢复 ${clean.length} 条记录吗？${note}${wsNote} 当前 ${events.length} 条记录将被覆盖（覆盖前会自动保存一份本地快照）。`, () => {
               try {
-                localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), events }));
+                localStorage.setItem(PRE_IMPORT_SNAPSHOT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), events, workSchedule: WorkSchedule.exportData() }));
               } catch (err) {}
               events = clean;
               saveData();
+              if (validSchedule) WorkSchedule.replaceData(validSchedule);
               renderActive();
-              showToast(`已从备份恢复 ${events.length} 条私有纪念日`);
+              if (scheduleWarn) showToast(`已恢复 ${events.length} 条纪念日；排班域格式非法已跳过`, 'err');
+              else if (validSchedule) showToast(`已恢复 ${events.length} 条纪念日及班表数据`);
+              else if (rawSchedule === undefined) showToast(`已恢复 ${events.length} 条纪念日，本机班表已保留`);
+              else showToast(`已从备份恢复 ${events.length} 条私有纪念日`);
             });
           } catch (err) { showToast('备份文件格式无效', 'err'); }
         };
@@ -2794,6 +3818,7 @@ img, video { max-width: 100%; height: auto; }
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirm();
+        else if (!document.getElementById('ws-day-drawer').classList.contains('hidden')) WorkSchedule.closeDayDrawer();
         else if (!document.getElementById('poster-modal').classList.contains('hidden')) closePosterModal();
         else if (!document.getElementById('drilldown-drawer').classList.contains('hidden')) closeDrilldown();
         else if (!document.getElementById('event-modal').classList.contains('hidden')) closeModal();
