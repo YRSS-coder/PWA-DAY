@@ -455,6 +455,9 @@ img, video { max-width: 100%; height: auto; }
       --ws-day-bg: #F7E8C8;
       --ws-day-fg: #7A4E0B;
       --ws-day-bd: rgba(184, 129, 42, 0.32);
+      --ws-early-bg: #DCEBF5;
+      --ws-early-fg: #1D4E6B;
+      --ws-early-bd: rgba(47, 111, 151, 0.32);
       --ws-night-bg: #2C3E55;
       --ws-night-fg: #F6F2EA;
       --ws-night-bd: #2C3E55;
@@ -472,6 +475,9 @@ img, video { max-width: 100%; height: auto; }
       --ws-day-bg: rgba(226, 176, 94, 0.20);
       --ws-day-fg: #F3CE85;
       --ws-day-bd: rgba(226, 176, 94, 0.36);
+      --ws-early-bg: rgba(110, 168, 205, 0.20);
+      --ws-early-fg: #A8D2EE;
+      --ws-early-bd: rgba(110, 168, 205, 0.38);
       --ws-night-bg: #3A516E;
       --ws-night-fg: #F5F0E8;
       --ws-night-bd: rgba(150, 184, 212, 0.36);
@@ -549,11 +555,12 @@ img, video { max-width: 100%; height: auto; }
       border: 1px solid transparent;
     }
     .ws-pill-day { background: var(--ws-day-bg); color: var(--ws-day-fg); border-color: var(--ws-day-bd); }
+    .ws-pill-early { background: var(--ws-early-bg); color: var(--ws-early-fg); border-color: var(--ws-early-bd); }
     .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
     .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
     .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
     .ws-legend-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-secondary); }
-    .ws-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .ws-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .ws-seq-chip {
       display: inline-flex;
       align-items: center;
@@ -589,7 +596,7 @@ img, video { max-width: 100%; height: auto; }
     .ws-nav-title { white-space: nowrap; }
     .ws-legend { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; }
     .ws-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; text-align: center; }
-    .ws-act-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+    .ws-act-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
     @media (max-width: 380px) { .ws-nav-title { font-size: 14px; } .ws-nav-row { gap: 5px; } }
     /* ===== Apple 原生风：连续曲率 R 角 + 分组列表 + 分段控件 ===== */
     .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select {
@@ -2527,7 +2534,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v17');
+          const cache = await caches.open('days-glass-pwa-v18');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2698,14 +2705,15 @@ img, video { max-width: 100%; height: auto; }
     const WorkSchedule = (function () {
       const KEY = 'days_glass_v1_schedule';
       const CORRUPT_KEY = 'days_glass_v1_schedule_corrupt';
-      const VALID_SHIFTS = new Set(['day', 'night', 'off', 'holiday']);
-      const VALID_ROT_SHIFTS = new Set(['day', 'night', 'off']);
+      const VALID_SHIFTS = new Set(['day', 'early', 'night', 'off', 'holiday']);
+      const VALID_ROT_SHIFTS = new Set(['day', 'early', 'night', 'off']);
       const TIME_RE = /^\d{2}:\d{2}$/;
       const MONTH_RE = /^\d{4}-\d{2}$/;
 
       function defaultShifts() {
         return {
           day: { name: '白班', short: '白', start: '08:30', end: '20:30', kind: 'work' },
+          early: { name: '早班', short: '早', start: '08:30', end: '17:30', kind: 'work' },
           night: { name: '夜班', short: '夜', start: '20:30', end: '08:30', kind: 'work', crossMidnight: true },
           off: { name: '休息', short: '休', kind: 'rest' },
           holiday: { name: '自定义假', short: '假', kind: 'leave' }
@@ -2736,7 +2744,7 @@ img, video { max-width: 100%; height: auto; }
 
         const baseShifts = defaultShifts();
         if (raw.shifts && typeof raw.shifts === 'object') {
-          ['day', 'night', 'off', 'holiday'].forEach(k => {
+          ['day', 'early', 'night', 'off', 'holiday'].forEach(k => {
             const s = raw.shifts[k];
             if (s && typeof s === 'object') {
               if (typeof s.start === 'string' && TIME_RE.test(s.start)) baseShifts[k].start = s.start;
@@ -2962,6 +2970,8 @@ img, video { max-width: 100%; height: auto; }
           statutoryPolicy: curRot.statutoryPolicy,
           dayStart: shifts.day.start,
           dayEnd: shifts.day.end,
+          earlyStart: (shifts.early || defaultShifts().early).start,
+          earlyEnd: (shifts.early || defaultShifts().early).end,
           nightStart: shifts.night.start,
           nightEnd: shifts.night.end,
           applyMode: 'fromToday'
@@ -2974,6 +2984,8 @@ img, video { max-width: 100%; height: auto; }
           statutoryPolicy: 'ignore',
           dayStart: '08:30',
           dayEnd: '20:30',
+          earlyStart: '08:30',
+          earlyEnd: '17:30',
           nightStart: '20:30',
           nightEnd: '08:30',
           applyMode: 'fromToday'
@@ -3007,8 +3019,8 @@ img, video { max-width: 100%; height: auto; }
         const monthOpts = Array.from({ length: 12 }, (_, i) => i + 1).map(m => `<option value="${m}" ${m === am ? 'selected' : ''}>${m}月</option>`).join('');
         const seqChips = d.sequence.length
           ? d.sequence.map((x, i) => {
-              const cls = x === 'day' ? 'ws-pill-day' : x === 'night' ? 'ws-pill-night' : 'ws-pill-off';
-              const label = x === 'day' ? '白' : x === 'night' ? '夜' : '休';
+              const cls = x === 'day' ? 'ws-pill-day' : x === 'early' ? 'ws-pill-early' : x === 'night' ? 'ws-pill-night' : 'ws-pill-off';
+              const label = x === 'day' ? '白' : x === 'early' ? '早' : x === 'night' ? '夜' : '休';
               return `<span class="ws-seq-chip ${cls} border" title="点击移除" data-ws-seq-rm="${i}">${label} ×</span>`;
             }).join('')
           : '<span class="text-[11px] text-[#968D83]">暂未添加，点下方按钮追加</span>';
@@ -3047,6 +3059,7 @@ img, video { max-width: 100%; height: auto; }
                     <span class="flex flex-wrap gap-1.5 justify-end">${seqChips}</span>
                     <span class="flex items-center gap-1.5 justify-end">
                       <button type="button" data-ws-seq-add="day" class="ws-pill ws-pill-day cursor-pointer px-3 h-7">+ 白</button>
+                      <button type="button" data-ws-seq-add="early" class="ws-pill ws-pill-early cursor-pointer px-3 h-7">+ 早</button>
                       <button type="button" data-ws-seq-add="night" class="ws-pill ws-pill-night cursor-pointer px-3 h-7">+ 夜</button>
                       <button type="button" data-ws-seq-add="off" class="ws-pill ws-pill-off cursor-pointer px-3 h-7">+ 休</button>
                       <button type="button" data-ws-seq-clear="1" class="btn-paper px-2.5 h-7 rounded-full text-[11px] cursor-pointer">清空</button>
@@ -3060,6 +3073,14 @@ img, video { max-width: 100%; height: auto; }
                   <select id="ws-day-start" class="ws-select" aria-label="白班开始">${wsTimeOptions(d.dayStart)}</select>
                   <span class="text-[#968D83]">–</span>
                   <select id="ws-day-end" class="ws-select" aria-label="白班结束">${wsTimeOptions(d.dayEnd)}</select>
+                </span>
+              </div>
+              <div class="ws-row">
+                <span class="ws-row-label">早班时段<span class="ws-row-sub">提前下班</span></span>
+                <span class="ws-row-ctl">
+                  <select id="ws-early-start" class="ws-select" aria-label="早班开始">${wsTimeOptions(d.earlyStart)}</select>
+                  <span class="text-[#968D83]">–</span>
+                  <select id="ws-early-end" class="ws-select" aria-label="早班结束">${wsTimeOptions(d.earlyEnd)}</select>
                 </span>
               </div>
               <div class="ws-row">
@@ -3099,6 +3120,8 @@ img, video { max-width: 100%; height: auto; }
         const ad = document.getElementById('ws-anchor-date');
         const ds = document.getElementById('ws-day-start');
         const de = document.getElementById('ws-day-end');
+        const es = document.getElementById('ws-early-start');
+        const ee = document.getElementById('ws-early-end');
         const ns = document.getElementById('ws-night-start');
         const ne = document.getElementById('ws-night-end');
         if (ay && am) {
@@ -3108,6 +3131,8 @@ img, video { max-width: 100%; height: auto; }
         if (ad && isValidYmd(ad.value)) wsUi.draft.anchorDate = ad.value;
         if (ds && TIME_RE.test(ds.value)) wsUi.draft.dayStart = ds.value;
         if (de && TIME_RE.test(de.value)) wsUi.draft.dayEnd = de.value;
+        if (es && TIME_RE.test(es.value)) wsUi.draft.earlyStart = es.value;
+        if (ee && TIME_RE.test(ee.value)) wsUi.draft.earlyEnd = ee.value;
         if (ns && TIME_RE.test(ns.value)) wsUi.draft.nightStart = ns.value;
         if (ne && TIME_RE.test(ne.value)) wsUi.draft.nightEnd = ne.value;
       }
@@ -3121,8 +3146,11 @@ img, video { max-width: 100%; height: auto; }
         }
         const wasEmpty = !isConfigured();
         if (!state) state = createEmptyState();
+        if (!state.shifts.early) state.shifts.early = defaultShifts().early;
         state.shifts.day.start = d.dayStart || '08:30';
         state.shifts.day.end = d.dayEnd || '20:30';
+        state.shifts.early.start = d.earlyStart || '08:30';
+        state.shifts.early.end = d.earlyEnd || '17:30';
         state.shifts.night.start = d.nightStart || '20:30';
         state.shifts.night.end = d.nightEnd || '08:30';
 
@@ -3161,7 +3189,7 @@ img, video { max-width: 100%; height: auto; }
 
       function computeStats(y, m) {
         const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        const counts = { day: 0, night: 0, off: 0, holiday: 0 };
+        const counts = { day: 0, early: 0, night: 0, off: 0, holiday: 0 };
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const info = resolveBase(ymd);
@@ -3217,7 +3245,7 @@ img, video { max-width: 100%; height: auto; }
           const info = resolveDay(ymd);
           const isToday = ymd === today;
           const isSel = ymd === wsUi.selectedDay;
-          const pillCls = info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
+          const pillCls = info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'early' ? 'ws-pill-early' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
           const shortTxt = info.shift ? info.shift.short : '休';
           const statMicro = info.statutory
             ? `<span class="ws-micro-r ${info.statutory.tag === '休' ? 'ws-micro-rest' : 'ws-micro-work'}">${info.statutory.tag}</span>`
@@ -3235,7 +3263,7 @@ img, video { max-width: 100%; height: auto; }
         const curRot = state.rotations[state.rotations.length - 1];
         const rotLabel = curRot.mode === 'monthly'
           ? `按月轮换 · ${curRot.anchorMonth} ${curRot.anchorShift === 'night' ? '夜班' : '白班'}`
-          : `按天周期 · ${curRot.sequence.map(s => s === 'day' ? '白' : s === 'night' ? '夜' : '休').join('')}`;
+          : `按天周期 · ${curRot.sequence.map(s => s === 'day' ? '白' : s === 'early' ? '早' : s === 'night' ? '夜' : '休').join('')}`;
 
         root.innerHTML = `
           <div class="bento-card r-card p-5 sm:p-7 space-y-5">
@@ -3259,6 +3287,10 @@ img, video { max-width: 100%; height: auto; }
               <div class="bento-inset r-tile py-2.5 px-1">
                 <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">白班</p>
                 <p class="font-editorial text-2xl leading-tight font-semibold tabular-nums text-[#7A4E0B] dark:text-[#F3CE85]">${st.counts.day}</p>
+              </div>
+              <div class="bento-inset r-tile py-2.5 px-1">
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">早班</p>
+                <p class="font-editorial text-2xl leading-tight font-semibold tabular-nums text-[#1D4E6B] dark:text-[#A8D2EE]">${st.counts.early}</p>
               </div>
               <div class="bento-inset r-tile py-2.5 px-1">
                 <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">夜班</p>
@@ -3319,7 +3351,7 @@ img, video { max-width: 100%; height: auto; }
         document.getElementById('ws-drawer-body').innerHTML = `
           <div class="bento-inset r-inset p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="ws-pill ${info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off'}">${shift.name}</span>
+              <span class="ws-pill ${info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'early' ? 'ws-pill-early' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off'}">${shift.name}</span>
               <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
             </div>
             ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
@@ -3332,6 +3364,7 @@ img, video { max-width: 100%; height: auto; }
             <p class="text-[11px] font-medium text-[#78716C] dark:text-[#B5ACA2]">调整当日班次</p>
             <div class="ws-act-grid">
               <button type="button" data-ws-act="day" class="ws-act-btn ${act === 'day' ? 'ws-active' : ''}">白班</button>
+              <button type="button" data-ws-act="early" class="ws-act-btn ${act === 'early' ? 'ws-active' : ''}">早班</button>
               <button type="button" data-ws-act="night" class="ws-act-btn ${act === 'night' ? 'ws-active' : ''}">夜班</button>
               <button type="button" data-ws-act="off" class="ws-act-btn ${act === 'off' ? 'ws-active' : ''}">休息</button>
               <button type="button" data-ws-act="holiday" class="ws-act-btn ${act === 'holiday' ? 'ws-active' : ''}">自定假</button>
