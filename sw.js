@@ -1,4 +1,4 @@
-const CACHE_NAME = 'days-glass-pwa-v34'; // 与 index.html 中 APP_CACHE_NAME 及 README 缓存版本保持同步
+const CACHE_NAME = 'days-glass-pwa-v35'; // 与 index.html 中 APP_CACHE_NAME 及 README 缓存版本保持同步
 const CORE_SHELL = ['./index.html', './manifest.json'];
 const OPTIONAL_SHELL = ['./icons/icon.svg', './icons/IMG_7041.png', './icons/IMG_7043.png', './icons/IMG_7044.png'];
 const NAVIGATE_TIMEOUT_MS = 300;

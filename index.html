@@ -1161,6 +1161,65 @@ img, video { max-width: 100%; height: auto; }
     .mobile-dock-safe { position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==================== v35 双折叠圆角胶囊按钮（暖纸色、衬线小字、短时动画、无毛玻璃） ==================== */
+    .fold-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 2px;
+    }
+    .fold-wrap.hidden { display: none; }
+    .fold-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 10px -2px rgba(28, 22, 18, 0.06);
+      font-family: "New York", "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .dark .fold-toggle-btn {
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-hairline);
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.40);
+    }
+    .fold-toggle-btn:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .fold-toggle-btn:hover {
+        color: var(--ink-primary);
+        border-color: var(--border-strong);
+        transform: translateY(-1px);
+      }
+    }
+    .fold-chevron {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      color: var(--accent-terra);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fold-toggle-btn[aria-expanded="true"] .fold-chevron {
+      transform: rotate(180deg);
+    }
+    @keyframes foldReveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fold-reveal {
+      animation: foldReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -1277,6 +1336,14 @@ img, video { max-width: 100%; height: auto; }
 
       <!-- Swiss Bento 卡片墙 -->
       <div id="events-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-stretch"></div>
+      <div id="events-fold-wrap" class="fold-wrap hidden">
+        <button id="events-fold-btn" type="button" class="fold-toggle-btn" aria-expanded="false" aria-controls="events-grid">
+          <span id="events-fold-label">展开全部</span>
+          <svg class="fold-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
 
       <!-- 3. 默认收起的折叠区块：已归档/已过日子 + 百日/周年里程碑雷达 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
@@ -1371,6 +1438,14 @@ img, video { max-width: 100%; height: auto; }
           <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#78716C] dark:text-[#B5ACA2]">Chronological</span>
         </div>
         <div id="timeline-list" class="space-y-3"></div>
+        <div id="timeline-fold-wrap" class="fold-wrap hidden">
+          <button id="timeline-fold-btn" type="button" class="fold-toggle-btn" aria-expanded="false" aria-controls="timeline-list">
+            <span id="timeline-fold-label">展开全部</span>
+            <svg class="fold-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1697,7 +1772,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v34'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v35'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -1705,6 +1780,10 @@ img, video { max-width: 100%; height: auto; }
     const PRE_IMPORT_SNAPSHOT_KEY = 'days_glass_v1_pre_import_snapshot';
     const SPLASH_SESSION_KEY = 'days_glass_v1_splash_seen';
     const SHOW_HOLIDAYS_KEY = 'days_glass_v1_holidays_visible';
+    const CARDS_EXPANDED_KEY = 'days_glass_v1_cards_expanded';
+    const TIMELINE_EXPANDED_KEY = 'days_glass_v1_timeline_expanded';
+    const CARDS_FOLD_LIMIT = 6;
+    const TIMELINE_FOLD_LIMIT = 12;
     const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
     const MAX_IMPORT_ITEMS = 2000;
     const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -2219,6 +2298,8 @@ img, video { max-width: 100%; height: auto; }
       formColor: 'terracotta',
       archivedOpen: false,
       milestoneOpen: false,
+      cardsExpanded: false,
+      timelineExpanded: false,
       posterEventId: null,
       posterStyle: 'paper',
       confirmCb: null,
@@ -2570,11 +2651,24 @@ img, video { max-width: 100%; height: auto; }
       return '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-black/[0.05] dark:bg-white/[0.08] text-[#78716C] dark:text-[#B5ACA2]">内置</span>';
     }
 
-    function renderEventGridOnly() {
+    function syncFoldButton(wrapId, btnId, labelId, total, limit, expanded, unit, hiddenByFilter = false) {
+      const wrap = document.getElementById(wrapId);
+      const btn = document.getElementById(btnId);
+      const label = document.getElementById(labelId);
+      if (!wrap || !btn || !label) return;
+      const shouldShow = !hiddenByFilter && total > limit;
+      wrap.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      label.textContent = expanded ? '收起' : `展开全部 · 共 ${total} ${unit}`;
+    }
+
+    function renderEventGridOnly(animateReveal = false) {
       const enrichedUser = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
       const enrichedHolidays = getActiveHolidays().map(ev => ({ ev, st: computeEventStatus(ev) }));
       const enriched = [...enrichedUser, ...enrichedHolidays];
       const q = ui.query.trim().toLowerCase();
+      const isFiltering = Boolean(q) || ui.cat !== '全部';
       let list = enriched.filter(x => {
         const matchCat = ui.cat === '全部' || x.ev.category === ui.cat;
         const matchQ = !q || x.ev.title.toLowerCase().includes(q) || (x.ev.note || '').toLowerCase().includes(q);
@@ -2588,16 +2682,20 @@ img, video { max-width: 100%; height: auto; }
       if (list.length === 0) {
         const emptyMsg = ui.cat === '节日' && !ui.showHolidays ? '已关闭内置节日显示，点击「节日: 关」重新开启' : '没有找到匹配的纪念日或节日';
         grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">${emptyMsg}</div>`;
+        syncFoldButton('events-fold-wrap', 'events-fold-btn', 'events-fold-label', 0, CARDS_FOLD_LIMIT, ui.cardsExpanded, '个', isFiltering);
         return;
       }
-      grid.innerHTML = list.map(({ ev, st }) => {
+      const showAll = isFiltering || ui.cardsExpanded || list.length <= CARDS_FOLD_LIMIT;
+      const visibleList = showAll ? list : list.slice(0, CARDS_FOLD_LIMIT);
+      grid.innerHTML = visibleList.map(({ ev, st }, idx) => {
         const cat = getCat(ev.category);
         const acc = getAccent(ev.color);
         const subLine = ev.note || st.extra;
         const roBadge = holidayTagHtml(ev);
         const modeLabel = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
+        const revealCls = animateReveal && idx >= CARDS_FOLD_LIMIT ? ' fold-reveal' : '';
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer${revealCls}">
             <div class="flex items-center justify-between gap-2">
               <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
@@ -2624,6 +2722,7 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>`;
       }).join('');
+      syncFoldButton('events-fold-wrap', 'events-fold-btn', 'events-fold-label', list.length, CARDS_FOLD_LIMIT, ui.cardsExpanded, '个', isFiltering);
     }
 
     // ==================== 渲染卡片墙 ====================
@@ -2905,7 +3004,7 @@ img, video { max-width: 100%; height: auto; }
     }
 
     // ==================== 渲染时间轴（个人统计隔离，列表可叠加只读节日） ====================
-    function renderTimeline() {
+    function renderTimeline(animateReveal = false) {
       const userList = events.map(ev => ({ ev, st: computeEventStatus(ev) }));
       document.getElementById('stat-total').textContent = String(userList.length);
       document.getElementById('stat-soon').textContent = String(userList.filter(x => x.st.upcoming && x.st.days <= 30).length);
@@ -2917,13 +3016,17 @@ img, video { max-width: 100%; height: auto; }
       const box = document.getElementById('timeline-list');
       if (list.length === 0) {
         box.innerHTML = `<p class="text-xs text-[#968D83] py-8 text-center">暂无时间轴记录</p>`;
+        syncFoldButton('timeline-fold-wrap', 'timeline-fold-btn', 'timeline-fold-label', 0, TIMELINE_FOLD_LIMIT, ui.timelineExpanded, '条');
         return;
       }
-      box.innerHTML = list.map(({ ev, st }) => {
+      const showAll = ui.timelineExpanded || list.length <= TIMELINE_FOLD_LIMIT;
+      const visibleList = showAll ? list : list.slice(0, TIMELINE_FOLD_LIMIT);
+      box.innerHTML = visibleList.map(({ ev, st }, idx) => {
         const acc = getAccent(ev.color);
         const cat = getCat(ev.category);
+        const revealCls = animateReveal && idx >= TIMELINE_FOLD_LIMIT ? ' fold-reveal' : '';
         return `
-          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+          <div data-open-id="${escapeHtml(ev.id)}" class="bento-inset r-inset flex items-center justify-between gap-3 p-3.5 cursor-pointer${revealCls}">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${acc.dot} shrink-0"></span>
               <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
@@ -2940,6 +3043,7 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>`;
       }).join('');
+      syncFoldButton('timeline-fold-wrap', 'timeline-fold-btn', 'timeline-fold-label', list.length, TIMELINE_FOLD_LIMIT, ui.timelineExpanded, '条');
     }
 
     // ==================== 设置页存储与 iCloud 备份时间 ====================
@@ -5858,6 +5962,8 @@ img, video { max-width: 100%; height: auto; }
       try {
         const hv = localStorage.getItem(SHOW_HOLIDAYS_KEY);
         if (hv === '0') ui.showHolidays = false;
+        ui.cardsExpanded = localStorage.getItem(CARDS_EXPANDED_KEY) === '1';
+        ui.timelineExpanded = localStorage.getItem(TIMELINE_EXPANDED_KEY) === '1';
       } catch (e) {}
 
       // 唤醒 iOS 非 <button> 元素的即时 :active 按压回弹
@@ -6040,6 +6146,16 @@ img, video { max-width: 100%; height: auto; }
         ui.milestoneOpen = !ui.milestoneOpen;
         document.getElementById('milestone-body').classList.toggle('hidden', !ui.milestoneOpen);
         document.getElementById('toggle-milestone-btn').textContent = ui.milestoneOpen ? '收起 ⌃' : '展开 ⌄';
+      });
+      document.getElementById('events-fold-btn').addEventListener('click', () => {
+        ui.cardsExpanded = !ui.cardsExpanded;
+        try { localStorage.setItem(CARDS_EXPANDED_KEY, ui.cardsExpanded ? '1' : '0'); } catch (e) {}
+        renderEventGridOnly(ui.cardsExpanded);
+      });
+      document.getElementById('timeline-fold-btn').addEventListener('click', () => {
+        ui.timelineExpanded = !ui.timelineExpanded;
+        try { localStorage.setItem(TIMELINE_EXPANDED_KEY, ui.timelineExpanded ? '1' : '0'); } catch (e) {}
+        renderTimeline(ui.timelineExpanded);
       });
 
       document.getElementById('event-form').addEventListener('submit', e => {
