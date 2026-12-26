@@ -621,10 +621,11 @@ img, video { max-width: 100%; height: auto; }
       <!-- 2. 4 列可下钻 KPI 指标卡（带 > 指示符，点击滑出底部抽屉） -->
       <div id="kpi-drawer-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
 
-      <!-- 分类胶囊筛选 + 关键词快搜 + 排序（统一 36px 光学基线） -->
+      <!-- 分类胶囊筛选 + 节日开关 + 关键词快搜 + 排序（统一 36px 光学基线） -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
         <div id="cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full"></div>
         <div class="flex items-center gap-2 ml-auto sm:ml-0">
+          <button id="toggle-holidays-btn" type="button" class="btn-paper h-9 px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer">节日: 开</button>
           <input id="search-input" type="search" placeholder="搜日子..." class="editorial-input h-9 w-32 sm:w-40 px-3.5 rounded-full text-xs" />
           <select id="sort-select" class="editorial-input h-9 px-3.5 rounded-full text-xs font-medium shrink-0 cursor-pointer">
             <option value="soon">按临近优先</option>
@@ -970,6 +971,7 @@ img, video { max-width: 100%; height: auto; }
     const CORRUPT_BACKUP_KEY = 'days_glass_v1_corrupt_backup';
     const PRE_IMPORT_SNAPSHOT_KEY = 'days_glass_v1_pre_import_snapshot';
     const SPLASH_SESSION_KEY = 'days_glass_v1_splash_seen';
+    const SHOW_HOLIDAYS_KEY = 'days_glass_v1_holidays_visible';
     const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
     const MAX_IMPORT_ITEMS = 2000;
     const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -1019,7 +1021,223 @@ img, video { max-width: 100%; height: auto; }
     }
     function uid() { return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-    function getCat(k) { return CATEGORIES.find(c => c.key === k) || CATEGORIES[0]; }
+    function getCat(k) {
+      if (k === '节日') return HOLIDAY_CAT;
+      return CATEGORIES.find(c => c.key === k) || CATEGORIES[0];
+    }
+    const HOLIDAY_CAT = {
+      key: '节日',
+      bg: 'bg-[#C8552E]/10 text-[#C8552E] dark:bg-[#E07148]/18 dark:text-[#F0916D]',
+      svg: '<rect x="3.5" y="5.5" width="17" height="15" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.75"/><path d="M8 3.5V6.5M16 3.5V6.5M3.5 10h17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M12 13l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3 1-2Z" fill="currentColor"/>'
+    };
+
+    // ==================== 内置只读节日库（与用户 events 完全隔离，不入存储、不入备份、不可误删） ====================
+    const STATUTORY_HOLIDAYS_2026_2028 = [
+      // 2026 法定节假日与调休上班日
+      { id: 'builtin_stat_2026_ny', title: '2026 元旦', date: '2026-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '放假 1月1日–1月3日（共3天），1月4日（周日）调休上班' },
+      { id: 'builtin_work_2026_0104', title: '元旦调休上班', date: '2026-01-04', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年元旦调休补班（周日）' },
+      { id: 'builtin_work_2026_0214', title: '春节调休上班', date: '2026-02-14', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年春节前调休补班（周六）' },
+      { id: 'builtin_stat_2026_sf', title: '2026 春节', date: '2026-02-17', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 放假 2月15日–2月23日（共9天），2月14日/28日上班' },
+      { id: 'builtin_work_2026_0228', title: '春节调休上班', date: '2026-02-28', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年春节后调休补班（周六）' },
+      { id: 'builtin_stat_2026_qm', title: '2026 清明节', date: '2026-04-05', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '放假 4月4日–4月6日（共3天），无调休' },
+      { id: 'builtin_stat_2026_ld', title: '2026 劳动节', date: '2026-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '放假 5月1日–5月5日（共5天），5月9日（周六）调休上班' },
+      { id: 'builtin_work_2026_0509', title: '劳动节调休上班', date: '2026-05-09', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年劳动节调休补班（周六）' },
+      { id: 'builtin_stat_2026_dw', title: '2026 端午节', date: '2026-06-19', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 放假 6月19日–6月21日（共3天），无调休' },
+      { id: 'builtin_work_2026_0920', title: '国庆调休上班', date: '2026-09-20', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年国庆节前调休补班（周日）' },
+      { id: 'builtin_stat_2026_zq', title: '2026 中秋节', date: '2026-09-25', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 放假 9月25日–9月27日（共3天）' },
+      { id: 'builtin_stat_2026_gq', title: '2026 国庆节', date: '2026-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '放假 10月1日–10月7日（共7天），9月20日/10月10日上班' },
+      { id: 'builtin_work_2026_1010', title: '国庆调休上班', date: '2026-10-10', holidayTag: '班', subType: '调休补班', color: 'slate', note: '2026 年国庆节后调休补班（周六）' },
+      // 2027 法定节假日（正日精确，具体调休以当年国务院通知为准）
+      { id: 'builtin_stat_2027_ny', title: '2027 元旦', date: '2027-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 1月1日–1月3日（具体调休以国务院通知为准）' },
+      { id: 'builtin_stat_2027_sf', title: '2027 春节', date: '2027-02-06', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2027_qm', title: '2027 清明节', date: '2027-04-05', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '参考排期 4月3日–4月5日（以当年通知为准）' },
+      { id: 'builtin_stat_2027_ld', title: '2027 劳动节', date: '2027-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '参考排期 5月1日–5月5日（调休以当年通知为准）' },
+      { id: 'builtin_stat_2027_dw', title: '2027 端午节', date: '2027-06-09', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2027_zq', title: '2027 中秋节', date: '2027-09-15', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2027_gq', title: '2027 国庆节', date: '2027-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 10月1日–10月7日（调休以当年通知为准）' },
+      // 2028 法定节假日（正日精确，具体调休以当年国务院通知为准）
+      { id: 'builtin_stat_2028_ny', title: '2028 元旦', date: '2028-01-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '参考排期 1月1日–1月3日（具体调休以国务院通知为准）' },
+      { id: 'builtin_stat_2028_sf', title: '2028 春节', date: '2028-01-26', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '农历正月初一 · 调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2028_qm', title: '2028 清明节', date: '2028-04-04', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '参考排期 4月2日–4月4日（以当年通知为准）' },
+      { id: 'builtin_stat_2028_ld', title: '2028 劳动节', date: '2028-05-01', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2028_dw', title: '2028 端午节', date: '2028-05-28', holidayTag: '休', subType: '法定节假日', color: 'sage', note: '农历五月初五 · 调休安排以当年国务院通知为准' },
+      { id: 'builtin_stat_2028_gq', title: '2028 国庆节', date: '2028-10-01', holidayTag: '休', subType: '法定节假日', color: 'terracotta', note: '与中秋邻近，合并连休与调休以当年国务院通知为准' },
+      { id: 'builtin_stat_2028_zq', title: '2028 中秋节', date: '2028-10-03', holidayTag: '休', subType: '法定节假日', color: 'ochre', note: '农历八月十五 · 调休安排以当年国务院通知为准' }
+    ];
+
+    const WINTER_SOLSTICE_MAP = { 2026: '2026-12-22', 2027: '2027-12-22', 2028: '2028-12-21' };
+    const LUNAR_FESTIVAL_DEFS = [
+      { key: 'yx', title: '元宵节', month: 1, day: 15, note: '农历正月十五 · 赏花灯吃元宵' },
+      { key: 'ltt', title: '龙抬头', month: 2, day: 2, note: '农历二月初二 · 春耕祈福' },
+      { key: 'qx', title: '七夕节', month: 7, day: 7, note: '农历七月初七 · 传统乞巧节' },
+      { key: 'zy', title: '中元节', month: 7, day: 15, note: '农历七月十五 · 传统祭祖节' },
+      { key: 'cy', title: '重阳节', month: 9, day: 9, note: '农历九月初九 · 登高敬老' },
+      { key: 'lb', title: '腊八节', month: 12, day: 8, note: '农历腊月初八 · 喝腊八粥' },
+      { key: 'xn', title: '小年', month: 12, day: 23, note: '农历腊月廿三（北方）· 迎春扫尘' }
+    ];
+
+    function nthWeekdayOfMonth(year, month, weekday, n) {
+      const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+      const offset = (weekday - first + 7) % 7;
+      const day = 1 + offset + (n - 1) * 7;
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    let _lunarFmt = null;
+    try {
+      _lunarFmt = new Intl.DateTimeFormat('en-u-ca-chinese', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' });
+    } catch (e) {}
+
+    function buildBuiltinHolidays() {
+      const list = [];
+      STATUTORY_HOLIDAYS_2026_2028.forEach(item => {
+        list.push({
+          ...item,
+          mode: 'countdown',
+          category: '节日',
+          pinned: false,
+          readonly: true
+        });
+      });
+
+      const years = [2026, 2027, 2028];
+      if (_lunarFmt) {
+        years.forEach(y => {
+          const endMs = Date.UTC(y, 11, 31);
+          for (let ms = Date.UTC(y, 0, 1); ms <= endMs; ms += 86400000) {
+            const parts = _lunarFmt.formatToParts(new Date(ms));
+            const mVal = parts.find(p => p.type === 'month')?.value || '';
+            const dVal = parts.find(p => p.type === 'day')?.value || '';
+            if (!/^\d+$/.test(mVal) || !/^\d+$/.test(dVal)) continue; // 跳过闰月
+            const lm = Number(mVal);
+            const ld = Number(dVal);
+            const ymd = formatUtcYmd(ms);
+            if (lm === 1 && ld === 1) {
+              const eveYmd = addDaysYmd(ymd, -1);
+              list.push({
+                id: `builtin_lunar_${y}_cx`,
+                title: '除夕',
+                date: eveYmd,
+                mode: 'countdown',
+                category: '节日',
+                color: 'terracotta',
+                note: '农历岁末除夕夜 · 阖家团圆',
+                subType: '传统节日',
+                holidayTag: '俗',
+                pinned: false,
+                readonly: true
+              });
+            }
+            const hit = LUNAR_FESTIVAL_DEFS.find(f => f.month === lm && f.day === ld);
+            if (hit) {
+              list.push({
+                id: `builtin_lunar_${y}_${hit.key}`,
+                title: hit.title,
+                date: ymd,
+                mode: 'countdown',
+                category: '节日',
+                color: 'ochre',
+                note: hit.note,
+                subType: '传统节日',
+                holidayTag: '俗',
+                pinned: false,
+                readonly: true
+              });
+            }
+          }
+        });
+      }
+
+      years.forEach(y => {
+        if (WINTER_SOLSTICE_MAP[y]) {
+          list.push({
+            id: `builtin_solar_${y}_dz`,
+            title: '冬至',
+            date: WINTER_SOLSTICE_MAP[y],
+            mode: 'countdown',
+            category: '节日',
+            color: 'slate',
+            note: '二十四节气 · 吃饺子/汤圆，数九寒天开始',
+            subType: '传统节气',
+            holidayTag: '俗',
+            pinned: false,
+            readonly: true
+          });
+        }
+        const common = [
+          { key: 'val', title: '情人节', date: `${y}-02-14`, note: '常见纪念日 · 2月14日' },
+          { key: 'wom', title: '国际妇女节', date: `${y}-03-08`, note: '常见纪念日 · 3月8日' },
+          { key: 'arb', title: '植树节', date: `${y}-03-12`, note: '常见纪念日 · 3月12日' },
+          { key: 'wval', title: '白色情人节', date: `${y}-03-14`, note: '常见纪念日 · 3月14日' },
+          { key: 'apr', title: '愚人节', date: `${y}-04-01`, note: '常见纪念日 · 4月1日' },
+          { key: 'mom', title: '母亲节', date: nthWeekdayOfMonth(y, 5, 0, 2), note: '五月第二个周日 · 感恩母亲' },
+          { key: 'kid', title: '国际儿童节', date: `${y}-06-01`, note: '常见纪念日 · 6月1日' },
+          { key: 'dad', title: '父亲节', date: nthWeekdayOfMonth(y, 6, 0, 3), note: '六月第三个周日 · 感恩父亲' },
+          { key: 'tch', title: '教师节', date: `${y}-09-10`, note: '常见纪念日 · 9月10日' },
+          { key: 'hlw', title: '万圣节前夜', date: `${y}-10-31`, note: '常见纪念日 · 10月31日' },
+          { key: 'xme', title: '平安夜', date: `${y}-12-24`, note: '常见纪念日 · 12月24日' },
+          { key: 'xms', title: '圣诞节', date: `${y}-12-25`, note: '常见纪念日 · 12月25日' },
+          { key: 'nye', title: '跨年夜', date: `${y}-12-31`, note: '岁末告别 · 迎接新年' }
+        ];
+        common.forEach(c => {
+          list.push({
+            id: `builtin_obs_${y}_${c.key}`,
+            title: c.title,
+            date: c.date,
+            mode: 'countdown',
+            category: '节日',
+            color: 'espresso',
+            note: c.note,
+            subType: '常见纪念日',
+            holidayTag: '纪',
+            pinned: false,
+            readonly: true
+          });
+        });
+      });
+
+      return list;
+    }
+
+    const BUILTIN_HOLIDAYS = buildBuiltinHolidays();
+    // ICU 农历 2027 年腊月/正月各差一天（除夕/元宵晚一天），按香港天文台对照表定点校正
+    BUILTIN_HOLIDAYS.forEach(h => {
+      if (h.id === 'builtin_lunar_2027_cx') h.date = '2027-02-05';
+      if (h.id === 'builtin_lunar_2027_yx') h.date = '2027-02-20';
+    });
+    const BUILTIN_HOLIDAY_MAP = new Map(BUILTIN_HOLIDAYS.map(h => [h.id, h]));
+
+    function getActiveHolidays() {
+      if (!ui.showHolidays) return [];
+      const today = todayYmd();
+      // 卡片墙与时间轴默认仅展示今日及未来 365 天内的节日，避免重复堆叠三年同类节日
+      const horizon = addDaysYmd(today, 366);
+      return BUILTIN_HOLIDAYS.filter(h => h.date >= today && h.date <= horizon);
+    }
+
+    function openHolidayDetail(holidayId) {
+      const h = BUILTIN_HOLIDAY_MAP.get(holidayId);
+      if (!h) return;
+      const st = computeEventStatus(h);
+      const tagBadge = h.holidayTag === '休'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#C8552E]/12 text-[#C8552E] dark:bg-[#E07148]/20 dark:text-[#F0916D]">法定休</span>'
+        : h.holidayTag === '班'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#465F75]/15 text-[#3F566B] dark:bg-[#7A9BB8]/20 dark:text-[#A4C1DA]">调休班</span>'
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/[0.06] dark:bg-white/[0.10] text-[#6B635B] dark:text-[#B5ACA2]">${escapeHtml(h.subType || '内置节日')}</span>`;
+      document.getElementById('drawer-title').textContent = h.title;
+      document.getElementById('drawer-subtitle').textContent = `${st.subDate} · ${h.subType || '内置只读节日'}`;
+      document.getElementById('drawer-list').innerHTML = `
+        <div class="bento-inset r-inset p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">${tagBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/[0.04] dark:bg-white/[0.08] text-[#78716C] dark:text-[#B5ACA2]">只读 · 内置</span></div>
+            <span class="font-editorial text-lg font-semibold text-[#C8552E] dark:text-[#E07148] tabular-nums">${st.badge} ${st.days === 0 && st.badge === '就是今天' ? '' : `${st.days}${st.unit}`}</span>
+          </div>
+          <p class="text-xs text-[#6B635B] dark:text-[#B5ACA2] leading-relaxed">${escapeHtml(h.note)}</p>
+          <p class="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] font-mono text-[10px] text-[#968D83]">内置节日库与个人数据完全隔离：不写入本地账本/备份，恢复不冲突，不可修改或删除。如需关闭显示，可点卡片墙「节日: 开/关」。</p>
+        </div>`;
+      document.getElementById('drilldown-drawer').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
     function getAccent(id) {
       return ACCENTS.find(a => a.id === id) || ACCENTS[0];
     }
@@ -1195,7 +1413,8 @@ img, video { max-width: 100%; height: auto; }
       posterEventId: null,
       posterStyle: 'paper',
       confirmCb: null,
-      refreshing: false
+      refreshing: false,
+      showHolidays: true
     };
 
     function loadData() {
@@ -1462,7 +1681,7 @@ img, video { max-width: 100%; height: auto; }
     function initStaticControlGrids() {
       const catBar = document.getElementById('cat-filter-bar');
       if (catBar && !catBar.dataset.built) {
-        const allCats = ['全部', ...CATEGORIES.map(c => c.key)];
+        const allCats = ['全部', '节日', ...CATEGORIES.map(c => c.key)];
         catBar.innerHTML = allCats.map(k =>
           `<button type="button" data-filter-cat="${escapeHtml(k)}" class="h-9 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer">${escapeHtml(k)}</button>`
         ).join('');
@@ -1501,8 +1720,26 @@ img, video { max-width: 100%; height: auto; }
       });
     }
 
+    function syncHolidayToggleBtn() {
+      const btn = document.getElementById('toggle-holidays-btn');
+      if (!btn) return;
+      btn.textContent = ui.showHolidays ? '节日: 开' : '节日: 关';
+      btn.className = `h-9 px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+        ui.showHolidays ? 'btn-terra' : 'btn-paper text-[#78716C] dark:text-[#B5ACA2]'
+      }`;
+    }
+
+    function holidayTagHtml(ev) {
+      if (!ev.readonly) return '';
+      if (ev.holidayTag === '休') return '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-[#C8552E]/12 text-[#C8552E] dark:bg-[#E07148]/22 dark:text-[#F0916D]">休</span>';
+      if (ev.holidayTag === '班') return '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-[#465F75]/15 text-[#3F566B] dark:bg-[#7A9BB8]/22 dark:text-[#A4C1DA]">班</span>';
+      return '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-black/[0.05] dark:bg-white/[0.08] text-[#78716C] dark:text-[#B5ACA2]">内置</span>';
+    }
+
     function renderEventGridOnly() {
-      const enriched = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+      const enrichedUser = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+      const enrichedHolidays = getActiveHolidays().map(ev => ({ ev, st: computeEventStatus(ev) }));
+      const enriched = [...enrichedUser, ...enrichedHolidays];
       const q = ui.query.trim().toLowerCase();
       let list = enriched.filter(x => {
         const matchCat = ui.cat === '全部' || x.ev.category === ui.cat;
@@ -1515,22 +1752,26 @@ img, video { max-width: 100%; height: auto; }
 
       const grid = document.getElementById('events-grid');
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">没有找到匹配的私有纪念日</div>`;
+        const emptyMsg = ui.cat === '节日' && !ui.showHolidays ? '已关闭内置节日显示，点击「节日: 关」重新开启' : '没有找到匹配的纪念日或节日';
+        grid.innerHTML = `<div class="col-span-2 lg:col-span-3 bento-card r-card p-10 text-center text-xs text-[#968D83]">${emptyMsg}</div>`;
         return;
       }
       grid.innerHTML = list.map(({ ev, st }) => {
         const cat = getCat(ev.category);
         const acc = getAccent(ev.color);
         const subLine = ev.note || st.extra;
+        const roBadge = holidayTagHtml(ev);
+        const modeLabel = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
         return `
           <div data-open-id="${escapeHtml(ev.id)}" class="bento-card r-card h-full min-h-[184px] sm:min-h-[198px] flex flex-col justify-between p-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
             <div class="flex items-center justify-between gap-2">
               <span class="w-9 h-9 r-icon ${cat.bg} ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
               </span>
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
+              <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EFEAE0]/90 dark:bg-white/[0.07] text-[#575049] dark:text-[#D1C9BE] truncate">
                 <span class="w-1.5 h-1.5 rounded-full ${acc.dot} shrink-0"></span>
                 ${st.badge}
+                ${roBadge}
               </span>
             </div>
 
@@ -1545,7 +1786,7 @@ img, video { max-width: 100%; height: auto; }
 
             <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1.5 font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">
               <span class="tabular-nums truncate">${ev.date}</span>
-              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数'}</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] shrink-0 text-[10px] tracking-wider">${modeLabel}</span>
             </div>
           </div>`;
       }).join('');
@@ -1696,6 +1937,7 @@ img, video { max-width: 100%; height: auto; }
 
       // 分类胶囊筛选（仅切高亮，不销毁按钮）
       syncCatFilterUI();
+      syncHolidayToggleBtn();
 
       // 卡片墙筛选、搜索与排序
       renderEventGridOnly();
@@ -1752,7 +1994,10 @@ img, video { max-width: 100%; height: auto; }
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
               <div class="min-w-0">
-                <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                  ${holidayTagHtml(ev)}
+                </div>
                 <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] truncate">${escapeHtml(ev.note || st.extra)}</p>
               </div>
             </div>
@@ -1770,14 +2015,23 @@ img, video { max-width: 100%; height: auto; }
       const today = todayYmd();
 
       calMatchMap = {};
+      const monthPrefix = `${y}-${String(m).padStart(2, '0')}-`;
       events.forEach(ev => {
         const [, em, ed] = ev.date.split('-').map(Number);
         const target = ev.mode === 'annual' ? clampAnnualYmd(y, em, ed) : ev.date;
-        if (target.startsWith(`${y}-${String(m).padStart(2, '0')}-`)) {
+        if (target.startsWith(monthPrefix)) {
           if (!calMatchMap[target]) calMatchMap[target] = [];
           calMatchMap[target].push(ev);
         }
       });
+      if (ui.showHolidays) {
+        BUILTIN_HOLIDAYS.forEach(h => {
+          if (h.date.startsWith(monthPrefix)) {
+            if (!calMatchMap[h.date]) calMatchMap[h.date] = [];
+            calMatchMap[h.date].push(h);
+          }
+        });
+      }
 
       const grid = document.getElementById('cal-grid');
       let html = '';
@@ -1808,12 +2062,15 @@ img, video { max-width: 100%; height: auto; }
       renderCalendarDayList();
     }
 
-    // ==================== 渲染时间轴 ====================
+    // ==================== 渲染时间轴（个人统计隔离，列表可叠加只读节日） ====================
     function renderTimeline() {
-      const list = events.map(ev => ({ ev, st: computeEventStatus(ev) })).sort((a, b) => a.st.sortKey - b.st.sortKey);
-      document.getElementById('stat-total').textContent = String(list.length);
-      document.getElementById('stat-soon').textContent = String(list.filter(x => x.st.upcoming && x.st.days <= 30).length);
-      document.getElementById('stat-elapsed').textContent = String(list.reduce((s, x) => s + x.st.elapsedDays, 0));
+      const userList = events.map(ev => ({ ev, st: computeEventStatus(ev) }));
+      document.getElementById('stat-total').textContent = String(userList.length);
+      document.getElementById('stat-soon').textContent = String(userList.filter(x => x.st.upcoming && x.st.days <= 30).length);
+      document.getElementById('stat-elapsed').textContent = String(userList.reduce((s, x) => s + x.st.elapsedDays, 0));
+
+      const holidayList = getActiveHolidays().map(ev => ({ ev, st: computeEventStatus(ev) }));
+      const list = [...userList, ...holidayList].sort((a, b) => a.st.sortKey - b.st.sortKey);
 
       const box = document.getElementById('timeline-list');
       if (list.length === 0) {
@@ -1829,8 +2086,11 @@ img, video { max-width: 100%; height: auto; }
               <span class="w-2.5 h-2.5 rounded-full ${acc.dot} shrink-0"></span>
               <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg></span>
               <div class="min-w-0">
-                <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
-                <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums truncate">${st.subDate} · ${st.extra}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-semibold truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+                  ${holidayTagHtml(ev)}
+                </div>
+                <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums truncate">${st.subDate} · ${ev.readonly ? escapeHtml(ev.subType || '内置节日') : st.extra}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1975,7 +2235,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v8');
+          const cache = await caches.open('days-glass-pwa-v10');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2026,6 +2286,10 @@ img, video { max-width: 100%; height: auto; }
     }
 
     function openModal(editId = null, presetDate = null) {
+      if (editId && String(editId).startsWith('builtin_')) {
+        openHolidayDetail(editId);
+        return;
+      }
       const delBtn = document.getElementById('f-delete-btn');
       const posterBtn = document.getElementById('f-poster-btn');
       if (editId) {
@@ -2143,9 +2407,15 @@ img, video { max-width: 100%; height: auto; }
       const splashEl = document.getElementById('app-splash');
       if (splashEl) splashEl.addEventListener('click', dismissSplash);
 
+      try {
+        const hv = localStorage.getItem(SHOW_HOLIDAYS_KEY);
+        if (hv === '0') ui.showHolidays = false;
+      } catch (e) {}
+
       // 唤醒 iOS 非 <button> 元素的即时 :active 按压回弹
       document.addEventListener('touchstart', () => {}, { passive: true });
       initStaticControlGrids();
+      syncHolidayToggleBtn();
 
       let storedTheme = null;
       try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
@@ -2237,6 +2507,12 @@ img, video { max-width: 100%; height: auto; }
         if (!btn || ui.cat === btn.dataset.filterCat) return;
         ui.cat = btn.dataset.filterCat;
         syncCatFilterUI();
+        renderEventGridOnly();
+      });
+      document.getElementById('toggle-holidays-btn').addEventListener('click', () => {
+        ui.showHolidays = !ui.showHolidays;
+        try { localStorage.setItem(SHOW_HOLIDAYS_KEY, ui.showHolidays ? '1' : '0'); } catch (e) {}
+        syncHolidayToggleBtn();
         renderEventGridOnly();
       });
       document.getElementById('f-cat-grid').addEventListener('click', e => {
