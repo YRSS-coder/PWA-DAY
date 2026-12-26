@@ -241,7 +241,7 @@ img, video { max-width: 100%; height: auto; }
     .r-sheet { border-radius: var(--r-hero) var(--r-hero) 0 0; }
     @media (min-width: 640px) { .r-sheet { border-radius: var(--r-hero); } }
     @supports (corner-shape: squircle) {
-      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet { corner-shape: squircle; }
+      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input { corner-shape: squircle; }
     }
 
     /* 滚动区卡片：零 backdrop-filter，半透明渐变 + 顶部高光边，消除滚动与按压重绘 */
@@ -567,7 +567,7 @@ img, video { max-width: 100%; height: auto; }
       min-height: 56px;
     }
     @media (min-width: 640px) {
-      .ws-cell { gap: 6px; padding: 6px 4px; }
+      .ws-cell { gap: 6px; padding: 6px 4px; min-height: 68px; }
       .ws-cal-grid[data-rows="5"] .ws-cell,
       .ws-cal-grid[data-rows="5"] .ws-cell-empty,
       .ws-cal-grid[data-rows="6"] .ws-cell,
@@ -657,8 +657,6 @@ img, video { max-width: 100%; height: auto; }
     .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
     .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
     .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
-    .ws-legend-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-secondary); }
-    .ws-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 14px; row-gap: 6px; padding-top: 4px; }
     .ws-stat-card { padding: 20px 16px; }
     @media (min-width: 640px) { .ws-stat-card { padding: 24px; } }
     .ws-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -670,6 +668,7 @@ img, video { max-width: 100%; height: auto; }
       justify-content: center;
       gap: 2px;
       aspect-ratio: 1 / 0.96;
+      min-height: 58px;
       padding: 6px 2px;
       border-radius: 24%;
     }
@@ -724,11 +723,6 @@ img, video { max-width: 100%; height: auto; }
       .ws-stat-tile { border-radius: 22%; }
     }
     /* ===== Apple 原生风：连续曲率 R 角 + 分组列表 + 分段控件 ===== */
-    @supports (corner-shape: squircle) {
-      .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-stat-tile, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input {
-        corner-shape: squircle;
-      }
-    }
     .ws-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 14px; background: var(--bg-recessed); }
     .ws-seg-btn { border: 0; background: transparent; color: var(--ink-secondary); font-size: 14.5px; font-weight: 600; padding: 11px 4px; border-radius: 11px; cursor: pointer; white-space: nowrap; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
     .ws-seg-btn.ws-on { background: var(--bg-surface); color: var(--ink-primary); box-shadow: 0 2px 8px rgba(28,25,23,.12), 0 0 0 .5px rgba(28,25,23,.05); }
@@ -2559,6 +2553,8 @@ img, video { max-width: 100%; height: auto; }
         if (corrupt) return { label: '损坏原始副本', key: CORRUPT_BACKUP_KEY, data: corrupt, fname: `DaysGlass_corrupt_backup_${todayYmd()}.json` };
         const preImport = localStorage.getItem(PRE_IMPORT_SNAPSHOT_KEY);
         if (preImport) return { label: '导入前快照', key: PRE_IMPORT_SNAPSHOT_KEY, data: preImport, fname: `DaysGlass_pre_import_snapshot_${todayYmd()}.json` };
+        const schedCorrupt = localStorage.getItem('days_glass_v1_schedule_corrupt');
+        if (schedCorrupt) return { label: '班表损坏原始副本', key: 'days_glass_v1_schedule_corrupt', data: schedCorrupt, fname: `DaysGlass_schedule_corrupt_${todayYmd()}.json` };
       } catch (e) {}
       return null;
     }
@@ -2661,7 +2657,9 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v25');
+          const keys = await caches.keys();
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v26';
+          const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2833,8 +2831,9 @@ img, video { max-width: 100%; height: auto; }
       const KEY = 'days_glass_v1_schedule';
       const CORRUPT_KEY = 'days_glass_v1_schedule_corrupt';
       const VALID_SHIFTS = new Set(['day', 'early', 'night', 'off', 'holiday']);
+      const SHIFT_PILL_CLS = { day: 'ws-pill-day', early: 'ws-pill-early', night: 'ws-pill-night', holiday: 'ws-pill-holiday', off: 'ws-pill-off' };
       const VALID_ROT_SHIFTS = new Set(['day', 'early', 'night', 'off']);
-      const TIME_RE = /^\d{2}:\d{2}$/;
+      const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
       const MONTH_RE = /^\d{4}-\d{2}$/;
 
       function defaultShifts() {
@@ -3146,7 +3145,7 @@ img, video { max-width: 100%; height: auto; }
         const monthOpts = Array.from({ length: 12 }, (_, i) => i + 1).map(m => `<option value="${m}" ${m === am ? 'selected' : ''}>${m}月</option>`).join('');
         const seqChips = d.sequence.length
           ? d.sequence.map((x, i) => {
-              const cls = x === 'day' ? 'ws-pill-day' : x === 'early' ? 'ws-pill-early' : x === 'night' ? 'ws-pill-night' : 'ws-pill-off';
+              const cls = SHIFT_PILL_CLS[x] || 'ws-pill-off';
               const label = x === 'day' ? '白' : x === 'early' ? '早' : x === 'night' ? '夜' : '休';
               return `<span class="ws-seq-chip ${cls} border" title="点击移除" data-ws-seq-rm="${i}">${label} ×</span>`;
             }).join('')
@@ -3373,7 +3372,7 @@ img, video { max-width: 100%; height: auto; }
           const info = resolveDay(ymd);
           const isToday = ymd === today;
           const isSel = ymd === wsUi.selectedDay;
-          const pillCls = info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'early' ? 'ws-pill-early' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
+          const pillCls = SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off';
           const shortTxt = info.shift ? info.shift.short : '休';
           const statMicro = info.statutory
             ? `<span class="ws-micro-r ${info.statutory.tag === '休' ? 'ws-micro-rest' : 'ws-micro-work'}">${info.statutory.tag}</span>`
@@ -3481,7 +3480,7 @@ img, video { max-width: 100%; height: auto; }
         document.getElementById('ws-drawer-body').innerHTML = `
           <div class="bento-inset r-inset p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="ws-pill ${info.shiftId === 'day' ? 'ws-pill-day' : info.shiftId === 'early' ? 'ws-pill-early' : info.shiftId === 'night' ? 'ws-pill-night' : info.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off'}">${shift.name}</span>
+              <span class="ws-pill ${SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off'}">${shift.name}</span>
               <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
             </div>
             ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
@@ -3898,10 +3897,10 @@ img, video { max-width: 100%; height: auto; }
       document.getElementById('event-form').addEventListener('submit', e => {
         e.preventDefault();
         const rawId = document.getElementById('f-id').value.trim();
-        const safeEditId = SAFE_ID_RE.test(rawId) ? rawId : '';
-        const title = document.getElementById('f-title').value.trim();
+        const safeEditId = (SAFE_ID_RE.test(rawId) && !rawId.startsWith('builtin_')) ? rawId : '';
+        const title = document.getElementById('f-title').value.trim().slice(0, 60);
         const date = document.getElementById('f-date').value;
-        const note = document.getElementById('f-note').value.trim();
+        const note = document.getElementById('f-note').value.trim().slice(0, 120);
         const pinned = document.getElementById('f-pinned').checked;
         if (!title || !isValidYmd(date)) { showToast('请填写有效的纪念日名称与日期', 'err'); return; }
         if (pinned) events.forEach(x => { x.pinned = false; });
@@ -3962,9 +3961,14 @@ img, video { max-width: 100%; height: auto; }
         const snap = getEmergencySnapshot();
         if (!snap) { showToast('当前没有可导出的应急快照', 'err'); return; }
         downloadBlob(new Blob([snap.data], { type: 'application/json' }), snap.fname);
-        try { localStorage.removeItem(snap.key); } catch (err) {}
-        renderSnapshotButton();
-        showToast(`已下载${snap.label}，本地副本已清除`);
+        showToast(`已下载${snap.label}，本地副本保留，可再次下载`);
+        setTimeout(() => {
+          if (confirm(`确认「${snap.fname}」已保存成功？\n\n点「确定」清除本地应急副本，点「取消」保留。`)) {
+            try { localStorage.removeItem(snap.key); } catch (err) {}
+            renderSnapshotButton();
+            showToast('本地应急副本已清除');
+          }
+        }, 600);
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
