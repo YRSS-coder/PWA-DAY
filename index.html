@@ -458,9 +458,9 @@ img, video { max-width: 100%; height: auto; }
       --ws-early-bg: #DCEBF5;
       --ws-early-fg: #1D4E6B;
       --ws-early-bd: rgba(47, 111, 151, 0.32);
-      --ws-night-bg: #5E7E9E;
+      --ws-night-bg: #6B635B;
       --ws-night-fg: #F6F2EA;
-      --ws-night-bd: #5E7E9E;
+      --ws-night-bd: #6B635B;
       --ws-off-bg: #E1EFE5;
       --ws-off-fg: #2E523A;
       --ws-off-bd: rgba(77, 115, 88, 0.28);
@@ -478,7 +478,7 @@ img, video { max-width: 100%; height: auto; }
       --ws-early-bg: rgba(110, 168, 205, 0.20);
       --ws-early-fg: #A8D2EE;
       --ws-early-bd: rgba(110, 168, 205, 0.38);
-      --ws-night-bg: #54748F;
+      --ws-night-bg: #8A8178;
       --ws-night-fg: #F5F0E8;
       --ws-night-bd: rgba(150, 184, 212, 0.36);
       --ws-off-bg: rgba(134, 179, 148, 0.18);
@@ -2661,7 +2661,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v23');
+          const cache = await caches.open('days-glass-pwa-v24');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
