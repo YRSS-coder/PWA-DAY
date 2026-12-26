@@ -467,6 +467,9 @@ img, video { max-width: 100%; height: auto; }
       --ws-early-bg: #DCEBF5;
       --ws-early-fg: #1D4E6B;
       --ws-early-bd: rgba(47, 111, 151, 0.32);
+      --ws-early-night-bg: #DCE6EE;
+      --ws-early-night-fg: #344B5E;
+      --ws-early-night-bd: rgba(65, 92, 114, 0.34);
       --ws-night-bg: #6B635B;
       --ws-night-fg: #F6F2EA;
       --ws-night-bd: #6B635B;
@@ -487,6 +490,9 @@ img, video { max-width: 100%; height: auto; }
       --ws-early-bg: rgba(110, 168, 205, 0.20);
       --ws-early-fg: #A8D2EE;
       --ws-early-bd: rgba(110, 168, 205, 0.38);
+      --ws-early-night-bg: rgba(114, 140, 162, 0.24);
+      --ws-early-night-fg: #C0D4E4;
+      --ws-early-night-bd: rgba(132, 158, 180, 0.42);
       --ws-night-bg: #8A8178;
       --ws-night-fg: #F5F0E8;
       --ws-night-bd: rgba(150, 184, 212, 0.36);
@@ -654,15 +660,25 @@ img, video { max-width: 100%; height: auto; }
       padding: 0 7px;
       font-size: 12.5px;
     }
+    .ws-cell .ws-pill.ws-pill-2ch {
+      min-width: 32px;
+      height: 21px;
+      padding: 0 5px;
+      font-size: 11px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
     @media (min-width: 640px) {
       .ws-micro-l { top: 6px; left: 7px; font-size: 10.5px; gap: 2px; }
       .ws-ovr-dot { width: 5px; height: 5px; }
       .ws-micro-r { top: 5px; right: 7px; font-size: 11px; }
       .ws-day-num { font-size: 18px; min-width: 30px; height: 28px; }
       .ws-cell .ws-pill { min-width: 34px; height: 24px; padding: 0 10px; font-size: 12.5px; }
+      .ws-cell .ws-pill.ws-pill-2ch { min-width: 40px; height: 24px; padding: 0 8px; font-size: 12px; }
     }
     .ws-pill-day { background: var(--ws-day-bg); color: var(--ws-day-fg); border-color: var(--ws-day-bd); }
     .ws-pill-early { background: var(--ws-early-bg); color: var(--ws-early-fg); border-color: var(--ws-early-bd); }
+    .ws-pill-early-night { background: var(--ws-early-night-bg); color: var(--ws-early-night-fg); border-color: var(--ws-early-night-bd); }
     .ws-pill-night { background: var(--ws-night-bg); color: var(--ws-night-fg); border-color: var(--ws-night-bd); }
     .ws-pill-off { background: var(--ws-off-bg); color: var(--ws-off-fg); border-color: var(--ws-off-bd); }
     .ws-pill-holiday { background: var(--ws-hol-bg); color: var(--ws-hol-fg); border: 1px dashed var(--ws-hol-bd); }
@@ -726,6 +742,7 @@ img, video { max-width: 100%; height: auto; }
       .ws-cell-empty { border-radius: 24%; }
       .ws-day-num { font-size: 14px; min-width: 18px; height: 17px; }
       .ws-cell .ws-pill { min-width: 20px; height: 15px; padding: 0 4px; font-size: 11px; }
+      .ws-cell .ws-pill.ws-pill-2ch { min-width: 26px; height: 16px; padding: 0 3px; font-size: 9.5px; }
       .ws-micro-l { top: 2px; left: 3px; font-size: 8px; }
       .ws-micro-r { top: 2px; right: 3px; font-size: 8px; }
       .ws-stat-grid { gap: 5px; }
@@ -3043,7 +3060,7 @@ img, video { max-width: 100%; height: auto; }
 
         if ('caches' in window) {
           const keys = await caches.keys();
-          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v31';
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v32';
           const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
@@ -3312,6 +3329,7 @@ img, video { max-width: 100%; height: auto; }
             const v = raw.overrides[ymd];
             if (!v || typeof v !== 'object' || !VALID_SHIFTS.has(v.shiftId)) return;
             const entry = { shiftId: v.shiftId, note: String(v.note ?? '').trim().slice(0, 60) };
+            if (v.shiftId === 'early' && (v.earlyKind === 'day' || v.earlyKind === 'night')) entry.earlyKind = v.earlyKind;
             if (v.shiftId === 'off' && isValidYmd(v.compOffFrom)) entry.compOffFrom = v.compOffFrom;
             overrides[ymd] = entry;
           });
@@ -3344,6 +3362,7 @@ img, video { max-width: 100%; height: auto; }
         settingsOpen: false,
         draft: null,
         drawerAction: null,
+        drawerEarlyKind: '',
         drawerDays: 1,
         drawerNote: '',
         drawerCompOn: false,
@@ -3542,7 +3561,7 @@ img, video { max-width: 100%; height: auto; }
           }
         });
         save();
-        const labelMap = { day: '白班', early: '早班', night: '夜班', off: '休息', holiday: '自定假' };
+        const labelMap = { day: '白班', early: '早班（按前一天自动判白早/夜早）', night: '夜班', off: '休息', holiday: '自定假' };
         exitBatchMode(false);
         render();
         showToast(`已将 ${count} 天批量设为${labelMap[shiftId] || shiftId}`);
@@ -3580,6 +3599,7 @@ img, video { max-width: 100%; height: auto; }
             source: 'override',
             isOverride: true,
             note: ovr.note || '',
+            earlyKind: (ovr.shiftId === 'early' && (ovr.earlyKind === 'day' || ovr.earlyKind === 'night')) ? ovr.earlyKind : '',
             compOffFrom: (ovr.shiftId === 'off' && isValidYmd(ovr.compOffFrom)) ? ovr.compOffFrom : '',
             statutory
           };
@@ -3616,11 +3636,52 @@ img, video { max-width: 100%; height: auto; }
         return { ymd, configured: true, shiftId: 'off', shift: shifts.off, source: 'default', isOverride: false, note: '', statutory };
       }
 
+      function resolveAutoEarlyKind(prevShiftId) {
+        return prevShiftId === 'night' ? 'night' : 'day';
+      }
+
+      function buildEarlyShiftObj(earlyKind, baseEarly) {
+        if (earlyKind === 'night') {
+          return { name: '夜早班', short: '夜早', start: '20:30', end: '05:30', kind: 'work', crossMidnight: true };
+        }
+        return {
+          name: '白早班',
+          short: '白早',
+          start: (baseEarly && baseEarly.start) || '08:30',
+          end: (baseEarly && baseEarly.end) || '17:30',
+          kind: 'work'
+        };
+      }
+
       function resolveDay(ymd) {
         const cur = resolveBase(ymd);
-        if (!cur.configured) return { ...cur, prevNight: false };
+        if (!cur.configured) return { ...cur, earlyKind: '', prevNight: false, prevNightName: '', prevNightEnd: '' };
         const prev = resolveBase(addDaysYmd(ymd, -1));
-        return { ...cur, prevNight: Boolean(prev.shift && prev.shift.crossMidnight) };
+        const prevPrev = prev.shiftId === 'early' ? resolveBase(addDaysYmd(ymd, -2)) : null;
+        const prevEarlyKind = prev.shiftId === 'early'
+          ? (prev.earlyKind || resolveAutoEarlyKind(prevPrev ? prevPrev.shiftId : ''))
+          : '';
+        const prevIsNight = prev.shiftId === 'night' || (prev.shiftId === 'early' && prevEarlyKind === 'night');
+        const prevNightName = prev.shiftId === 'early' && prevEarlyKind === 'night' ? '夜早班' : '夜班';
+        const prevNightEnd = prev.shiftId === 'early' && prevEarlyKind === 'night'
+          ? '05:30'
+          : ((state && state.shifts && state.shifts.night && state.shifts.night.end) || '08:30');
+
+        let earlyKind = '';
+        let shift = cur.shift;
+        if (cur.shiftId === 'early') {
+          const autoKind = resolveAutoEarlyKind(prev.shiftId);
+          earlyKind = (cur.earlyKind === 'day' || cur.earlyKind === 'night') ? cur.earlyKind : autoKind;
+          shift = buildEarlyShiftObj(earlyKind, cur.shift);
+        }
+        return {
+          ...cur,
+          shift,
+          earlyKind,
+          prevNight: prevIsNight,
+          prevNightName: prevIsNight ? prevNightName : '',
+          prevNightEnd: prevIsNight ? prevNightEnd : ''
+        };
       }
 
       function load() {
@@ -3889,11 +3950,15 @@ img, video { max-width: 100%; height: auto; }
 
       function computeStats(y, m) {
         const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        const counts = { day: 0, early: 0, night: 0, off: 0, holiday: 0 };
+        const counts = { day: 0, early: 0, earlyDay: 0, earlyNight: 0, night: 0, off: 0, holiday: 0 };
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const info = resolveBase(ymd);
+          const info = resolveDay(ymd);
           if (counts[info.shiftId] !== undefined) counts[info.shiftId]++;
+          if (info.shiftId === 'early') {
+            if (info.earlyKind === 'night') counts.earlyNight++;
+            else counts.earlyDay++;
+          }
         }
         const today = todayYmd();
         let nextRest = null;
@@ -3957,23 +4022,26 @@ img, video { max-width: 100%; height: auto; }
           const isToday = ymd === today;
           const isSel = !wsUi.batchMode && ymd === wsUi.selectedDay;
           const isBatchSel = wsUi.batchMode && wsUi.batchSelected.has(ymd);
-          const pillCls = SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off';
+          const isNightEarly = info.shiftId === 'early' && info.earlyKind === 'night';
+          const pillCls = isNightEarly ? 'ws-pill-early-night' : (SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off');
           const shortTxt = info.shift ? info.shift.short : '休';
+          const twoChCls = shortTxt.length >= 2 ? 'ws-pill-2ch' : '';
+          const showArrow = Boolean(info.prevNight || isNightEarly);
           const hasComp = Boolean(info.shiftId === 'off' && info.compOffFrom);
           const statMicro = info.statutory
             ? `<span class="ws-micro-r ${info.statutory.tag === '休' ? 'ws-micro-rest' : 'ws-micro-work'}">${info.statutory.tag}</span>`
             : '';
           const leftMicro = isBatchSel
             ? `<span class="ws-batch-check" aria-hidden="true">✓</span>`
-            : (info.isOverride || info.prevNight)
-              ? `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${info.prevNight ? '<span>↳</span>' : ''}</span>`
+            : (info.isOverride || showArrow)
+              ? `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${showArrow ? '<span>↳</span>' : ''}</span>`
               : '';
           const compMicro = hasComp ? `<span class="ws-micro-comp" title="调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换">调休</span>` : '';
           cells += `
             <button type="button" data-ymd="${ymd}" ${hasComp ? `aria-label="${d}日 ${shortTxt} 调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换"` : ''} class="ws-cell ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
               ${leftMicro}${statMicro}
               <span class="ws-day-num tabular-nums ${isToday ? 'ws-today' : ''}">${d}</span>
-              <span class="ws-pill ${pillCls}">${shortTxt}</span>
+              <span class="ws-pill ${pillCls} ${twoChCls}">${shortTxt}</span>
               ${compMicro}
             </button>`;
         }
@@ -4011,6 +4079,7 @@ img, video { max-width: 100%; height: auto; }
               <div class="bento-inset ws-stat-tile">
                 <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">早班</p>
                 <p class="font-editorial text-2xl sm:text-3xl leading-none font-semibold tabular-nums text-[#1D4E6B] dark:text-[#A8D2EE]">${st.counts.early}</p>
+                ${st.counts.early > 0 ? `<p class="font-mono text-[9px] leading-none text-[#78716C] dark:text-[#B5ACA2] tabular-nums">白${st.counts.earlyDay}·夜${st.counts.earlyNight}</p>` : ''}
               </div>
               <div class="bento-inset ws-stat-tile">
                 <p class="font-mono text-[10.5px] sm:text-[11px] text-[#78716C] dark:text-[#B5ACA2]">夜班</p>
@@ -4079,13 +4148,19 @@ img, video { max-width: 100%; height: auto; }
         document.getElementById('ws-drawer-sub').textContent = `${shift.name}（${shiftTimeText(shift)}）· ${srcMap[info.source] || '周期'}`;
 
         const act = wsUi.drawerAction || (info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : 'keep');
+        const prevInfo = resolveBase(addDaysYmd(ymd, -1));
+        const autoEarlyKind = resolveAutoEarlyKind(prevInfo.shiftId);
+        const effEarlyKind = (wsUi.drawerEarlyKind === 'day' || wsUi.drawerEarlyKind === 'night') ? wsUi.drawerEarlyKind : autoEarlyKind;
+        const baseEarlyShift = (state && state.shifts && state.shifts.early) || defaultShifts().early;
+        const dayEarlyTime = `${baseEarlyShift.start || '08:30'}–${baseEarlyShift.end || '17:30'}`;
+        const curPillCls = (info.shiftId === 'early' && info.earlyKind === 'night') ? 'ws-pill-early-night' : (SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off');
         const showCompOff = act === 'off' && isNormalWeekday(ymd);
         const showStepper = (act === 'off' && !(showCompOff && wsUi.drawerCompOn)) || act === 'holiday';
 
         document.getElementById('ws-drawer-body').innerHTML = `
           <div class="bento-inset r-inset p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="ws-pill ${SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off'}">${shift.name}</span>
+              <span class="ws-pill ${curPillCls}">${shift.name}</span>
               <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
             </div>
             ${info.compOffFrom ? (() => {
@@ -4093,7 +4168,7 @@ img, video { max-width: 100%; height: auto; }
               return `<p class="text-[11px] ${chk.ok ? 'text-[#9E6B1E] dark:text-[#ECC072]' : 'text-[#B91C1C] dark:text-[#FCA5A5]'}">调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换${chk.ok ? '' : `（未生效：${escapeHtml(chk.reason)}）`}</p>`;
             })() : ''}
             ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
-            ${info.prevNight ? `<p class="text-[11px] text-[#3F566B] dark:text-[#96B8D4]">↳ 前日为夜班，今日清晨 ${escapeHtml((state && state.shifts.night.end) || '08:30')} 下班注意休息。</p>` : ''}
+            ${info.prevNight ? `<p class="text-[11px] text-[#3F566B] dark:text-[#96B8D4]">↳ 前日为${escapeHtml(info.prevNightName || '夜班')}，今日清晨 ${escapeHtml(info.prevNightEnd || '08:30')} 下班注意休息。</p>` : ''}
             ${info.statutory ? `<p class="text-[11px] ${info.statutory.tag === '休' ? 'text-[#B8421E] dark:text-[#F0916D]' : 'text-[#3F566B] dark:text-[#96B8D4]'}">法定${info.statutory.tag}：${escapeHtml(info.statutory.title)}${info.statutory.detailed ? '' : '（仅正日提示，无逐日调休）'}</p>` : ''}
             ${dayEvents.length ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2] pt-1 border-t border-black/[0.06] dark:border-white/[0.08]">纪念日：${dayEvents.map(e => escapeHtml(e.title)).join('、')}</p>` : ''}
           </div>
@@ -4109,6 +4184,22 @@ img, video { max-width: 100%; height: auto; }
               <button type="button" data-ws-act="reset" class="ws-act-btn ${act === 'reset' ? 'ws-active' : ''}">恢复</button>
             </div>
           </div>
+
+          ${act === 'early' ? `
+            <div class="ws-comp-box text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">早班类型</p>
+                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2]">默认按前一天自动选（${autoEarlyKind === 'night' ? '前日夜班→夜早' : prevInfo.shiftId === 'day' ? '前日白班→白早' : '默认白早'}）</p>
+                </div>
+                <span class="font-mono text-[11px] font-semibold text-[#3F566B] dark:text-[#A4C1DA] whitespace-nowrap">${effEarlyKind === 'night' ? '20:30–次日05:30' : dayEarlyTime}</span>
+              </div>
+              <div class="ws-seg-mini">
+                <button type="button" data-ws-early-kind="day" class="ws-seg-btn ${effEarlyKind === 'day' ? 'ws-on' : ''}">白早 ${dayEarlyTime}</button>
+                <button type="button" data-ws-early-kind="night" class="ws-seg-btn ${effEarlyKind === 'night' ? 'ws-on' : ''}">夜早 20:30–次日05:30</button>
+              </div>
+            </div>
+          ` : ''}
 
           ${showCompOff ? `
             <div class="ws-comp-box text-xs">
@@ -4157,6 +4248,11 @@ img, video { max-width: 100%; height: auto; }
         wsUi.selectedDay = ymd;
         const info = resolveDay(ymd);
         wsUi.drawerAction = info.source === 'override' ? info.shiftId : info.source === 'customHoliday' ? 'holiday' : info.shiftId;
+        const prevInfo = resolveBase(addDaysYmd(ymd, -1));
+        const ovr = state && state.overrides && state.overrides[ymd];
+        wsUi.drawerEarlyKind = (info.shiftId === 'early' && ovr && (ovr.earlyKind === 'day' || ovr.earlyKind === 'night'))
+          ? ovr.earlyKind
+          : resolveAutoEarlyKind(prevInfo.shiftId);
         wsUi.drawerDays = 1;
         wsUi.drawerNote = info.note || '';
         wsUi.drawerCompOn = Boolean(info.shiftId === 'off' && info.compOffFrom && isNormalWeekday(ymd));
@@ -4202,6 +4298,9 @@ img, video { max-width: 100%; height: auto; }
           } else if (VALID_SHIFTS.has(act)) {
             delete state.customHolidays[d];
             const entry = { shiftId: act, note };
+            if (act === 'early' && (wsUi.drawerEarlyKind === 'day' || wsUi.drawerEarlyKind === 'night')) {
+              entry.earlyKind = wsUi.drawerEarlyKind;
+            }
             if (useCompOff && i === 0) entry.compOffFrom = compOffFrom;
             state.overrides[d] = entry;
           }
@@ -4352,9 +4451,22 @@ img, video { max-width: 100%; height: auto; }
               return;
             }
 
+            const earlyKindBtn = e.target.closest('[data-ws-early-kind]');
+            if (earlyKindBtn) {
+              wsUi.drawerEarlyKind = earlyKindBtn.dataset.wsEarlyKind === 'night' ? 'night' : 'day';
+              renderDayDrawer();
+              return;
+            }
             const actBtn = e.target.closest('[data-ws-act]');
             if (actBtn) {
               wsUi.drawerAction = actBtn.dataset.wsAct;
+              if (wsUi.drawerAction === 'early') {
+                const prevInfo = resolveBase(addDaysYmd(wsUi.selectedDay, -1));
+                const ovr = state && state.overrides && state.overrides[wsUi.selectedDay];
+                if (!(ovr && ovr.shiftId === 'early' && (ovr.earlyKind === 'day' || ovr.earlyKind === 'night'))) {
+                  wsUi.drawerEarlyKind = resolveAutoEarlyKind(prevInfo.shiftId);
+                }
+              }
               if (wsUi.drawerAction !== 'off') {
                 wsUi.drawerCompOn = false;
                 wsUi.drawerCompFrom = '';
@@ -4819,7 +4931,7 @@ img, video { max-width: 100%; height: auto; }
         const hourRateCentsExact = cfg.baseSalaryCents / (paidDays * stdHours);
         const leaveDayRateExact = cfg.leaveBaseCents / paidDays;
 
-        const shiftCounts = { day: 0, early: 0, night: 0, off: 0, holiday: 0 };
+        const shiftCounts = { day: 0, early: 0, earlyDay: 0, earlyNight: 0, night: 0, off: 0, holiday: 0 };
         let workDays = 0;
         let nightDays = 0;
         let leaveDays = 0;
@@ -4837,7 +4949,13 @@ img, video { max-width: 100%; height: auto; }
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const info = WorkSchedule.resolveDay(ymd);
           const sId = wsConfigured ? info.shiftId : 'off';
+          const earlyKind = sId === 'early' ? (info.earlyKind === 'night' ? 'night' : 'day') : '';
+          const isNightEarly = sId === 'early' && earlyKind === 'night';
           if (shiftCounts[sId] !== undefined) shiftCounts[sId]++;
+          if (sId === 'early') {
+            if (isNightEarly) shiftCounts.earlyNight++;
+            else shiftCounts.earlyDay++;
+          }
           const attr = getDayAttr(ymd);
           const dow = weekdayOf(ymd);
           const swappedFromWeekday = compOffMap.get(ymd) || '';
@@ -4850,7 +4968,8 @@ img, video { max-width: 100%; height: auto; }
 
           if (sId === 'day' || sId === 'early' || sId === 'night') {
             workDays++;
-            if (sId === 'night') nightDays++;
+            const getsNightSub = sId === 'night' || isNightEarly;
+            if (getsNightSub) nightDays++;
             let isSwappedAsWeekday = false;
             if (attr === 'statutory') {
               otHours = cfg.fullDayHours[sId] || 0;
@@ -4883,9 +5002,14 @@ img, video { max-width: 100%; height: auto; }
               tagCls = 'sal-badge-work';
             }
             dayOtCents = Math.round(hourRateCentsExact * otHours * mult);
-            daySubCents = cfg.workAllowanceCents + (sId === 'night' ? cfg.nightAllowanceCents : 0);
+            daySubCents = cfg.workAllowanceCents + (getsNightSub ? cfg.nightAllowanceCents : 0);
 
             const parts = [];
+            if (sId === 'early') {
+              const eStart = (info.shift && info.shift.start) || (isNightEarly ? '20:30' : '08:30');
+              const eEnd = (info.shift && info.shift.end) || (isNightEarly ? '05:30' : '17:30');
+              parts.push(isNightEarly ? `夜早 ${eStart}–次日${eEnd}` : `白早 ${eStart}–${eEnd}`);
+            }
             if (attr === 'statutory' && swappedFromWeekday) {
               parts.push(`法定3倍优先（与${fmtMd(swappedFromWeekday)}调休不降级）`);
             } else if (isSwappedAsWeekday) {
@@ -4899,7 +5023,9 @@ img, video { max-width: 100%; height: auto; }
               parts.push('加班 0h');
             }
             if (cfg.workAllowanceCents > 0) parts.push(`上班补贴 ${formatCentsRaw(cfg.workAllowanceCents)}`);
-            if (sId === 'night' && cfg.nightAllowanceCents > 0) parts.push(`夜班补贴 ${formatCentsRaw(cfg.nightAllowanceCents)}`);
+            if (getsNightSub && cfg.nightAllowanceCents > 0) {
+              parts.push(`夜班补贴 ${formatCentsRaw(cfg.nightAllowanceCents)}${isNightEarly ? '（夜早同夜班）' : ''}`);
+            }
             formula = parts.join('；');
           } else if (sId === 'holiday') {
             leaveDays++;
@@ -4924,13 +5050,14 @@ img, video { max-width: 100%; height: auto; }
             formula = wsConfigured ? '休息日，无加班及补贴' : '班表未配置，暂按休息计';
           }
 
-          const shiftShort = sId === 'day' ? '白' : sId === 'early' ? '早' : sId === 'night' ? '夜' : sId === 'holiday' ? '假' : '休';
+          const shiftShort = sId === 'day' ? '白' : sId === 'early' ? (isNightEarly ? '夜早' : '白早') : sId === 'night' ? '夜' : sId === 'holiday' ? '假' : '休';
           const deltaCents = dayOtCents + daySubCents - dayLeaveCents;
           dailyRows.push({
             ymd,
             dayNum: d,
             dow,
             shiftId: sId,
+            earlyKind,
             shiftShort,
             attr,
             tag,
@@ -5069,6 +5196,7 @@ img, video { max-width: 100%; height: auto; }
               <div class="bento-inset sal-att-tile">
                 <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">早班</span>
                 <span class="font-editorial text-xl font-semibold tabular-nums text-[#1D4E6B] dark:text-[#A8D2EE]">${res.shiftCounts.early}</span>
+                ${res.shiftCounts.early > 0 ? `<span class="font-mono text-[9px] leading-none text-[#78716C] dark:text-[#B5ACA2] tabular-nums">白${res.shiftCounts.earlyDay}·夜${res.shiftCounts.earlyNight}</span>` : ''}
               </div>
               <div class="bento-inset sal-att-tile">
                 <span class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2]">休</span>
@@ -5105,7 +5233,7 @@ img, video { max-width: 100%; height: auto; }
             <p class="sal-section-title">出勤补贴${res.leaveDays > 0 ? '（请假日不发）' : ''}</p>
             <div class="ws-group">
               <div class="ws-row">
-                <span class="ws-row-label">夜班补贴<span class="ws-row-sub">${res.nightDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.nightAllowanceCents)}</span></span>
+                <span class="ws-row-label">夜班补贴<span class="ws-row-sub">含夜班/夜早 ${res.nightDays} 天 × ${ensureState().hideAmounts ? '****' : formatCentsRaw(cfg.nightAllowanceCents)}</span></span>
                 <span class="sal-val">${fmtMoney(res.nightSubCents)}</span>
               </div>
               <div class="ws-row">
@@ -5183,7 +5311,7 @@ img, video { max-width: 100%; height: auto; }
               </div>
             </div>
             <p class="font-mono text-[10.5px] text-[#968D83] leading-relaxed px-1">
-              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h；周末/法定按整天（白${cfg.fullDayHours.day}h/夜${cfg.fullDayHours.night}h/早${cfg.fullDayHours.early}h，扣1h餐休），优先级：法定 &gt; 周末 &gt; 平日。法定调休休息日按周末，补班日按平日；个人调休关联的周末上班日按平日口径（法定3倍优先不降级）。
+              白班平日延时 ${cfg.weekdayOtHours.day}h（17:30–20:30）、夜班平日延时 ${cfg.weekdayOtHours.night}h（次日05:30–08:30归开始日）、早班 ${cfg.weekdayOtHours.early}h（白早/夜早均0h）；周末/法定按整天（白${cfg.fullDayHours.day}h/夜${cfg.fullDayHours.night}h/早${cfg.fullDayHours.early}h，扣1h餐休，早班含白早/夜早），优先级：法定 &gt; 周末 &gt; 平日。夜早发夜班补贴（同夜班），白早不发；上班补贴照发。法定调休休息日按周末，补班日按平日；个人调休关联的周末上班日按平日口径（法定3倍优先不降级）。
             </p>`;
         } else if (salUi.sheet === 'allowances') {
           if (!salUi.draftItems) salUi.draftItems = deepClone(cfg.allowances);
@@ -5228,14 +5356,14 @@ img, video { max-width: 100%; height: auto; }
           });
           const listHtml = rows.length ? rows.map(r => {
             const expanded = salUi.expandedDay === r.ymd;
-            const pillCls = r.shiftId === 'day' ? 'ws-pill-day' : r.shiftId === 'early' ? 'ws-pill-early' : r.shiftId === 'night' ? 'ws-pill-night' : r.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
+            const pillCls = r.shiftId === 'day' ? 'ws-pill-day' : r.shiftId === 'early' ? (r.earlyKind === 'night' ? 'ws-pill-early-night' : 'ws-pill-early') : r.shiftId === 'night' ? 'ws-pill-night' : r.shiftId === 'holiday' ? 'ws-pill-holiday' : 'ws-pill-off';
             const deltaCls = r.deltaCents > 0 ? 'sal-pos' : r.deltaCents < 0 ? 'sal-neg' : 'text-[#968D83]';
             return `
               <div class="sal-day-row">
                 <button type="button" class="sal-day-head" data-sal-day="${r.ymd}">
                   <span class="flex items-center gap-2 min-w-0 flex-wrap">
                     <span class="font-mono text-xs font-semibold tabular-nums shrink-0">${String(r.dayNum).padStart(2, '0')} ${r.dow}</span>
-                    <span class="ws-pill ${pillCls}" style="min-width:26px;height:20px;font-size:11px;padding:0 6px">${r.shiftShort}</span>
+                    <span class="ws-pill ${pillCls}" style="min-width:${r.shiftShort.length >= 2 ? 36 : 26}px;height:20px;font-size:11px;padding:0 6px;white-space:nowrap">${r.shiftShort}</span>
                     ${r.tag ? `<span class="sal-badge ${r.tagCls}">${escapeHtml(r.tag)}</span>` : ''}
                   </span>
                   <span class="sal-val text-xs shrink-0 ${deltaCls}">${r.deltaCents === 0 ? '—' : fmtMoney(r.deltaCents, true)}</span>
@@ -5304,7 +5432,7 @@ img, video { max-width: 100%; height: auto; }
                 </span>
               </div>
               <div class="ws-row">
-                <span class="ws-row-label">平日加班h（白/夜/早）</span>
+                <span class="ws-row-label">平日加班h（白/夜/早）<span class="ws-row-sub">早班含白早/夜早</span></span>
                 <span class="ws-row-ctl">
                   <input id="sal-in-ot-d" type="number" min="0" max="24" step="0.5" value="${cfg.weekdayOtHours.day}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="白班平日加班小时" />
                   <input id="sal-in-ot-n" type="number" min="0" max="24" step="0.5" value="${cfg.weekdayOtHours.night}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="夜班平日加班小时" />
@@ -5312,7 +5440,7 @@ img, video { max-width: 100%; height: auto; }
                 </span>
               </div>
               <div class="ws-row">
-                <span class="ws-row-label">整天时长h（白/夜/早）<span class="ws-row-sub">周末2倍/法定3倍 · 已扣1h餐休</span></span>
+                <span class="ws-row-label">整天时长h（白/夜/早）<span class="ws-row-sub">周末2倍/法定3倍 · 已扣1h餐休（早班8h含白早/夜早）</span></span>
                 <span class="ws-row-ctl">
                   <input id="sal-in-fd-d" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.day}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="白班整天小时" />
                   <input id="sal-in-fd-n" type="number" min="0" max="24" step="0.5" value="${cfg.fullDayHours.night}" class="sal-num-input" style="width:56px;padding:7px 4px;text-align:center" aria-label="夜班整天小时" />
