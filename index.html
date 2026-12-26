@@ -491,7 +491,9 @@ img, video { max-width: 100%; height: auto; }
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: 62px;
+      width: 100%;
+      min-width: 0;
+      height: 64px;
       padding: 4px 3px 5px;
       border-radius: var(--r-tile);
       background-color: var(--ws-cell-bg);
@@ -499,7 +501,10 @@ img, video { max-width: 100%; height: auto; }
       cursor: pointer;
       transition: transform 0.065s ease-out, border-color 0.12s ease;
     }
-    @media (min-width: 640px) { .ws-cell { min-height: 76px; padding: 6px 5px 6px; } }
+    @media (min-width: 640px) { .ws-cell { height: 78px; padding: 6px 5px 6px; } }
+    .ws-cell-empty { height: 64px; border-radius: var(--r-tile); background: rgba(0,0,0,0.02); }
+    .dark .ws-cell-empty { background: rgba(255,255,255,0.02); }
+    @media (min-width: 640px) { .ws-cell-empty { height: 78px; } }
     .ws-cell:active { transform: scale(0.96); }
     .ws-cell.ws-sel { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); }
     .ws-cell-top {
@@ -560,9 +565,15 @@ img, video { max-width: 100%; height: auto; }
       cursor: pointer;
     }
     .ws-act-btn {
-      padding: 9px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 2px;
+      white-space: nowrap;
+      min-width: 0;
       border-radius: 14px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       border: 1px solid var(--border-hairline);
       background: var(--bg-recessed);
@@ -572,6 +583,19 @@ img, video { max-width: 100%; height: auto; }
     }
     .ws-act-btn:active { transform: scale(0.96); }
     .ws-act-btn.ws-active { border-color: var(--accent-terra); box-shadow: 0 0 0 1.5px var(--accent-terra); background: var(--accent-terra-soft); color: var(--accent-terra); }
+    .ws-input { min-width: 0; width: 100%; box-sizing: border-box; }
+    .ws-form-2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+    .ws-time-cols { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+    @media (min-width: 640px) { .ws-time-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+    .ws-time-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; }
+    .ws-time-row input { text-align: center; padding-left: 4px; padding-right: 4px; }
+    .ws-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .ws-nav-btn { flex-shrink: 0; white-space: nowrap; }
+    .ws-nav-title { white-space: nowrap; }
+    .ws-legend { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; }
+    .ws-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; text-align: center; }
+    .ws-act-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+    @media (max-width: 380px) { .ws-nav-btn { padding-left: 8px; padding-right: 8px; font-size: 11px; } .ws-nav-title { font-size: 14px; } .ws-nav-row { gap: 5px; } }
 
     .app-icon-img {
       width: 100%;
@@ -647,7 +671,8 @@ img, video { max-width: 100%; height: auto; }
     .toast-enter { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
     @media (min-width: 640px) { .sheet-enter { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); } }
     @media (max-width: 767px) { body { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); } }
-    .mobile-dock-safe { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+    body.overflow-x-hidden { overflow-x: clip; }
+    .mobile-dock-safe { position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media (prefers-reduced-motion: reduce) {
@@ -887,7 +912,7 @@ img, video { max-width: 100%; height: auto; }
 
           <div class="space-y-2.5 mt-auto pt-1">
             <button id="icloud-backup-btn" type="button" class="btn-primary w-full py-2.5 px-3 rounded-full text-xs font-semibold cursor-pointer">备份到 iCloud 云盘</button>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="ws-form-2col">
               <label class="btn-terra py-2.5 px-3 rounded-full text-center text-xs font-semibold cursor-pointer">
                 <input id="import-json-input" type="file" accept=".json" class="hidden" />
                 从 iCloud 恢复
@@ -2478,7 +2503,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v13');
+          const cache = await caches.open('days-glass-pwa-v14');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
@@ -2958,14 +2983,14 @@ img, video { max-width: 100%; height: auto; }
             </div>
 
             ${d.mode === 'monthly' ? `
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="ws-form-2col">
                 <label class="space-y-1">
                   <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">锚点月份</span>
-                  <input id="ws-anchor-month" type="month" value="${escapeHtml(d.anchorMonth)}" class="editorial-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+                  <input id="ws-anchor-month" type="month" value="${escapeHtml(d.anchorMonth)}" class="editorial-input ws-input px-3 py-2 rounded-xl font-mono text-xs" />
                 </label>
                 <label class="space-y-1">
                   <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">该月班次</span>
-                  <select id="ws-anchor-shift" class="editorial-input w-full px-3 py-2 rounded-xl text-xs font-medium">
+                  <select id="ws-anchor-shift" class="editorial-input ws-input px-3 py-2 rounded-xl text-xs font-medium">
                     <option value="night" ${d.anchorShift === 'night' ? 'selected' : ''}>夜班</option>
                     <option value="day" ${d.anchorShift === 'day' ? 'selected' : ''}>白班</option>
                   </select>
@@ -2976,7 +3001,7 @@ img, video { max-width: 100%; height: auto; }
               <div class="space-y-2.5">
                 <label class="space-y-1 block">
                   <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">锚点日期（周期第 1 天）</span>
-                  <input id="ws-anchor-date" type="date" value="${escapeHtml(d.anchorDate)}" class="editorial-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+                  <input id="ws-anchor-date" type="date" value="${escapeHtml(d.anchorDate)}" class="editorial-input ws-input px-3 py-2 rounded-xl font-mono text-xs" />
                 </label>
                 <div class="space-y-1.5">
                   <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">周期序列（按顺序循环）</span>
@@ -2991,21 +3016,21 @@ img, video { max-width: 100%; height: auto; }
               </div>
             `}
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="ws-time-cols">
               <label class="space-y-1">
                 <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">白班时段</span>
-                <div class="flex items-center gap-1">
-                  <input id="ws-day-start" type="time" value="${escapeHtml(d.dayStart)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                <div class="ws-time-row">
+                  <input id="ws-day-start" type="time" value="${escapeHtml(d.dayStart)}" class="editorial-input ws-input px-1 py-1.5 rounded-lg font-mono text-[11px]" />
                   <span>-</span>
-                  <input id="ws-day-end" type="time" value="${escapeHtml(d.dayEnd)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                  <input id="ws-day-end" type="time" value="${escapeHtml(d.dayEnd)}" class="editorial-input ws-input px-1 py-1.5 rounded-lg font-mono text-[11px]" />
                 </div>
               </label>
               <label class="space-y-1">
                 <span class="block text-[11px] text-[#78716C] dark:text-[#B5ACA2]">夜班时段（跨零点）</span>
-                <div class="flex items-center gap-1">
-                  <input id="ws-night-start" type="time" value="${escapeHtml(d.nightStart)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                <div class="ws-time-row">
+                  <input id="ws-night-start" type="time" value="${escapeHtml(d.nightStart)}" class="editorial-input ws-input px-1 py-1.5 rounded-lg font-mono text-[11px]" />
                   <span>-</span>
-                  <input id="ws-night-end" type="time" value="${escapeHtml(d.nightEnd)}" class="editorial-input flex-1 px-2 py-1.5 rounded-lg font-mono text-[11px]" />
+                  <input id="ws-night-end" type="time" value="${escapeHtml(d.nightEnd)}" class="editorial-input ws-input px-1 py-1.5 rounded-lg font-mono text-[11px]" />
                 </div>
               </label>
             </div>
@@ -3165,7 +3190,7 @@ img, video { max-width: 100%; height: auto; }
 
         let cells = '';
         for (let i = 0; i < firstWeek; i++) {
-          cells += '<div class="min-h-[62px] sm:min-h-[76px] r-tile bg-black/[0.02] dark:bg-white/[0.02]"></div>';
+          cells += '<div class="ws-cell-empty"></div>';
         }
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -3194,22 +3219,18 @@ img, video { max-width: 100%; height: auto; }
 
         root.innerHTML = `
           <div class="bento-card r-card p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2">
-                <button type="button" data-ws-nav="prev" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">← 上月</button>
-                <h2 class="font-editorial text-lg sm:text-xl font-semibold px-1.5 tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${y} 年 ${m} 月</h2>
-                <button type="button" data-ws-nav="next" class="btn-paper px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">下月 →</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-ws-nav="today" class="btn-terra px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">回本月</button>
-              </div>
+            <div class="ws-nav-row">
+              <button type="button" data-ws-nav="prev" class="btn-paper ws-nav-btn px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">← 上月</button>
+              <h2 class="ws-nav-title font-editorial text-base sm:text-xl font-semibold tabular-nums text-[#1C1917] dark:text-[#F5F0E8]">${y} 年 ${m} 月</h2>
+              <button type="button" data-ws-nav="next" class="btn-paper ws-nav-btn px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">下月 →</button>
+              <button type="button" data-ws-nav="today" class="btn-terra ws-nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">回本月</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <div class="ws-legend text-[11px]">
               <span class="ws-legend-chip"><span class="ws-pill ws-pill-day">白</span> 白班</span>
               <span class="ws-legend-chip"><span class="ws-pill ws-pill-night">夜</span> 夜班</span>
               <span class="ws-legend-chip"><span class="ws-pill ws-pill-off">休</span> 休息</span>
-              <span class="ws-legend-chip"><span class="ws-pill ws-pill-holiday">假</span> 自定义假</span>
+              <span class="ws-legend-chip"><span class="ws-pill ws-pill-holiday">假</span> 自定假</span>
               <span class="ws-legend-chip font-mono text-[10px]">↳ 跨夜清晨</span>
               <span class="ws-legend-chip font-mono text-[10px]"><span class="ws-ovr-dot"></span> 已覆盖</span>
             </div>
@@ -3235,14 +3256,14 @@ img, video { max-width: 100%; height: auto; }
                 <p class="font-editorial text-xl font-semibold tabular-nums text-[#2E523A] dark:text-[#A9D2B5]">${st.counts.off}</p>
               </div>
               <div class="bento-inset r-tile py-2.5 px-1">
-                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">自定义假</p>
+                <p class="font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2]">自定假</p>
                 <p class="font-editorial text-xl font-semibold tabular-nums text-[#A83E1B] dark:text-[#F4A07F]">${st.counts.holiday}</p>
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6B635B] dark:text-[#B5ACA2] font-mono tabular-nums">
-              <span>距下次休息：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.nextRest === null ? '92天+' : `${st.nextRest}天`}</strong></span>
-              <span>距下次夜班：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.nextNight === null ? '92天+' : `${st.nextNight}天`}</strong></span>
-              <span>当前连班：<strong class="text-[#1C1917] dark:text-[#F5F0E8]">${st.streak}天</strong></span>
+            <div class="ws-stats-row pt-1 text-[11px] text-[#6B635B] dark:text-[#B5ACA2] font-mono tabular-nums">
+              <span>距下次休息<br /><strong class="text-[13px] text-[#1C1917] dark:text-[#F5F0E8]">${st.nextRest === null ? '92天+' : `${st.nextRest}天`}</strong></span>
+              <span>距下次夜班<br /><strong class="text-[13px] text-[#1C1917] dark:text-[#F5F0E8]">${st.nextNight === null ? '92天+' : `${st.nextNight}天`}</strong></span>
+              <span>当前连班<br /><strong class="text-[13px] text-[#1C1917] dark:text-[#F5F0E8]">${st.streak}天</strong></span>
             </div>
           </div>
 
@@ -3296,12 +3317,12 @@ img, video { max-width: 100%; height: auto; }
 
           <div class="space-y-2">
             <p class="text-[11px] font-medium text-[#78716C] dark:text-[#B5ACA2]">调整当日班次</p>
-            <div class="grid grid-cols-5 gap-1.5">
+            <div class="ws-act-grid">
               <button type="button" data-ws-act="day" class="ws-act-btn ${act === 'day' ? 'ws-active' : ''}">白班</button>
               <button type="button" data-ws-act="night" class="ws-act-btn ${act === 'night' ? 'ws-active' : ''}">夜班</button>
               <button type="button" data-ws-act="off" class="ws-act-btn ${act === 'off' ? 'ws-active' : ''}">休息</button>
-              <button type="button" data-ws-act="holiday" class="ws-act-btn ${act === 'holiday' ? 'ws-active' : ''}">自定义假</button>
-              <button type="button" data-ws-act="reset" class="ws-act-btn ${act === 'reset' ? 'ws-active' : ''}">恢复周期</button>
+              <button type="button" data-ws-act="holiday" class="ws-act-btn ${act === 'holiday' ? 'ws-active' : ''}">自定假</button>
+              <button type="button" data-ws-act="reset" class="ws-act-btn ${act === 'reset' ? 'ws-active' : ''}">恢复</button>
             </div>
           </div>
 
@@ -3317,7 +3338,7 @@ img, video { max-width: 100%; height: auto; }
           ` : ''}
 
           ${act !== 'reset' ? `
-            <input id="ws-drawer-note" type="text" maxlength="40" value="${escapeHtml(wsUi.drawerNote)}" placeholder="备注（可选，如：年假、调休、换班）" class="editorial-input w-full px-3.5 py-2 rounded-xl text-xs" />
+            <input id="ws-drawer-note" type="text" maxlength="40" value="${escapeHtml(wsUi.drawerNote)}" placeholder="备注（可选，如：年假、调休、换班）" class="editorial-input ws-input px-3.5 py-2 rounded-xl text-xs" />
           ` : ''}
 
           <div class="flex justify-end gap-2 pt-1">
