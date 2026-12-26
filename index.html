@@ -1008,6 +1008,18 @@ img, video { max-width: 100%; height: auto; }
       font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11.5px; line-height: 1.6; font-variant-numeric: tabular-nums;
     }
+    .sal-warn-banner {
+      border-radius: 16px; padding: 11px 14px;
+      background: rgba(217, 154, 24, 0.14);
+      border: 1px solid rgba(184, 129, 42, 0.36);
+      color: #7A4E0B;
+      font-size: 12.5px; font-weight: 600; line-height: 1.5;
+    }
+    .dark .sal-warn-banner {
+      background: rgba(226, 176, 94, 0.16);
+      border-color: rgba(226, 176, 94, 0.38);
+      color: #F3CE85;
+    }
     .sal-att-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .sal-att-tile {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -3031,7 +3043,7 @@ img, video { max-width: 100%; height: auto; }
 
         if ('caches' in window) {
           const keys = await caches.keys();
-          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v30';
+          const bucket = keys.find(k => k.startsWith('days-glass-pwa-')) || 'days-glass-pwa-v31';
           const cache = await caches.open(bucket);
           await cache.put('./index.html', freshRes);
         }
@@ -3374,13 +3386,100 @@ img, video { max-width: 100%; height: auto; }
         return !getStatutory(ymd);
       }
 
+      function formatFullDate(ymd) {
+        if (!isValidYmd(ymd)) return '';
+        const [y, m, d] = ymd.split('-').map(Number);
+        return `${y}年${m}月${d}日`;
+      }
+
+      function isWorkShift(shiftId) {
+        return shiftId === 'day' || shiftId === 'early' || shiftId === 'night';
+      }
+
+      function isWeekendDay(ymd) {
+        if (!isValidYmd(ymd)) return false;
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+        return dow === 0 || dow === 6;
+      }
+
+      function isWeekendOrStatutoryRest(ymd) {
+        if (!isValidYmd(ymd)) return false;
+        if (isWeekendDay(ymd)) return true;
+        const st = getStatutory(ymd);
+        return Boolean(st && st.tag === '休');
+      }
+
+      function findNearestWeekendWorkday(fromYmd) {
+        if (!isConfigured() || !isValidYmd(fromYmd)) return '';
+        for (let i = 1; i <= 60; i++) {
+          const cand = addDaysYmd(fromYmd, -i);
+          if (!isWeekendDay(cand)) continue;
+          const info = resolveBase(cand);
+          if (isWorkShift(info.shiftId)) return cand;
+        }
+        return '';
+      }
+
+      function validateCompOffLink(targetYmd, compOffFrom, ignoreDup = false) {
+        if (!isValidYmd(compOffFrom)) {
+          return { ok: false, reason: '请选择有效的被调休周末上班日' };
+        }
+        if (compOffFrom === targetYmd) {
+          return { ok: false, reason: '调休日期不能选择当天' };
+        }
+        if (!isWeekendOrStatutoryRest(compOffFrom)) {
+          return { ok: false, reason: `${formatFullDate(compOffFrom)}（${weekdayOf(compOffFrom)}）不是周六/周日或法定休息日` };
+        }
+        const targetInfo = resolveBase(compOffFrom);
+        if (!isWorkShift(targetInfo.shiftId)) {
+          const sName = targetInfo.shift ? targetInfo.shift.name : '休息';
+          return { ok: false, reason: `${formatFullDate(compOffFrom)}当班为「${sName}」，不是上班日（白/早/夜）` };
+        }
+        if (!ignoreDup && state && state.overrides) {
+          const dupDay = Object.keys(state.overrides).find(ymd => {
+            if (ymd === targetYmd) return false;
+            const v = state.overrides[ymd];
+            return v && v.shiftId === 'off' && v.compOffFrom === compOffFrom;
+          });
+          if (dupDay) {
+            return { ok: false, reason: `${formatFullDate(compOffFrom)}已被${formatFullDate(dupDay)}的调休占用` };
+          }
+        }
+        return { ok: true, reason: '' };
+      }
+
+      function getInvalidCompOffs() {
+        const list = [];
+        if (!isConfigured() || !state || !state.overrides || typeof state.overrides !== 'object') return list;
+        const keys = Object.keys(state.overrides).sort();
+        const seenTargets = new Map();
+        keys.forEach(ymd => {
+          const v = state.overrides[ymd];
+          if (!v || v.shiftId !== 'off' || !v.compOffFrom) return;
+          const chk = validateCompOffLink(ymd, v.compOffFrom, true);
+          if (!chk.ok) {
+            list.push({ ymd, compOffFrom: v.compOffFrom, reason: chk.reason });
+            return;
+          }
+          if (seenTargets.has(v.compOffFrom)) {
+            const firstYmd = seenTargets.get(v.compOffFrom);
+            list.push({ ymd, compOffFrom: v.compOffFrom, reason: `${formatFullDate(v.compOffFrom)}已被${formatFullDate(firstYmd)}重复关联` });
+            return;
+          }
+          seenTargets.set(v.compOffFrom, ymd);
+        });
+        return list;
+      }
+
       function getCompOffMap() {
         const map = new Map();
         if (!state || !state.overrides || typeof state.overrides !== 'object') return map;
-        Object.keys(state.overrides).forEach(ymd => {
+        const keys = Object.keys(state.overrides).sort();
+        keys.forEach(ymd => {
           const v = state.overrides[ymd];
           if (v && v.shiftId === 'off' && isValidYmd(v.compOffFrom)) {
-            map.set(v.compOffFrom, ymd);
+            if (!map.has(v.compOffFrom)) map.set(v.compOffFrom, ymd);
           }
         });
         return map;
@@ -3869,9 +3968,9 @@ img, video { max-width: 100%; height: auto; }
             : (info.isOverride || info.prevNight)
               ? `<span class="ws-micro-l">${info.isOverride ? '<span class="ws-ovr-dot"></span>' : ''}${info.prevNight ? '<span>↳</span>' : ''}</span>`
               : '';
-          const compMicro = hasComp ? '<span class="ws-micro-comp">调休</span>' : '';
+          const compMicro = hasComp ? `<span class="ws-micro-comp" title="调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换">调休</span>` : '';
           cells += `
-            <button type="button" data-ymd="${ymd}" class="ws-cell ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
+            <button type="button" data-ymd="${ymd}" ${hasComp ? `aria-label="${d}日 ${shortTxt} 调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换"` : ''} class="ws-cell ${isSel ? 'ws-sel' : ''} ${isBatchSel ? 'ws-batch-sel' : ''} ${hasComp ? 'ws-has-comp' : ''}">
               ${leftMicro}${statMicro}
               <span class="ws-day-num tabular-nums ${isToday ? 'ws-today' : ''}">${d}</span>
               <span class="ws-pill ${pillCls}">${shortTxt}</span>
@@ -3989,7 +4088,10 @@ img, video { max-width: 100%; height: auto; }
               <span class="ws-pill ${SHIFT_PILL_CLS[info.shiftId] || 'ws-pill-off'}">${shift.name}</span>
               <span class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">${shiftTimeText(shift)}</span>
             </div>
-            ${info.compOffFrom ? `<p class="text-[11px] text-[#9E6B1E] dark:text-[#ECC072]">调休：与 ${Number(info.compOffFrom.slice(5, 7))}月${Number(info.compOffFrom.slice(8, 10))}日 互换</p>` : ''}
+            ${info.compOffFrom ? (() => {
+              const chk = validateCompOffLink(ymd, info.compOffFrom);
+              return `<p class="text-[11px] ${chk.ok ? 'text-[#9E6B1E] dark:text-[#ECC072]' : 'text-[#B91C1C] dark:text-[#FCA5A5]'}">调休：与${escapeHtml(formatFullDate(info.compOffFrom))}互换${chk.ok ? '' : `（未生效：${escapeHtml(chk.reason)}）`}</p>`;
+            })() : ''}
             ${info.note ? `<p class="text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">备注：${escapeHtml(info.note)}</p>` : ''}
             ${info.prevNight ? `<p class="text-[11px] text-[#3F566B] dark:text-[#96B8D4]">↳ 前日为夜班，今日清晨 ${escapeHtml((state && state.shifts.night.end) || '08:30')} 下班注意休息。</p>` : ''}
             ${info.statutory ? `<p class="text-[11px] ${info.statutory.tag === '休' ? 'text-[#B8421E] dark:text-[#F0916D]' : 'text-[#3F566B] dark:text-[#96B8D4]'}">法定${info.statutory.tag}：${escapeHtml(info.statutory.title)}${info.statutory.detailed ? '' : '（仅正日提示，无逐日调休）'}</p>` : ''}
@@ -4012,15 +4114,18 @@ img, video { max-width: 100%; height: auto; }
             <div class="ws-comp-box text-xs">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <p class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">调休标记</p>
-                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2]">工作日调休，对应周末上班日按平日算薪</p>
+                  <p class="font-semibold text-[#1C1917] dark:text-[#F5F0E8]">被调休的周末上班日</p>
+                  <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2]">选周末上班那天，该天加班按平日1.5倍</p>
                 </div>
                 <button type="button" id="ws-comp-toggle" role="switch" aria-checked="${wsUi.drawerCompOn ? 'true' : 'false'}" class="ws-switch ${wsUi.drawerCompOn ? 'ws-on' : ''}" aria-label="调休标记开关"></button>
               </div>
               ${wsUi.drawerCompOn ? `
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-                  <label for="ws-comp-from" class="font-medium text-[#1C1917] dark:text-[#F5F0E8] whitespace-nowrap">与几号调休</label>
-                  <input id="ws-comp-from" type="date" value="${escapeHtml(wsUi.drawerCompFrom)}" class="ws-date-input" style="font-size:15px" />
+                <div class="space-y-1.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="ws-comp-from" class="font-medium text-[#1C1917] dark:text-[#F5F0E8] whitespace-nowrap">关联日期</label>
+                    <input id="ws-comp-from" type="date" value="${escapeHtml(wsUi.drawerCompFrom)}" class="ws-date-input" style="font-size:15px" />
+                  </div>
+                  <p id="ws-comp-preview" class="text-[11px] text-[#9E6B1E] dark:text-[#ECC072]">${isValidYmd(wsUi.drawerCompFrom) ? `调休：与${escapeHtml(formatFullDate(wsUi.drawerCompFrom))}（${weekdayOf(wsUi.drawerCompFrom)}）互换` : '请选择周末上班日（含年份）'}</p>
                 </div>
               ` : ''}
             </div>
@@ -4076,12 +4181,9 @@ img, video { max-width: 100%; height: auto; }
         const compOffFrom = compFromEl ? compFromEl.value.trim() : wsUi.drawerCompFrom;
 
         if (isCompValidDay && wsUi.drawerCompOn) {
-          if (!isValidYmd(compOffFrom)) {
-            showToast('请选择与几号调休', 'err');
-            return;
-          }
-          if (compOffFrom === wsUi.selectedDay) {
-            showToast('调休日期不能选择当天', 'err');
+          const chk = validateCompOffLink(wsUi.selectedDay, compOffFrom);
+          if (!chk.ok) {
+            showToast(chk.reason, 'err');
             return;
           }
         }
@@ -4239,7 +4341,13 @@ img, video { max-width: 100%; height: auto; }
 
             if (e.target.closest('#ws-comp-toggle')) {
               wsUi.drawerCompOn = !wsUi.drawerCompOn;
-              if (!wsUi.drawerCompOn) wsUi.drawerCompFrom = '';
+              if (wsUi.drawerCompOn) {
+                if (!isValidYmd(wsUi.drawerCompFrom)) {
+                  wsUi.drawerCompFrom = findNearestWeekendWorkday(wsUi.selectedDay);
+                }
+              } else {
+                wsUi.drawerCompFrom = '';
+              }
               renderDayDrawer();
               return;
             }
@@ -4263,7 +4371,15 @@ img, video { max-width: 100%; height: auto; }
             if (e.target.id === 'ws-drawer-save') saveDayDrawer();
           });
           drawer.addEventListener('change', e => {
-            if (e.target.id === 'ws-comp-from') wsUi.drawerCompFrom = e.target.value;
+            if (e.target.id === 'ws-comp-from') {
+              wsUi.drawerCompFrom = e.target.value;
+              const pv = document.getElementById('ws-comp-preview');
+              if (pv) {
+                pv.textContent = isValidYmd(wsUi.drawerCompFrom)
+                  ? `调休：与${formatFullDate(wsUi.drawerCompFrom)}（${weekdayOf(wsUi.drawerCompFrom)}）互换`
+                  : '请选择周末上班日（含年份）';
+              }
+            }
           });
         }
 
@@ -4291,6 +4407,8 @@ img, video { max-width: 100%; height: auto; }
         isBatchMode,
         exitBatchMode,
         getCompOffMap,
+        validateCompOffLink,
+        getInvalidCompOffs,
         validateAndNormalize,
         bindEvents,
         closeDayDrawer,
@@ -4711,6 +4829,8 @@ img, video { max-width: 100%; height: auto; }
         const dailyRows = [];
         const wsConfigured = WorkSchedule.isConfigured();
         const compOffMap = (WorkSchedule.getCompOffMap ? WorkSchedule.getCompOffMap() : new Map());
+        const invalidCompOffs = (WorkSchedule.getInvalidCompOffs ? WorkSchedule.getInvalidCompOffs() : []);
+        const invalidCompOffMap = new Map(invalidCompOffs.map(x => [x.ymd, x]));
         const fmtMd = ymdStr => `${Number(ymdStr.slice(5, 7))}月${Number(ymdStr.slice(8, 10))}日`;
 
         for (let d = 1; d <= daysInMonth; d++) {
@@ -4745,7 +4865,7 @@ img, video { max-width: 100%; height: auto; }
               mult = cfg.multipliers.weekday;
               ot15Hours += otHours;
               if (otHours > 0) ot15Days++;
-              tag = '被调休按平日';
+              tag = `被调休按平日（与${fmtMd(swappedFromWeekday)}换）`;
               tagCls = 'sal-badge-comp';
             } else if (attr === 'weekend') {
               otHours = cfg.fullDayHours[sId] || 0;
@@ -4790,9 +4910,16 @@ img, video { max-width: 100%; height: auto; }
             tag = '请假';
             tagCls = 'sal-badge-zero';
           } else if (compOffFrom) {
-            formula = `调休（与${fmtMd(compOffFrom)}换），休息日无扣款、无补贴`;
-            tag = '调休';
-            tagCls = 'sal-badge-comp';
+            const badComp = invalidCompOffMap.get(ymd);
+            if (badComp) {
+              formula = `调休标记未生效：${badComp.reason}（休息日无扣款、无补贴）`;
+              tag = `调休未生效（${fmtMd(compOffFrom)}）`;
+              tagCls = 'sal-badge-zero';
+            } else {
+              formula = `调休（与${fmtMd(compOffFrom)}换），休息日无扣款、无补贴`;
+              tag = `调休（与${fmtMd(compOffFrom)}换）`;
+              tagCls = 'sal-badge-comp';
+            }
           } else {
             formula = wsConfigured ? '休息日，无加班及补贴' : '班表未配置，暂按休息计';
           }
@@ -4877,6 +5004,7 @@ img, video { max-width: 100%; height: auto; }
           deductionDetail,
           deductionsTotalCents,
           grossCents,
+          invalidCompOffs,
           dailyRows
         };
       }
@@ -4915,6 +5043,7 @@ img, video { max-width: 100%; height: auto; }
           </div>
 
           ${!res.wsConfigured ? `<div class="sal-preview">提示：当前班表尚未配置，出勤天数暂按 0 计。返回班表启用排班后会自动实时算薪。</div>` : ''}
+          ${res.invalidCompOffs.length > 0 ? `<div class="sal-warn-banner" role="alert">有${res.invalidCompOffs.length}个调休标记未生效，请检查关联日期</div>` : ''}
 
           <div class="bento-hero r-hero p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -5104,12 +5233,12 @@ img, video { max-width: 100%; height: auto; }
             return `
               <div class="sal-day-row">
                 <button type="button" class="sal-day-head" data-sal-day="${r.ymd}">
-                  <span class="flex items-center gap-2 min-w-0">
+                  <span class="flex items-center gap-2 min-w-0 flex-wrap">
                     <span class="font-mono text-xs font-semibold tabular-nums shrink-0">${String(r.dayNum).padStart(2, '0')} ${r.dow}</span>
                     <span class="ws-pill ${pillCls}" style="min-width:26px;height:20px;font-size:11px;padding:0 6px">${r.shiftShort}</span>
-                    ${r.tag ? `<span class="sal-badge ${r.tagCls}">${r.tag}</span>` : ''}
+                    ${r.tag ? `<span class="sal-badge ${r.tagCls}">${escapeHtml(r.tag)}</span>` : ''}
                   </span>
-                  <span class="sal-val text-xs ${deltaCls}">${r.deltaCents === 0 ? '—' : fmtMoney(r.deltaCents, true)}</span>
+                  <span class="sal-val text-xs shrink-0 ${deltaCls}">${r.deltaCents === 0 ? '—' : fmtMoney(r.deltaCents, true)}</span>
                 </button>
                 ${expanded ? `<div class="sal-day-formula">${escapeHtml(r.formula)}${r.note ? `<br/>备注：${escapeHtml(r.note)}` : ''}</div>` : ''}
               </div>`;
