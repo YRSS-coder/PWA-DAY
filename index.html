@@ -791,12 +791,15 @@ img, video { max-width: 100%; height: auto; }
     </section>
 
     <!-- 独立署名页脚卡片 -->
-    <footer class="bento-card r-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
-        <span class="font-editorial text-sm font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F0E8]">Design By YR（HH）</span>
+    <footer class="bento-card r-card px-5 py-4 flex flex-col gap-2 text-center sm:text-left">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-[#C8552E] dark:bg-[#E07148]"></span>
+          <span class="font-editorial text-sm font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F0E8]">Design By YR（HH）</span>
+        </div>
+        <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">Days Glass · 私有纪念日</p>
       </div>
-      <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">Days Glass · 私有纪念日</p>
+      <p class="font-mono text-[11px] text-[#78716C] dark:text-[#B5ACA2]">节假日数据来源：国务院办公厅</p>
     </footer>
   </main>
 
@@ -2315,7 +2318,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v11');
+          const cache = await caches.open('days-glass-pwa-v12');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
