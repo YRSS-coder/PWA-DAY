@@ -1,4 +1,4 @@
-const CACHE_NAME = 'days-glass-pwa-v3';
+const CACHE_NAME = 'days-glass-pwa-v4';
 const APP_SHELL = ['./index.html', './manifest.json', './tailwind-local.css', './icons/icon.svg'];
 const NAVIGATE_TIMEOUT_MS = 800;
 
