@@ -33,7 +33,7 @@
   </script>
   <link rel="manifest" href="./manifest.json" />
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link id="apple-icon-link" rel="apple-touch-icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="180x180" type="image/png" href="./icons/IMG_7041.png" />
   <title>Days Glass · 私有纪念日</title>
   <style id="tw-local">
 /* Days Glass — Local Tailwind v3.4.17 Preflight & Utilities (inlined, zero external CSS blocking) */
@@ -2661,7 +2661,7 @@ img, video { max-width: 100%; height: auto; }
         });
 
         if ('caches' in window) {
-          const cache = await caches.open('days-glass-pwa-v24');
+          const cache = await caches.open('days-glass-pwa-v25');
           await cache.put('./index.html', freshRes);
         }
         if ('serviceWorker' in navigator) {
