@@ -240,7 +240,7 @@ img, video { max-width: 100%; height: auto; }
     .r-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
     @media (min-width: 640px) { .r-sheet { border-radius: var(--r-sheet); } }
     @supports (corner-shape: squircle) {
-      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview { corner-shape: squircle; }
+      .r-hero, .r-card, .r-kpi, .r-inset, .r-tile, .r-icon, .r-sheet, .bento-card, .bento-inset, .editorial-modal, .ws-cell, .ws-cell-empty, .ws-group, .ws-seg, .ws-seg-btn, .ws-act-btn, .ws-save-btn, .ws-select, .ws-date-input, .sal-entry-icon, .sal-day-row, .sal-preview, .tl-arc-card, .ev-stack-card { corner-shape: squircle; }
     }
 
     /* v36 Apple 小组件卡片：浅色纯白浮于暖纸、深色 #1C1C1E 浮于纯黑、单层柔和阴影 */
@@ -1700,6 +1700,232 @@ img, video { max-width: 100%; height: auto; }
     .ios-switch:active::after { transform: translate3d(0, 0, 0) scale(1.08, 0.94); }
     .ios-switch.is-on:active::after { transform: translate3d(20px, 0, 0) scale(1.08, 0.94); }
 
+    /* ==================== v47 时间轴弧形焦点画廊 + 主页堆叠换卡（纯 transform/opacity，实色边框，无毛玻璃） ==================== */
+    .tl-arc-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tl-arc-wrap.hidden { display: none; }
+    .tl-arc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tl-arc-stage {
+      position: relative;
+      height: 236px;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .tl-arc-stage.is-dragging { cursor: grabbing; }
+    @media (min-width: 640px) {
+      .tl-arc-stage { height: 256px; }
+    }
+    .tl-arc-card {
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      width: 168px;
+      height: 184px;
+      margin-left: -84px;
+      padding: 15px;
+      border-radius: 22px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 10px 24px -14px rgba(24, 22, 21, 0.24);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: center 140%;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      opacity: 1;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .tl-arc-card {
+        top: 24px;
+        width: 186px;
+        height: 198px;
+        margin-left: -93px;
+        padding: 17px;
+      }
+    }
+    .dark .tl-arc-card {
+      background-color: #1C1C1E;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.72);
+    }
+    .tl-arc-card.is-center {
+      border-color: var(--tl-arc-c, var(--accent-terra));
+    }
+    .dark .tl-arc-card.is-center {
+      border-color: var(--tl-arc-cd, var(--accent-terra));
+    }
+    .tl-arc-num {
+      font-size: clamp(32px, 8.5vw, 42px);
+      line-height: 0.98;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-arc-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      padding-top: 2px;
+    }
+    .tl-arc-meta-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tl-arc-meta-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tl-arc-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .tl-arc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      border: 0;
+      padding: 0;
+      background-color: rgba(24, 22, 21, 0.16);
+      transform: scale(1);
+      opacity: 0.72;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .dark .tl-arc-dot {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+    .tl-arc-dot.is-active {
+      background-color: var(--accent-terra);
+      transform: scale(1.45);
+      opacity: 1;
+    }
+
+    /* 主页顶部精选堆叠换卡（5 张右上错开，实色边框，纯 transform/opacity） */
+    .ev-stack-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ev-stack-wrap.hidden { display: none; }
+    .ev-stack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .ev-stack-stage {
+      position: relative;
+      height: 178px;
+      width: 100%;
+      padding-top: 34px;
+      padding-right: 38px;
+      overflow: visible;
+    }
+    @media (min-width: 640px) {
+      .ev-stack-stage {
+        height: 188px;
+        padding-top: 36px;
+        padding-right: 46px;
+      }
+    }
+    .ev-stack-deck {
+      position: relative;
+      width: 100%;
+      height: 142px;
+    }
+    @media (min-width: 640px) {
+      .ev-stack-deck { height: 150px; }
+    }
+    .ev-stack-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 16px 18px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 8px 20px -12px rgba(24, 22, 21, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: center center;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      opacity: 1;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .dark .ev-stack-card {
+      background-color: #1C1C1E;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.72);
+    }
+    .ev-stack-card[data-slot="0"] {
+      border-color: var(--ev-stk-c, var(--border-strong));
+    }
+    .dark .ev-stack-card[data-slot="0"] {
+      border-color: var(--ev-stk-cd, rgba(255, 255, 255, 0.22));
+    }
+    .ev-stack-card.is-exiting {
+      transform: translate3d(-24px, 16px, 0) scale(0.92) rotate(-2.4deg) !important;
+      opacity: 0.25 !important;
+      transition: transform 0.19s cubic-bezier(0.4, 0, 1, 1), opacity 0.18s ease;
+      pointer-events: none;
+    }
+    .ev-stack-card.is-entering-back {
+      transition: none;
+    }
+    .ev-stack-num {
+      font-size: clamp(32px, 8.8vw, 44px);
+      line-height: 0.96;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .ev-stack-edit-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease-out, opacity 0.12s ease;
+    }
+    .ev-stack-edit-btn:active { transform: scale(0.95); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       .ws-drawer-panel.ws-panel-pre,
@@ -1709,7 +1935,8 @@ img, video { max-width: 100%; height: auto; }
       .ev-shared-pre,
       .sal-roll-num.sal-rolling,
       .toast-island,
-      .toast-island.toast-island-out { transform: none !important; }
+      .toast-island.toast-island-out,
+      .ev-stack-card.is-exiting { transform: none !important; }
     }
   </style>
 </head>
@@ -1822,6 +2049,23 @@ img, video { max-width: 100%; height: auto; }
         </div>
       </div>
 
+      <!-- 主页顶部精选堆叠换卡（5张右上错开，点击首卡落回队尾；少于2张自动隐藏） -->
+      <div id="events-stack-wrap" class="ev-stack-wrap hidden" aria-label="精选堆叠换卡">
+        <div class="ev-stack-head">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="font-editorial text-[14px] font-semibold text-[#1C1917] dark:text-[#F5F0E8] truncate">精选堆叠</h3>
+            <span id="ev-stack-counter" class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2] tabular-nums shrink-0">1 / 5</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-[10.5px] text-[#8A8178] dark:text-[#9E958C]">点首卡换卡</span>
+            <button id="ev-stack-edit-btn" type="button" class="ev-stack-edit-btn">编辑</button>
+          </div>
+        </div>
+        <div class="ev-stack-stage">
+          <div id="events-stack-deck" class="ev-stack-deck"></div>
+        </div>
+      </div>
+
       <!-- Swiss Bento 卡片墙 -->
       <div id="events-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-stretch"></div>
       <div id="events-fold-wrap" class="fold-wrap hidden">
@@ -1917,6 +2161,20 @@ img, video { max-width: 100%; height: auto; }
           <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#4D7358] dark:text-[#86B394]">Elapsed</p>
           <p id="stat-elapsed" class="font-editorial tl-big-num font-semibold text-[#4D7358] dark:text-[#86B394] tabular-nums mt-1 truncate">0</p>
           <p class="text-[11px] text-[#78716C] dark:text-[#B5ACA2] mt-0.5">已纪念天数</p>
+        </div>
+      </div>
+
+      <!-- 时间轴弧形焦点画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
+      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="时间轴弧形焦点画廊">
+        <div class="tl-arc-head">
+          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">弧形焦点画廊</h2>
+          <span id="tl-arc-counter" class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">1 / 1</span>
+        </div>
+        <div id="tl-arc-stage" class="tl-arc-stage"></div>
+        <div class="tl-arc-meta">
+          <p id="tl-arc-title" class="tl-arc-meta-title"></p>
+          <p id="tl-arc-sub" class="tl-arc-meta-sub"></p>
+          <div id="tl-arc-dots" class="tl-arc-dots" role="tablist" aria-label="画廊焦点指示"></div>
         </div>
       </div>
 
@@ -2272,7 +2530,7 @@ img, video { max-width: 100%; height: auto; }
   <div id="toast-box" class="toast-island-host" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const APP_CACHE_NAME = 'days-glass-pwa-v46'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
+    const APP_CACHE_NAME = 'days-glass-pwa-v47'; // 与 sw.js 中 CACHE_NAME 及 README 缓存版本保持同步
     const STORAGE_KEY = 'days_glass_v1_data';
     const THEME_KEY = 'days_glass_v1_theme';
     const BACKUP_TS_KEY = 'days_glass_v1_last_backup';
@@ -3237,6 +3495,165 @@ img, video { max-width: 100%; height: auto; }
       return { show: true, pct, state: 'active' };
     }
 
+    // ==================== v47 主页堆叠换卡状态与渲染（5张右上错开，可中断） ====================
+    let _stackOrderIds = [];
+    let _stackItemMap = new Map();
+    let _stackExitTimer = null;
+    let _stackRotating = false;
+
+    function stackSlotTransform(slot) {
+      const tx = slot * 9;
+      const ty = -slot * 8;
+      const sc = Math.max(0.8, 1 - slot * 0.042);
+      const rot = slot * 0.65;
+      return `translate3d(${tx}px, ${ty}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+    }
+
+    function applyStackSlots() {
+      const deck = document.getElementById('events-stack-deck');
+      const counter = document.getElementById('ev-stack-counter');
+      if (!deck) return;
+      const cards = Array.from(deck.querySelectorAll('.ev-stack-card'));
+      cards.forEach(card => {
+        const id = card.dataset.stackId;
+        const slot = _stackOrderIds.indexOf(id);
+        if (slot < 0) return;
+        card.dataset.slot = String(slot);
+        card.style.zIndex = String(20 - slot);
+        card.style.transform = stackSlotTransform(slot);
+        card.style.opacity = slot === 0 ? '1' : String(Math.max(0.56, 1 - slot * 0.11).toFixed(2));
+        card.setAttribute('aria-hidden', slot === 0 ? 'false' : 'true');
+      });
+      if (counter) {
+        const frontId = _stackOrderIds[0];
+        const meta = _stackItemMap.get(frontId);
+        const curNum = meta ? meta.origIdx + 1 : 1;
+        counter.textContent = `${curNum} / ${_stackOrderIds.length}`;
+      }
+    }
+
+    function commitStackRotateImmediate() {
+      if (_stackExitTimer) {
+        clearTimeout(_stackExitTimer);
+        _stackExitTimer = null;
+      }
+      if (!_stackRotating) return;
+      _stackRotating = false;
+      const deck = document.getElementById('events-stack-deck');
+      if (!deck || _stackOrderIds.length < 2) return;
+      const exiting = deck.querySelector('.ev-stack-card.is-exiting');
+      const first = _stackOrderIds.shift();
+      _stackOrderIds.push(first);
+      if (exiting) {
+        exiting.classList.remove('is-exiting');
+        exiting.classList.add('is-entering-back');
+        deck.appendChild(exiting);
+        exiting.style.zIndex = String(20 - (_stackOrderIds.length - 1));
+        exiting.style.transform = stackSlotTransform(_stackOrderIds.length - 1);
+        exiting.style.opacity = String(Math.max(0.56, 1 - (_stackOrderIds.length - 1) * 0.11).toFixed(2));
+        void exiting.offsetWidth;
+        exiting.classList.remove('is-entering-back');
+      }
+      applyStackSlots();
+    }
+
+    function advanceStackCard() {
+      if (_stackOrderIds.length < 2) return;
+      if (_stackRotating) commitStackRotateImmediate();
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const deck = document.getElementById('events-stack-deck');
+      if (!deck) return;
+      if (reduced) {
+        const first = _stackOrderIds.shift();
+        _stackOrderIds.push(first);
+        applyStackSlots();
+        return;
+      }
+      const frontEl = deck.querySelector(`[data-stack-id="${CSS.escape ? CSS.escape(_stackOrderIds[0]) : _stackOrderIds[0]}"]`);
+      if (!frontEl) return;
+      _stackRotating = true;
+      frontEl.classList.add('is-exiting');
+      // 其余卡片立即前移补位
+      for (let i = 1; i < _stackOrderIds.length; i++) {
+        const cid = _stackOrderIds[i];
+        const el = deck.querySelector(`[data-stack-id="${CSS.escape ? CSS.escape(cid) : cid}"]`);
+        if (!el) continue;
+        const nextSlot = i - 1;
+        el.dataset.slot = String(nextSlot);
+        el.style.zIndex = String(20 - nextSlot);
+        el.style.transform = stackSlotTransform(nextSlot);
+        el.style.opacity = nextSlot === 0 ? '1' : String(Math.max(0.56, 1 - nextSlot * 0.11).toFixed(2));
+      }
+      _stackExitTimer = setTimeout(() => {
+        commitStackRotateImmediate();
+      }, 190);
+    }
+
+    function renderEventStack(list, isFiltering) {
+      const wrap = document.getElementById('events-stack-wrap');
+      const deck = document.getElementById('events-stack-deck');
+      if (!wrap || !deck) return;
+      if (_stackExitTimer) {
+        clearTimeout(_stackExitTimer);
+        _stackExitTimer = null;
+      }
+      _stackRotating = false;
+      const q = ui.query.trim();
+      if (q || list.length < 2) {
+        wrap.classList.add('hidden');
+        deck.innerHTML = '';
+        _stackOrderIds = [];
+        _stackItemMap = new Map();
+        return;
+      }
+      const top5 = list.slice(0, 5);
+      const nextIds = top5.map(x => x.ev.id);
+      const sameSet = nextIds.length === _stackOrderIds.length && nextIds.every(id => _stackOrderIds.includes(id));
+      _stackItemMap = new Map(top5.map((x, idx) => [x.ev.id, { ev: x.ev, st: x.st, origIdx: idx }]));
+      _stackOrderIds = sameSet ? _stackOrderIds.slice() : nextIds;
+      wrap.classList.remove('hidden');
+
+      deck.innerHTML = _stackOrderIds.map((id, slot) => {
+        const entry = _stackItemMap.get(id);
+        if (!entry) return '';
+        const { ev, st } = entry;
+        const cat = getCat(ev.category);
+        const acc = getAccent(ev.color);
+        const prog = computeCycleProgress(ev, st);
+        const progHtml = prog.show
+          ? `<div class="ev-progress-track" style="margin-top:8px" aria-hidden="true"><span class="ev-progress-fill${prog.state === 'past' ? ' ev-prog-past' : ''}" style="--ev-prog-c:${acc.hex};--ev-prog-cd:${acc.darkHex};transform:scaleX(${(prog.pct / 100).toFixed(4)})"></span></div>`
+          : '';
+        return `
+          <div data-stack-id="${escapeHtml(ev.id)}" data-slot="${slot}" class="ev-stack-card" style="--ev-stk-c:${acc.hex};--ev-stk-cd:${acc.darkHex};z-index:${20 - slot};transform:${stackSlotTransform(slot)};opacity:${slot === 0 ? 1 : Math.max(0.56, 1 - slot * 0.11).toFixed(2)}" aria-hidden="${slot === 0 ? 'false' : 'true'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="ev-card-title text-[15px] font-semibold tracking-[-0.015em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${ev.pinned ? '<span class="text-[#C8552E] dark:text-[#E07148] mr-1">★</span>' : ''}${escapeHtml(ev.title)}</p>
+                  <p class="font-mono text-[10.5px] text-[#78716C] dark:text-[#B5ACA2] truncate tabular-nums">${st.subDate}</p>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-1 shrink-0">
+                <span class="ev-stack-num ev-card-num ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今' : st.days}</span>
+                <span class="text-[11px] font-semibold text-[#78716C] dark:text-[#B5ACA2]">${st.unit || '天'}</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-[#6B635B] dark:text-[#B5ACA2]">
+                <span class="truncate">${escapeHtml(ev.note || st.extra)}</span>
+                <span class="inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full bg-[#ECE8DF] dark:bg-white/[0.09] shrink-0 text-[10px]">
+                  <span class="w-1.5 h-1.5 rounded-full ${acc.dot}"></span>${st.badge}
+                </span>
+              </div>
+              ${progHtml}
+            </div>
+          </div>`;
+      }).join('');
+      applyStackSlots();
+    }
+
     function renderEventGridOnly(animateReveal = false) {
       const enrichedUser = _lastEnriched.length === events.length ? _lastEnriched : events.map(ev => ({ ev, st: computeEventStatus(ev) }));
       const enrichedHolidays = getActiveHolidays().map(ev => ({ ev, st: computeEventStatus(ev) }));
@@ -3251,6 +3668,8 @@ img, video { max-width: 100%; height: auto; }
       if (ui.sort === 'pinned') list.sort((a, b) => (b.ev.pinned ? 1 : 0) - (a.ev.pinned ? 1 : 0) || a.st.sortKey - b.st.sortKey);
       else if (ui.sort === 'date') list.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
       else list.sort((a, b) => a.st.sortKey - b.st.sortKey);
+
+      renderEventStack(list, isFiltering);
 
       const grid = document.getElementById('events-grid');
       if (list.length === 0) {
@@ -3582,6 +4001,275 @@ img, video { max-width: 100%; height: auto; }
       renderCalendarDayList();
     }
 
+    // ==================== v47 时间轴弧形焦点画廊（原生零依赖、纯 transform/opacity） ====================
+    const _tlArc = {
+      items: [],
+      pos: 0,
+      target: 0,
+      activeIdx: 0,
+      raf: 0,
+      dragging: false,
+      pointerId: null,
+      startX: 0,
+      startPos: 0,
+      movedPx: 0,
+      lastX: 0,
+      lastT: 0,
+      vel: 0,
+      stepX: 162,
+      bound: false
+    };
+
+    function tlArcUpdateMeta() {
+      const n = _tlArc.items.length;
+      if (n === 0) return;
+      const idx = Math.max(0, Math.min(n - 1, _tlArc.activeIdx));
+      const { ev, st } = _tlArc.items[idx];
+      const titleEl = document.getElementById('tl-arc-title');
+      const subEl = document.getElementById('tl-arc-sub');
+      const cntEl = document.getElementById('tl-arc-counter');
+      const dotsEl = document.getElementById('tl-arc-dots');
+      if (titleEl) titleEl.textContent = ev.title;
+      if (subEl) subEl.textContent = `${st.subDate} · ${ev.readonly ? (ev.subType || '内置节日') : st.extra}`;
+      if (cntEl) cntEl.textContent = `${idx + 1} / ${n}`;
+      if (dotsEl) {
+        dotsEl.querySelectorAll('.tl-arc-dot').forEach(dot => {
+          const di = Number(dot.dataset.arcDot);
+          const isOn = di === idx;
+          dot.classList.toggle('is-active', isOn);
+          dot.setAttribute('aria-selected', isOn ? 'true' : 'false');
+        });
+      }
+    }
+
+    function tlArcLayout() {
+      const stage = document.getElementById('tl-arc-stage');
+      if (!stage) return;
+      const cards = stage.querySelectorAll('.tl-arc-card');
+      const stepX = _tlArc.stepX || 162;
+      const pos = _tlArc.pos;
+      const n = cards.length;
+      let nearestIdx = 0;
+      let nearestDist = Infinity;
+
+      for (let i = 0; i < n; i++) {
+        const card = cards[i];
+        const offset = i - pos;
+        const abs = Math.abs(offset);
+        if (abs < nearestDist) {
+          nearestDist = abs;
+          nearestIdx = i;
+        }
+        if (abs > 2.75) {
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+          card.style.zIndex = '0';
+          card.style.transform = `translate3d(${(offset < 0 ? -1 : 1) * stepX * 2.8}px, 120px, 0) scale(0.7) rotate(${offset < 0 ? -18 : 18}deg)`;
+          card.classList.remove('is-center');
+          continue;
+        }
+        const tx = offset * stepX;
+        const ty = offset * offset * 20;
+        const rot = Math.max(-18, Math.min(18, offset * 9.5));
+        const sc = Math.max(0.74, 1 - abs * 0.14);
+        const op = Math.max(0.28, 1 - abs * 0.34);
+        card.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+        card.style.opacity = op.toFixed(3);
+        card.style.zIndex = String(Math.round(100 - abs * 20));
+        card.style.pointerEvents = 'auto';
+        card.classList.toggle('is-center', abs < 0.35);
+      }
+
+      if (nearestIdx !== _tlArc.activeIdx) {
+        _tlArc.activeIdx = nearestIdx;
+        tlArcUpdateMeta();
+      }
+    }
+
+    function tlArcAnimateTo(targetIdx) {
+      const n = _tlArc.items.length;
+      if (n === 0) return;
+      _tlArc.target = Math.max(0, Math.min(n - 1, targetIdx));
+      if (_tlArc.raf) {
+        cancelAnimationFrame(_tlArc.raf);
+        _tlArc.raf = 0;
+      }
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        _tlArc.pos = _tlArc.target;
+        tlArcLayout();
+        tlArcUpdateMeta();
+        return;
+      }
+      const tick = () => {
+        const diff = _tlArc.target - _tlArc.pos;
+        if (Math.abs(diff) < 0.004) {
+          _tlArc.pos = _tlArc.target;
+          _tlArc.raf = 0;
+          tlArcLayout();
+          tlArcUpdateMeta();
+          return;
+        }
+        _tlArc.pos += diff * 0.22;
+        tlArcLayout();
+        _tlArc.raf = requestAnimationFrame(tick);
+      };
+      _tlArc.raf = requestAnimationFrame(tick);
+    }
+
+    function bindTimelineArcEvents() {
+      if (_tlArc.bound) return;
+      const stage = document.getElementById('tl-arc-stage');
+      const dotsEl = document.getElementById('tl-arc-dots');
+      if (!stage) return;
+      _tlArc.bound = true;
+
+      stage.addEventListener('pointerdown', e => {
+        if (_tlArc.items.length < 2) return;
+        if (_tlArc.raf) {
+          cancelAnimationFrame(_tlArc.raf);
+          _tlArc.raf = 0;
+        }
+        _tlArc.dragging = true;
+        _tlArc.pointerId = e.pointerId;
+        _tlArc.startX = e.clientX;
+        _tlArc.startPos = _tlArc.pos;
+        _tlArc.movedPx = 0;
+        _tlArc.lastX = e.clientX;
+        _tlArc.lastT = performance.now();
+        _tlArc.vel = 0;
+        stage.classList.add('is-dragging');
+        if (stage.setPointerCapture) {
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (!_tlArc.dragging || e.pointerId !== _tlArc.pointerId) return;
+        const dx = e.clientX - _tlArc.startX;
+        _tlArc.movedPx = Math.max(_tlArc.movedPx, Math.abs(dx));
+        const now = performance.now();
+        const dt = Math.max(1, now - _tlArc.lastT);
+        _tlArc.vel = (e.clientX - _tlArc.lastX) / dt;
+        _tlArc.lastX = e.clientX;
+        _tlArc.lastT = now;
+
+        const maxIdx = Math.max(0, _tlArc.items.length - 1);
+        let raw = _tlArc.startPos - dx / (_tlArc.stepX || 162);
+        if (raw < 0) raw = raw * 0.28;
+        else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.28;
+        _tlArc.pos = raw;
+        tlArcLayout();
+      });
+
+      const endDrag = e => {
+        if (!_tlArc.dragging || (e.pointerId !== undefined && e.pointerId !== _tlArc.pointerId)) return;
+        _tlArc.dragging = false;
+        stage.classList.remove('is-dragging');
+        if (stage.releasePointerCapture && _tlArc.pointerId !== null) {
+          try { stage.releasePointerCapture(_tlArc.pointerId); } catch (err) {}
+        }
+        _tlArc.pointerId = null;
+
+        if (_tlArc.movedPx < 8) {
+          const card = e.target && e.target.closest ? e.target.closest('.tl-arc-card') : null;
+          if (card) {
+            const ci = Number(card.dataset.arcIdx);
+            if (ci === _tlArc.activeIdx) {
+              const entry = _tlArc.items[ci];
+              if (entry) openModal(entry.ev.id, null, card);
+            } else {
+              tlArcAnimateTo(ci);
+            }
+            return;
+          }
+        }
+        const projected = _tlArc.pos - _tlArc.vel * 160 / (_tlArc.stepX || 162);
+        tlArcAnimateTo(Math.round(projected));
+      };
+
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+
+      stage.addEventListener('click', e => {
+        if (_tlArc.items.length === 1) {
+          const card = e.target.closest('.tl-arc-card');
+          if (card) openModal(_tlArc.items[0].ev.id, null, card);
+        }
+      });
+
+      if (dotsEl) {
+        dotsEl.addEventListener('click', e => {
+          const btn = e.target.closest('[data-arc-dot]');
+          if (!btn) return;
+          tlArcAnimateTo(Number(btn.dataset.arcDot));
+        });
+      }
+    }
+
+    function renderTimelineArc(visibleList) {
+      const wrap = document.getElementById('timeline-arc-card');
+      const stage = document.getElementById('tl-arc-stage');
+      const dotsEl = document.getElementById('tl-arc-dots');
+      if (!wrap || !stage || !dotsEl) return;
+      if (!visibleList || visibleList.length === 0) {
+        wrap.classList.add('hidden');
+        stage.innerHTML = '';
+        dotsEl.innerHTML = '';
+        _tlArc.items = [];
+        if (_tlArc.raf) { cancelAnimationFrame(_tlArc.raf); _tlArc.raf = 0; }
+        return;
+      }
+
+      bindTimelineArcEvents();
+      wrap.classList.remove('hidden');
+      _tlArc.items = visibleList;
+      const w = stage.clientWidth || 340;
+      _tlArc.stepX = Math.min(184, Math.max(146, Math.round(w * 0.46)));
+      const clampedIdx = Math.max(0, Math.min(visibleList.length - 1, _tlArc.activeIdx));
+      _tlArc.activeIdx = clampedIdx;
+      _tlArc.pos = clampedIdx;
+      _tlArc.target = clampedIdx;
+
+      stage.innerHTML = visibleList.map(({ ev, st }, i) => {
+        const acc = getAccent(ev.color);
+        const cat = getCat(ev.category);
+        const modeTag = ev.readonly ? '内置' : (ev.mode === 'annual' ? '循环' : ev.mode === 'countup' ? '正数' : '倒数');
+        return `
+          <div data-arc-idx="${i}" class="tl-arc-card${i === clampedIdx ? ' is-center' : ''}" style="--tl-arc-c:${acc.hex};--tl-arc-cd:${acc.darkHex}">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="w-8 h-8 rounded-xl ${cat.bg} flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${cat.svg}</svg>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] shrink-0">${modeTag}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="ev-card-title text-[14px] font-semibold tracking-[-0.015em] truncate text-[#1C1917] dark:text-[#F5F0E8]">${escapeHtml(ev.title)}</p>
+              <div class="flex items-baseline gap-1 mt-1.5">
+                <span class="tl-arc-num ev-card-num ${acc.num}">${st.days === 0 && st.badge === '就是今天' ? '今' : st.days}</span>
+                <span class="text-[11px] font-semibold text-[#78716C] dark:text-[#B5ACA2]">${st.unit || '天'}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-1 font-mono text-[10px] text-[#78716C] dark:text-[#B5ACA2] pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+              <span class="tabular-nums truncate">${ev.date}</span>
+              <span class="inline-flex items-center gap-1 shrink-0"><span class="w-1.5 h-1.5 rounded-full ${acc.dot}"></span>${st.badge}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      const dotLimit = Math.min(visibleList.length, 12);
+      if (visibleList.length <= 1) {
+        dotsEl.innerHTML = '';
+      } else {
+        dotsEl.innerHTML = Array.from({ length: dotLimit }, (_, i) =>
+          `<button type="button" data-arc-dot="${i}" role="tab" aria-selected="${i === clampedIdx ? 'true' : 'false'}" aria-label="切换到第 ${i + 1} 张" class="tl-arc-dot${i === clampedIdx ? ' is-active' : ''}"></button>`
+        ).join('');
+      }
+
+      tlArcLayout();
+      tlArcUpdateMeta();
+    }
+
     // ==================== 渲染时间轴（个人统计隔离，列表可叠加只读节日） ====================
     function renderTimeline(animateReveal = false) {
       const userList = events.map(ev => ({ ev, st: computeEventStatus(ev) }));
@@ -3594,12 +4282,14 @@ img, video { max-width: 100%; height: auto; }
 
       const box = document.getElementById('timeline-list');
       if (list.length === 0) {
+        renderTimelineArc([]);
         box.innerHTML = `<p class="text-xs text-[#968D83] py-8 text-center">暂无时间轴记录</p>`;
         syncFoldButton('timeline-fold-wrap', 'timeline-fold-btn', 'timeline-fold-label', 0, TIMELINE_FOLD_LIMIT, ui.timelineExpanded, '条');
         return;
       }
       const showAll = ui.timelineExpanded || list.length <= TIMELINE_FOLD_LIMIT;
       const visibleList = showAll ? list : list.slice(0, TIMELINE_FOLD_LIMIT);
+      renderTimelineArc(visibleList);
       box.innerHTML = visibleList.map(({ ev, st }, idx) => {
         const acc = getAccent(ev.color);
         const cat = getCat(ev.category);
@@ -4875,7 +5565,21 @@ img, video { max-width: 100%; height: auto; }
         if (!isConfigured()) {
           if (!wsUi.draft) initDraft();
           root.innerHTML = `
-            <div class="bento-card r-card p-5 sm:p-6 space-y-4">
+            <!-- 时间轴弧形焦点画廊（横向滑动沿圆弧排布，同步展示当前可见条目） -->
+      <div id="timeline-arc-card" class="bento-card r-card p-5 sm:p-6 tl-arc-wrap hidden" aria-label="时间轴弧形焦点画廊">
+        <div class="tl-arc-head">
+          <h2 class="font-editorial text-base sm:text-lg font-semibold text-[#1C1917] dark:text-[#F5F0E8]">弧形焦点画廊</h2>
+          <span id="tl-arc-counter" class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#78716C] dark:text-[#B5ACA2] tabular-nums">1 / 1</span>
+        </div>
+        <div id="tl-arc-stage" class="tl-arc-stage"></div>
+        <div class="tl-arc-meta">
+          <p id="tl-arc-title" class="tl-arc-meta-title"></p>
+          <p id="tl-arc-sub" class="tl-arc-meta-sub"></p>
+          <div id="tl-arc-dots" class="tl-arc-dots" role="tablist" aria-label="画廊焦点指示"></div>
+        </div>
+      </div>
+
+      <div class="bento-card r-card p-5 sm:p-6 space-y-4">
               <div class="space-y-1">
                 <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-[#1C1917] dark:text-[#F5F0E8]">上班班表</h2>
                 <p class="text-[13px] text-[#6B635B] dark:text-[#B5ACA2]">已预填：按月轮换 · 本月夜班 · 08:30 / 20:30</p>
@@ -7678,6 +8382,25 @@ img, video { max-width: 100%; height: auto; }
           if (el) openModal(el.dataset.openId, null, el);
         });
       });
+      const stackDeckEl = document.getElementById('events-stack-deck');
+      if (stackDeckEl) {
+        stackDeckEl.addEventListener('click', e => {
+          const card = e.target.closest('.ev-stack-card');
+          if (!card) return;
+          if (card.dataset.slot === '0' || _stackRotating) {
+            advanceStackCard();
+          }
+        });
+      }
+      const stackEditBtn = document.getElementById('ev-stack-edit-btn');
+      if (stackEditBtn) {
+        stackEditBtn.addEventListener('click', () => {
+          if (_stackOrderIds.length === 0) return;
+          const frontId = _stackOrderIds[0];
+          const frontEl = document.querySelector(`#events-stack-deck [data-stack-id="${CSS.escape ? CSS.escape(frontId) : frontId}"]`);
+          openModal(frontId, null, frontEl);
+        });
+      }
       document.getElementById('cal-grid').addEventListener('click', e => {
         const btn = e.target.closest('[data-cday]');
         if (!btn || ui.calDay === btn.dataset.cday) return;
